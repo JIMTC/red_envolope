@@ -45,11 +45,11 @@ button{font-family:inherit;cursor:default;min-height:36px}
 .phone img{-webkit-user-drag:none}
 .phone button:focus{outline:none}
 .phone button:focus-visible{outline:2px solid rgba(220,238,255,.85);outline-offset:2px}
-.layout{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:20px 16px 40px;max-width:1180px;margin:0 auto}
+.layout{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:20px 16px;max-width:1180px;margin:0 auto}
 
 /* ---------- game frame ---------- */
 .game-wrap{flex:0 0 auto;width:min(430px,100vw - 0px)}
-@media(max-width:560px){.layout{padding:0 0 32px}.game-wrap{width:100vw}}
+@media(max-width:560px){.layout{padding:0}.game-wrap{width:100vw}}
 .phone{position:relative;width:100%;aspect-ratio:9/16;max-height:calc(100vh - 40px);margin:0 auto;background:#000;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.8)}
 @media(max-width:560px){.phone{border:none;max-height:none;height:calc(100dvh - 0px);aspect-ratio:auto}}
 .scene{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .6s, filter .6s}
@@ -548,7 +548,7 @@ button{font-family:inherit;cursor:default;min-height:36px}
     </div>
   </div>
 
-  <aside class="panel">
+  <aside class="panel" hidden>
     <h1>恐怖解謎手遊 MVP</h1>
     <p class="lede"><b>第一章〈喜帖〉已照完整劇本重做</b>：先定人物個性、再依個性寫台詞的那一版。開場是頭七夜守店——陸景行擦著蘇挽月的茶杯、回憶她給的半個同心結、師傅顧長生三句遺言，門敲三下，喜帖從門縫塞進來落在地上，由你自己撿。第一章共 <b>10 道謎題、約 30 分鐘</b>：古鐘定時開後宅門 → 顏料桌三包紅粉辨出紅糖 → 天地人三炷香得銅鑰匙 → 紙人小孩紅包換銅錢 → 兩截竹竿加麻繩接成長竿 → 竹竿撈井底兩枚銅錢 → 三文錢開活板門得神龕鑰匙 → 銅鏡照影（用喜帖邊角擦鏡，看見紙人新娘少一根手指的左手與反寫小字）→ 同心結先鬆左、後放右、紅線引路 → 神龕鑰匙加喜帖開神龕，看見裡面供著的是景行自己的照片。調查、失敗、重複調查都有照人物個性寫的台詞：景行短句先觀察、感情藏在動作裡；挽月只出現在回憶、字條與舊物裡，笑著把線索藏進玩笑；師傅只下命令不給理由；紙人小孩只認交換規矩；紙人新娘全程沉默，靠歪頭、藏手與換位置說話。之前定的規範全部保留：敘事專用場景、人物全身小比例、敲門聲加風聲加輕震、沒有紅點標籤、點擊不閃游標不變手指、只有鎖與容器換專用近照、左上返回、點門換房間、鎖開了不再回門鎖畫面、古鐘手撥指針、神龕開啟動畫、三炷香分開插只有小餘燼、活板門小而可見且避開神桌、道具同畫風用完消失、拿到道具跳視窗、<b>沒有筆記本、提示只能看廣告或花一枚金幣</b>（三級提示照劇本附錄）。第二章〈還命〉維持上一版的濃縮可玩版，這次沒動。先玩第一章，哪句台詞不像他、哪道謎題卡，直接跟我說。</p>
 
