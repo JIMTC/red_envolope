@@ -59,6 +59,7 @@ function bgCh2(scene,f){
 function tintCh2(scene,f){
   if(f.epi)return "";
   if(scene==="shop"||scene==="courtyard")return "t-night";
+  if(scene==="home"&&artReady("bg_home")&&$("phone").clientWidth/$("phone").clientHeight<.5625)return "wide-bg";
   if(scene==="bride")return !f.pasteDone&&artReady("bg_inner_empty")?"":"t-dim";
   return "";
 }
@@ -68,7 +69,7 @@ var TABLE_SVG='<svg viewBox="0 0 400 300"><path d="M14 96L300 70L390 128L92 172Z
 function brideFigureHtml(){return artReady("scene_bride")?artImg("scene_bride"):'<div class="bride-crop"></div>'}
 function sceneItemsCh2(f){
   var h="";
-  if(S.scene==="home"&&!f.sealDone)h+=sceneItem('<img src="'+B+'item_letter.png" alt="">',86,57,13,7);
+  if(S.scene==="home"&&!f.sealDone){var lp=homeArt(86,57,66,58);h+=sceneItem('<img src="'+B+'item_letter.png" alt="">',lp.x,lp.y,15,7)}
   if(S.scene==="home"&&!artReady("bg_home")){
     h+=sceneItem(artImg("seal_square"),59,54.5,8,5)+sceneItem(artImg("seal_round"),67,54.5,8,5)+sceneItem(artImg("seal_flower"),75,54.5,8,5);
   }
@@ -97,19 +98,27 @@ function sceneItemsCh2(f){
 
 /* ---------------- 熱區 ---------------- */
 function hs(x,y,label,ls,w,h){hotspot(x,y,label,function(){say(typeof ls==="function"?ls():ls)},w,h)}
+/* 閨房圖的物件分布在左右兩側，窄螢幕改成以寬度為準、靠上對齊，不裁掉兩邊 */
+function homePos(x,y){
+  var ph=$("phone"),W=ph.clientWidth,H=ph.clientHeight;
+  if(!artReady("bg_home")||!W||!H||W/H>=.5625)return picPos(x,y);
+  return{x:x,y:y*(W/.5625)/H};
+}
+function homeArt(x,y,px,py){return artReady("bg_home")?homePos(px,py):picPos(x,y)}
 function hotspotsCh2(f){
   if(f.epi){hotspotsEpi(f);return}
   if(S.scene==="home"){
-    hs(20,33,"晾衣繩",w2("晾衣繩上掛著景行的長衫。他上次來，忘了拿走。","忘了也好。我幫他收著，他就得再來拿。"),26,26);
-    hotspot(45,40,"往街上的大門",homeDoor,17,28);
-    hotspot(78,39,"銅鏡",function(){
+    var hp=[homeArt(20,33,9,37),homeArt(45,40,28,45),homeArt(78,39,90,41),homeArt(66,56,84,57),homeArt(86,57,66,58),homeArt(76,68,83,69),homeArt(24,76,35,79)];
+    hs(hp[0].x,hp[0].y,"晾衣繩",w2("晾衣繩上掛著景行的長衫。他上次來，忘了拿走。","忘了也好。我幫他收著，他就得再來拿。"),18,22);
+    hotspot(hp[1].x,hp[1].y,"往街上的大門",homeDoor,16,44);
+    hotspot(hp[2].x,hp[2].y,"銅鏡",function(){
       if(!f.homeMirror){f.homeMirror=true;say(w2("鏡子裡的我，臉色比紙人還白。","笑一個。蘇挽月，笑一個再拆信。"))}
       else{f.homeMirror=false;say(w2("左手這道疤，小時候學扎紙被竹篾割的。","師傅說，扎紙的人手上都要留一道疤，才記得紙是活的。"))}
     },22,20);
-    hs(66,56,"梳妝台上的印章",w2("梳妝台上有三枚印章。師傅的方印、景行的圓印，還有一枚沒名字的花印。","師傅的印怎麼會在我這裡？……上次幫他修印盒，他順手放的。"),24,9);
-    if(!f.sealDone)hotspot(86,57,"信封",sealPuzzle2,16,10);
-    hotspot(76,68,"梳妝台抽屜",knotPuzzle2,24,10);
-    hs(24,76,"木箱",w2("箱子裡是嫁衣。還沒繡完，袖口差一圈。","……先放著。日子還沒定，不急。"),36,18);
+    hs(hp[3].x,hp[3].y,"梳妝台上的印章",w2("梳妝台上有三枚印章。師傅的方印、景行的圓印，還有一枚沒名字的花印。","師傅的印怎麼會在我這裡？……上次幫他修印盒，他順手放的。"),18,9);
+    if(!f.sealDone)hotspot(hp[4].x,hp[4].y,"信封",sealPuzzle2,17,9);
+    hotspot(hp[5].x,hp[5].y,"梳妝台抽屜",knotPuzzle2,28,11);
+    hs(hp[6].x,hp[6].y,"木箱",w2("箱子裡是嫁衣。還沒繡完，袖口差一圈。","……先放著。日子還沒定，不急。"),36,18);
   }
   if(S.scene==="shop"){
     hotspot(53,38,"後宅門",shopDoor2,27,40);
@@ -139,6 +148,7 @@ function hotspotsCh2(f){
     hotspot(60,33,"銅鏡",mirror2,24,20);
     hs(57,48,"梳妝台",w2("我的梳妝台。木梳還在，齒上纏著一根頭髮。","留著吧。他要是來，看見梳子，就知道我來過。"),20,8);
     if(f.pasteDone)hotspot(20,41,"紙人新娘",bride2,32,46);
+    else if(artReady("bg_inner_empty")){var tb=picPos(21,61);hotspot(tb.x,tb.y,"扎紙材料桌",bench2,46,17)}
     else hotspot(23,72,"扎紙材料桌",bench2,44,20);
   }
 }
@@ -457,11 +467,11 @@ function child2(){
   say(w2("守夜的紙人小孩，師傅新扎的。手裡捏著神龕鑰匙，不肯放。","眼睛沒點，不許叫名字。那我就不叫你，我教你規矩。"),function(){enterCloseup("c2child")});
 }
 function childHtml(f){
-  var s=f.childStep||0,b=picPos(27,58),k=picPos(73,58),m=picPos(50,33),t=picPos(50,49),h=picPos(50,18);
-  var out=target("bag",b.x,b.y,28,15,"空紅包袋")+target("hand",k.x,k.y,28,15,"捏著鑰匙的手")+target("mouth",m.x,m.y+1,26,9,"它的嘴")+
+  var s=f.childStep||0,A=artReady("cu_child"),b=A?picPos(36,65):picPos(27,58),k=A?picPos(58,65):picPos(73,58),m=A?picPos(49,39):picPos(50,33),t=A?picPos(50,53):picPos(50,49),h=A?picPos(50,24.5):picPos(50,18),kw=A?24:28;
+  var out=target("bag",b.x,b.y,kw,15,"空紅包袋")+target("hand",k.x,k.y,kw,15,"捏著鑰匙的手")+target("mouth",m.x,m.y+1,26,9,"它的嘴")+
     bx('<div style="width:100%;height:100%;display:grid;place-items:center;color:#e8d9b0;font-weight:900;font-size:17px;letter-spacing:.3em;text-indent:.3em;border:1px solid #8a6d42;background:repeating-linear-gradient(91deg,rgba(0,0,0,.24) 0 2px,transparent 2px 7px),linear-gradient(180deg,#43301d,#241708);box-shadow:0 5px 9px rgba(0,0,0,.6)">收放謝</div>',t.x,t.y,27,5.2);
   if(s>=1)out+=bx('<img src="'+B+'scene_sugar.png" alt="">',b.x,b.y-4,10,6);
-  if(s<2&&!artReady("cu_child"))out+=bx('<img src="'+B+'scene_shrine_key.png" alt="">',k.x,k.y+3,14,9);
+  if(s<2)out+=bx('<img src="'+B+'scene_shrine_key.png" alt="">',k.x-(A?6:0),k.y+3,14,9);
   if(s===2)out+=bx('<img src="'+B+'scene_shrine_key.png" alt="">',k.x,k.y+9,14,9);
   if(s>=3)out+=bx('<div class="paper vtext" style="width:100%;height:100%;display:grid;place-items:center;font-size:14px;letter-spacing:.05em">給糖不給命</div>',h.x,h.y+1,9,13);
   return out;
@@ -702,10 +712,10 @@ function mirror2(){
     "他那個人，要一樣一樣講。先說結，再說線。手怎麼動，路怎麼走，最後才是門。"),function(){enterCloseup("c2mirror")});     /* 末句 [增]：事前線索 */
 }
 function mirrorHtml(f){
-  var seq=f.mir||[],c=picPos(50,40),h="";
+  var seq=f.mir||[],A=artReady("cu_mirror"),c=A?picPos(56.5,36.5):picPos(50,40),mw=A?44:56,h="";
   var txt=[seq.slice(0,2),seq.slice(2,4),seq.slice(4,6)].map(function(a){return a.map(function(i){return MIRROR_WORDS[i]}).join("　")}).filter(Boolean).join("<br>");
-  h+='<div class="mirror-face" id="mirrorFace" style="left:'+(c.x-28)+"%;top:"+(c.y-19)+'%;width:56%;height:38%">'+artImg("portrait_wanyue")+"</div>";
-  h+=target("mirror",c.x,c.y,56,38,"鏡面",'<span class="mirror-line" style="display:grid;place-items:center;width:100%;height:100%">'+txt+"</span>");
+  h+='<div class="mirror-face" id="mirrorFace" style="left:'+(c.x-mw/2)+"%;top:"+(c.y-19)+'%;width:'+mw+'%;height:38%">'+artImg("portrait_wanyue")+"</div>";
+  h+=target("mirror",c.x,c.y,mw,38,"鏡面",'<span class="mirror-line" style="display:grid;place-items:center;width:100%;height:100%">'+txt+"</span>");
   if(!f.mirrorDone)MIRROR_MIX.forEach(function(w,i){
     h+='<button class="bp tile-btn" data-word="'+w+'" aria-label="'+MIRROR_WORDS[w]+'"'+(seq.indexOf(w)>=0?" disabled":"")+' style="left:'+(21+(i%3)*29)+"%;top:"+(71+Math.floor(i/3)*8.4)+'%;width:27%;height:7%"><span class="tile paper"><span>'+MIRROR_WORDS[w]+"</span></span></button>";
   });
@@ -865,9 +875,9 @@ function brushUse(p,t){
   takeIntoInventory(c?"brushCinnabar":"brushRouge",1,c?29:71,54,function(){});
 }
 function brideHtml(f){
-  var a=picPos(41,34),b=picPos(59,34),h="";
+  var a=picPos(35.2,32.4),b=picPos(47,30.2),h="";
   if(!artReady("cu_bride")){a={x:42.5,y:33.6};b={x:56,y:33.6}}   /* 暫代圖的眼睛位置 */
-  h+=target("eyes",50,a.y,46,11,"紙人新娘的眼睛",
+  h+=target("eyes",(a.x+b.x)/2,(a.y+b.y)/2,46,11,"紙人新娘的眼睛",
     '<span style="position:absolute;inset:0"></span>');
   [a,b].forEach(function(e){h+=bx('<div class="eye-dot'+(f.eyesOpen?" on":"")+'" style="width:100%;height:100%"></div>',e.x,e.y,5.4,2.6)});
   if(f.eyesOpen)h+=bx('<div class="tear"></div>',a.x+1,a.y+9,1,13);

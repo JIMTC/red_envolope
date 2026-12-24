@@ -272,7 +272,12 @@ $("invTag").addEventListener("click",function(){
   if(!S||S.busy||!S.selected)return;audio();clickSnd();openItemDetail(S.selected);
 });
 $("invItems").addEventListener("scroll",placeInvTag);
-window.addEventListener("resize",function(){if(S)renderInv()});
+var resizeTimer;
+window.addEventListener("resize",function(){
+  if(!S)return;renderInv();
+  /* 熱區依畫面比例換算，尺寸變了要重排 */
+  clearTimeout(resizeTimer);resizeTimer=setTimeout(function(){if(S&&isIdle()){setTint();renderHotspots()}},180);
+});
 /* 用選取的道具：比對並清掉選取 */
 function useSel(k){if(S.selected!==k)return false;S.selected=null;renderInv();return true}
 /* ---------------- item window & hint buttons ----------------
