@@ -1,0 +1,77 @@
+"use strict";
+/* ================= 標題、章節解鎖、測試入口 ================= */
+function chapterOpen(n){return n===1||TEST||!!SAVE.cleared[n-1]}
+function renderTitle(){
+  var p=SAVE.point,r=$("resumeBtn");
+  r.hidden=!(p&&CHAPTERS[p.chapter]);
+  if(!r.hidden)r.textContent="繼續"+CHAPTERS[p.chapter].label.slice(0,3);
+  var c2=$("startCh2");c2.disabled=!chapterOpen(2);
+  $("titleFoot").innerHTML=(chapterOpen(2)?"第三至五章製作中":"完成第一章，才會打開第二章")+
+    "<br>建議開聲音玩 ・ 每章約 30 分鐘、10 道謎題"+
+    (saveOk?"<br>進度會自動存在這個瀏覽器":"<br>這個瀏覽器目前無法存檔，關掉就會重來");
+}
+function goTitle(){
+  autosave();stopAmbient();clearLook();
+  S=null;hideCloseup();updateBack();
+  $("phone").className="phone";
+  ["endScreen","topbar","inventory","hintBtn","shopScreen","portrait","blackScreen","modal","invTag"].forEach(function(id){$(id).hidden=true});
+  dlgEl.hidden=true;hotEl.innerHTML="";$("sceneItems").innerHTML="";sceneEl.style.backgroundImage="";
+  $("titleScreen").hidden=false;renderTitle();
+}
+/* 重新開始會蓋掉目前進度，先問一次 */
+function askStart(n){
+  if(!chapterOpen(n))return;
+  if(!SAVE.point){startChapter(n);return}
+  openModal(modalHead("從頭開始？","目前的進度會被蓋掉。金幣與已完成的章節會保留。")+
+    '<button class="choice-btn" id="askYes">從'+CHAPTERS[n].label+"開頭玩</button>"+
+    '<button class="choice-btn paper-strip" id="askNo">先不要</button>');
+  $("askYes").addEventListener("click",function(){clickSnd();closeModal();startChapter(n)});
+  $("askNo").addEventListener("click",function(){clickSnd();closeModal()});
+}
+$("resumeBtn").addEventListener("click",function(){audio();clickSnd();resumeSave()});
+[1,2].forEach(function(n){$("startCh"+n).addEventListener("click",function(){audio();clickSnd();askStart(n)})});
+$("endNext").addEventListener("click",function(){clickSnd();startChapter(S.chapter+1)});
+$("endReplay").addEventListener("click",function(){clickSnd();startChapter(S.chapter)});
+$("endHome").addEventListener("click",function(){clickSnd();goTitle()});
+
+/* ---- 測試入口：網址加 #test，或標題連點遊戲名稱七下 ---- */
+(function(){
+  var n=0,t=0;
+  document.querySelector(".game-title").addEventListener("click",function(){
+    var now=Date.now();n=now-t<900?n+1:1;t=now;
+    if(n>=7){location.hash=TEST?"":"#test";location.reload()}
+  });
+})();
+window.addEventListener("hashchange",function(){location.reload()});
+var CH1_KEYS=["clockDone","sugarDone","incenseDone","childDone","bambooJoined","wellDone","trapDone","mirrorDone","knotDone"];
+var JUMPS=[
+  ["第一章・開頭",function(){startChapter(1)}],
+  ["第一章・前鋪",function(){startChapter(1,true)}],
+  ["第一章・天井（紅糖在身）",function(){
+    startChapter(1,true);S.flags.clockDone=S.flags.sugarDone=S.flags.sugarTaken=true;
+    S.inv.sugar=1;renderInv();goScene("courtyard",true)}],
+  ["第一章・內房（銅鏡前）",function(){
+    startChapter(1,true);var f=S.flags;
+    CH1_KEYS.slice(0,7).concat(["sugarTaken","copperKeyTaken","childCoinTaken","bambooTaken","wellCoinsTaken","trapOpen","shrineKeyTaken","innerUnlocked","brideSeen","courtyardSeen"]).forEach(function(k){f[k]=true});
+    S.inv.shrineKey=1;renderInv();goScene("courtyard");goScene("bride",true)}]
+].concat(CH2_JUMPS);
+if(TEST){
+  $("testPanel").hidden=false;$("testPanel").classList.add("test");
+  JUMPS.forEach(function(j){
+    var b=document.createElement("button");b.className="dev-btn";b.textContent=j[0];
+    b.addEventListener("click",function(){audio();clickSnd();clearLook();j[1]();renderProgress()});
+    $("jumpBtns").appendChild(b);
+  });
+}
+function wireToggle(id,fn){
+  var el=$(id);
+  el.addEventListener("click",function(){
+    var on=el.getAttribute("aria-checked")!=="true";
+    el.setAttribute("aria-checked",String(on));fn(on);
+  });
+}
+wireToggle("tglSound",function(on){soundOn=on;if(!on)stopAmbient();else if(S)startAmbient()});
+wireToggle("tglScare",function(on){scareOn=on});
+renderTitle();
+/* 新圖探查完再重畫一次目前畫面 */
+probeArt(function(){if(S&&isIdle()){setSceneBg();if(S.view)showCloseup(S.view);renderHotspots()}});
