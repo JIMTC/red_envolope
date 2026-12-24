@@ -1,0 +1,505 @@
+:root{
+  --ink:#0d0a08; --paper:#e8dcc0; --paper-dim:#b8a888; --red:#a4161a; --red-bright:#d62828;
+  --gold:#c9a227; --panel:#171210; --line:#3a2c22;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0;background:#070504;color:var(--paper);font-family:"Noto Serif TC",serif}
+body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font-family:inherit;cursor:default;min-height:36px}
+*{-webkit-tap-highlight-color:transparent}
+/* clicks never flash and the cursor never turns into a hand (2026-12-22 feedback) */
+.phone,.phone *{cursor:default}
+.phone{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.phone img{-webkit-user-drag:none}
+.phone button:focus{outline:none}
+.phone button:focus-visible{outline:2px solid rgba(220,238,255,.85);outline-offset:2px}
+.layout{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:20px 16px;max-width:1180px;margin:0 auto}
+
+/* ---------- game frame ---------- */
+.game-wrap{flex:0 0 auto;width:min(430px,100vw - 0px)}
+@media(max-width:560px){.layout{padding:0}.game-wrap{width:100vw}}
+.phone{position:relative;width:100%;aspect-ratio:9/16;max-height:calc(100vh - 40px);margin:0 auto;background:#000;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.8)}
+@media(max-width:560px){.phone{border:none;max-height:none;height:calc(100dvh - 0px);aspect-ratio:auto}}
+.scene{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .6s, filter .6s}
+.scene.dusk{filter:sepia(.45) hue-rotate(-18deg) brightness(1.12) saturate(1.15)}
+/* pickable items live in the scene as their own layer — picked up, they are gone */
+#sceneItems{position:absolute;inset:0;pointer-events:none}
+.scene-item{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.65))}
+/* every prop is painted in the scenes' own ink-wash style and dimmed to
+   sit in the candlelight; chapter 2's dusk tint applies to props too */
+.scene-item img,.closeup-item img{width:100%;height:100%;object-fit:contain;display:block;filter:brightness(.9) saturate(.94) sepia(.1)}
+.phone.dusk .scene-item img,.phone.dusk .closeup-item img{filter:sepia(.45) hue-rotate(-18deg) brightness(1.0) saturate(1.05)}
+/* the floor trapdoor is part of the courtyard floor itself — the same
+   rusty plate, three coin slots and ring as its close-up, lying in the
+   stone floor where the player taps it; its shadow is painted in */
+.scene-item.trapdoor-item{filter:none}
+.scene-item.trapdoor-item img{filter:none}
+.coin-pair{position:relative;display:block;width:100%;height:100%}
+.coin-pair img{position:absolute;left:0;top:0;width:64%;height:100%}
+.coin-pair img.second{left:37%;top:9%}
+/* close-up: only objects the player must approach swap the whole picture
+   for a dedicated close-up image — never a mere zoom of the wide scene */
+.closeup{position:absolute;inset:0;z-index:5;overflow:hidden;background:#000}
+.closeup[hidden]{display:none}
+.closeup-bg{position:absolute;inset:0;background-size:cover;background-position:center;animation:closeupin .55s ease both}
+.closeup.dusk .closeup-bg{filter:sepia(.45) hue-rotate(-18deg) brightness(1.12) saturate(1.15)}
+@keyframes closeupin{from{opacity:0;transform:scale(1.05)}to{opacity:1;transform:scale(1)}}
+#closeupItems{position:absolute;inset:0;pointer-events:none}
+.closeup-item{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 8px 10px rgba(0,0,0,.7))}
+.closeup-item svg{width:100%;height:100%;display:block}
+/* hand-and-item use animation inside a close-up (key into lock, coins, bamboo) */
+.use-anim{position:absolute;inset:0;z-index:15;pointer-events:none;overflow:hidden}
+.use-anim:empty{display:none}
+.hand-key{position:absolute;filter:drop-shadow(0 14px 18px rgba(0,0,0,.75));animation:keyinsert 2.35s ease-in-out both}
+.hand-key img{width:100%;height:auto;display:block;filter:brightness(.92) saturate(.95) sepia(.08)}
+@keyframes keyinsert{
+  0%{transform:translate(52%,42%) rotate(16deg);opacity:0}
+  16%{opacity:1}
+  40%{transform:translate(9%,3%) rotate(4deg);opacity:1}
+  56%{transform:translate(0,0) rotate(0deg);opacity:1}
+  76%{transform:translate(0,0) rotate(-42deg);opacity:1}
+  86%{transform:translate(0,0) rotate(-42deg);opacity:1}
+  100%{transform:translate(34%,30%) rotate(-24deg);opacity:0}}
+.anim-coin{position:absolute;width:12%;aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.7));animation:coindrop 1.05s ease-in both}
+.anim-coin img{width:100%;height:100%;object-fit:contain;display:block;filter:brightness(.92) saturate(.95)}
+@keyframes coindrop{0%{transform:translate(-50%,-320%) rotate(-24deg);opacity:0}22%{opacity:1}72%{transform:translate(-50%,-50%) rotate(0deg);opacity:1}100%{transform:translate(-50%,-34%) scale(.82);opacity:0}}
+.anim-bamboo{position:absolute;left:56%;top:6%;width:13%;height:76%;transform-origin:50% 0;filter:drop-shadow(0 10px 12px rgba(0,0,0,.7));animation:bamboodip 1.7s ease-in-out both}
+.anim-bamboo img{width:100%;height:100%;object-fit:contain;display:block;filter:brightness(.9) saturate(.94) sepia(.1)}
+@keyframes bamboodip{0%{transform:rotate(24deg) translateY(-16%);opacity:0}18%{opacity:1}46%{transform:rotate(13deg) translateY(7%)}70%{transform:rotate(17deg) translateY(-3%)}100%{transform:rotate(28deg) translateY(26%);opacity:0}}
+.anim-hand-item{position:absolute;width:30%;aspect-ratio:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.7));animation:handitem 1.25s ease-in-out both}
+.anim-hand-item img{width:100%;height:100%;object-fit:contain;display:block;filter:brightness(.9) saturate(.94) sepia(.1)}
+@keyframes handitem{0%{transform:translate(-50%,130%) rotate(8deg);opacity:0}24%{opacity:1}62%{transform:translate(-50%,-50%) rotate(0deg);opacity:1}100%{transform:translate(-50%,-50%) rotate(0deg);opacity:0}}
+/* an item taken from a close-up flies down into the inventory */
+.fly-item{position:absolute;z-index:38;width:64px;height:64px;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.75));transition:transform .68s cubic-bezier(.45,-.1,.3,1),opacity .68s ease}
+.fly-item img{width:100%;height:100%;object-fit:contain;display:block}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(0,0,0,.72) 100%)}
+.flicker{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 30% 78%,rgba(255,150,50,.13),transparent 45%);animation:flick 3.2s infinite}
+@keyframes flick{0%,100%{opacity:.75}42%{opacity:1}55%{opacity:.55}70%{opacity:.9}}
+
+/* top bar — coin pill right, hint tab under it (per reference); no notebook */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:32;display:flex;align-items:center;gap:9px;padding:12px 12px 26px;background:linear-gradient(rgba(0,0,0,.88),rgba(0,0,0,.45) 62%,transparent);pointer-events:none}
+.topbar>*{pointer-events:auto}
+.coin-pill{margin-left:auto;display:flex;align-items:center;gap:7px;background:linear-gradient(90deg,rgba(24,52,88,.25),rgba(28,64,110,.92) 34%,rgba(16,38,68,.94));border:none;border-radius:999px;padding:4px 8px 4px 5px;color:#fff;font-size:16px;min-height:36px;box-shadow:0 0 16px rgba(70,140,230,.35)}
+.coin-pill .coin-amt{min-width:22px;text-align:left;font-variant-numeric:tabular-nums}
+.coin-pill .coin-plus{font-size:21px;line-height:1;color:#eaf4ff;padding:0 5px;text-shadow:0 0 8px rgba(160,210,255,.9)}
+.coin-pill.pulse{animation:coinpulse .55s ease}
+@keyframes coinpulse{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+.coin-ico{flex:0 0 auto;width:27px;height:27px;position:relative;background:url(../assets/base/item_coin.png) center/contain no-repeat;filter:drop-shadow(0 1px 4px rgba(0,0,0,.65)) brightness(1.06)}
+.hint-tab{position:absolute;top:58px;right:0;z-index:32;width:64px;padding:8px 0 7px;border:none;border-radius:10px 0 0 10px;background:linear-gradient(180deg,rgba(34,70,116,.92),rgba(16,36,62,.94));color:#eaf4ff;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;letter-spacing:.22em;box-shadow:0 0 18px rgba(80,155,240,.45)}
+.hint-tab svg{width:30px;height:24px;filter:drop-shadow(0 0 6px rgba(170,220,255,.95))}
+
+/* hotspots: invisible click areas over scene objects — no dots, no labels */
+.hotspot{position:absolute;z-index:10;transform:translate(-50%,-50%);background:transparent;border:none;padding:0;min-height:0;-webkit-tap-highlight-color:transparent}
+.hotspot:focus-visible{outline:2px solid rgba(220,238,255,.85);outline-offset:-2px;border-radius:10px}
+.phone.dialogue-open #hotspots,.phone.dialogue-open #backBtn{opacity:0;pointer-events:none}
+#hotspots{transition:opacity .3s}
+/* back key, top-left (per reference):
+   returns from a close-up, or from a room, to the previous scene */
+.back-btn{position:absolute;top:64px;left:8px;z-index:33;width:56px;height:46px;border:none;background:radial-gradient(ellipse at 42% 50%,rgba(70,140,220,.42),transparent 72%);display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:opacity .3s}
+.back-btn svg{width:44px;height:30px;filter:drop-shadow(0 0 7px rgba(150,210,255,.95)) drop-shadow(0 2px 5px rgba(0,0,0,.8))}
+.phone.knock-shake{animation:knockshake .34s linear}
+@keyframes knockshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}55%{transform:translateX(2px)}80%{transform:translateX(-1px)}}
+
+/* dialogue — blue ink-wash box, brush name tag, large standing portrait (per reference) */
+:root{--inv-h:88px;--safe-b:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.dialogue{position:absolute;left:0;right:0;bottom:calc(var(--inv-h) + var(--safe-b));z-index:30;padding:22px 22px 26px;min-height:118px}
+.dialogue::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    radial-gradient(ellipse 340px 90px at 82% 115%,rgba(120,180,235,.28),transparent 70%),
+    radial-gradient(ellipse 260px 80px at 8% -20%,rgba(90,150,215,.22),transparent 70%),
+    repeating-linear-gradient(97deg,rgba(255,255,255,.028) 0 2px,transparent 2px 5px),
+    linear-gradient(165deg,rgba(40,72,108,.96),rgba(20,42,68,.96) 52%,rgba(11,26,45,.97));
+  clip-path:polygon(0 7%,2.5% 2%,14% 4.5%,34% 1%,58% 3.5%,82% 1.5%,97% 4%,100% 9%,99.4% 88%,100% 96%,88% 99%,60% 97.5%,32% 100%,9% 98%,0 100%,.6% 60%);
+  filter:drop-shadow(0 -8px 22px rgba(0,0,0,.55))}
+.dialogue[hidden]{display:none}
+.portrait{position:absolute;left:-4%;bottom:calc(var(--inv-h) + var(--safe-b));z-index:28;width:72%;aspect-ratio:1328/1632;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent),linear-gradient(to right,transparent,#000 16%,#000 84%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent),linear-gradient(to right,transparent,#000 16%,#000 84%,transparent);
+  mask-composite:intersect;
+  animation:portraitin .45s ease both}
+.portrait[hidden]{display:none}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block;filter:brightness(1.14) contrast(1.03)}
+@keyframes portraitin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.speaker{position:absolute;top:-15px;left:16px;font-size:16px;font-weight:600;letter-spacing:.3em;color:#ffe9b0;padding:4px 26px 5px 20px;
+  background:linear-gradient(90deg,rgba(30,62,98,.15),rgba(34,70,112,.97) 18%,rgba(24,52,86,.97) 82%,rgba(30,62,98,.1));
+  clip-path:polygon(0 22%,4% 6%,30% 12%,62% 2%,92% 10%,100% 30%,96% 78%,100% 92%,70% 98%,34% 90%,6% 100%,0 82%,2% 50%);
+  text-shadow:0 1px 5px #000;white-space:nowrap}
+.speaker.narr{color:#d7e6f5}
+.speaker.ghost{color:#ffb3a3;background:linear-gradient(90deg,transparent,rgba(70,10,14,.97) 18%,rgba(46,6,9,.97) 82%,transparent)}
+.dtext{font-size:17.5px;line-height:1.8;color:#f2f6fb;text-shadow:0 1px 4px rgba(0,0,0,.65)}
+.dnext{position:absolute;right:18px;bottom:9px;font-size:12px;color:#a9c6e4;animation:bob 1.2s infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+
+/* inventory */
+.inventory{position:absolute;left:0;right:0;bottom:0;z-index:25;height:calc(var(--inv-h) + var(--safe-b));display:flex;gap:8px;align-items:center;padding:8px 12px calc(8px + var(--safe-b));background:linear-gradient(transparent,rgba(3,3,5,.96) 30%)}
+.inv-items{display:flex;gap:8px;flex-wrap:nowrap;flex:1;overflow:hidden}
+.item{width:58px;height:58px;border-radius:8px;border:1px solid rgba(168,141,92,.42);background:radial-gradient(circle at 50% 42%,#2a1e13,#120c07 78%);color:var(--paper);display:grid;place-items:center;padding:3px;position:relative}
+.item img{width:52px;height:52px;object-fit:contain;display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.65))}
+.item.red-item{background:linear-gradient(160deg,#4a0d0f,#2a0608);border-color:rgba(180,90,80,.45)}
+.item.selected{outline:2px solid var(--gold);outline-offset:1px;transform:translateY(-4px)}
+.item .count{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font-size:11px;min-width:19px;height:19px;border-radius:999px;display:grid;place-items:center;padding:0 4px}
+.inv-empty{flex:1;text-align:center;font-size:16px;letter-spacing:.3em;color:#8d8d94;padding:14px 4px}
+
+/* overlays: title / black / ending / modal */
+.overlay{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 30px;background:rgba(4,2,2,.9)}
+.overlay[hidden]{display:none}
+.overlay.black{background:#000;padding:0;justify-content:flex-end;z-index:18}
+.story-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .7s;filter:brightness(.82)}
+.story-bg.dusk{filter:sepia(.45) hue-rotate(-18deg) brightness(.95) saturate(1.15)}
+.story-shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.62),transparent 30%,transparent 52%,rgba(0,0,0,.55))}
+.petals{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.petal{position:absolute;width:17px;height:11px;border-radius:80% 6px 80% 6px;background:radial-gradient(circle at 42% 42%,#5c0d10,#c0392b 58%,#7a161a);opacity:.85;animation:petalfall linear infinite}
+@keyframes petalfall{0%{transform:translateY(-6vh) rotate(0deg)}100%{transform:translateY(72vh) rotate(340deg)}}
+.story-dialogue{position:relative;z-index:2;width:100%;text-align:left;padding:22px 22px 30px;margin-bottom:calc(var(--inv-h) + var(--safe-b));min-height:118px}
+.story-dialogue::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    radial-gradient(ellipse 340px 90px at 82% 115%,rgba(120,180,235,.28),transparent 70%),
+    repeating-linear-gradient(97deg,rgba(255,255,255,.028) 0 2px,transparent 2px 5px),
+    linear-gradient(165deg,rgba(40,72,108,.95),rgba(20,42,68,.95) 52%,rgba(11,26,45,.96));
+  clip-path:polygon(0 7%,2.5% 2%,14% 4.5%,34% 1%,58% 3.5%,82% 1.5%,97% 4%,100% 9%,99.4% 88%,100% 96%,88% 99%,60% 97.5%,32% 100%,9% 98%,0 100%,.6% 60%)}
+.black-line{font-size:17.5px;line-height:1.8;color:#f2f6fb;letter-spacing:.03em;text-shadow:0 1px 4px rgba(0,0,0,.65)}
+.tap-hint{position:absolute;right:18px;bottom:calc(var(--inv-h) + var(--safe-b) + 9px);z-index:3;font-size:12px;color:#a9c6e4;letter-spacing:.14em;animation:bob 1.4s infinite}
+.title-bg{position:absolute;inset:0;background:url(../assets/base/bg_inner_room.webp) center/cover;opacity:.72}
+.title-shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.18) 45%,rgba(0,0,0,.94))}
+.title-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+.game-title{font-size:52px;font-weight:900;letter-spacing:.22em;margin:0 0 6px;color:#f3e9d2;text-shadow:0 4px 26px #000}
+.game-sub{letter-spacing:.42em;color:var(--gold);font-size:14px;margin-bottom:8px}
+.title-note{color:var(--paper-dim);font-size:13.5px;line-height:1.9;max-width:300px;margin:14px 0 26px}
+.big-btn{display:block;width:240px;padding:14px;margin:7px 0;background:linear-gradient(180deg,#8f1216,#5f0b0e);color:#ffe9d6;border:1px solid rgba(255,150,130,.5);border-radius:8px;font-size:17px;letter-spacing:.28em;font-weight:600}
+.big-btn.ghost-btn{background:rgba(20,14,10,.75);border-color:rgba(232,220,192,.4);color:var(--paper)}
+.end-title{font-size:34px;font-weight:900;letter-spacing:.3em;margin:0 0 14px}
+.end-stats{color:var(--paper-dim);line-height:2.1;font-size:14.5px;margin-bottom:24px}
+.end-stats b{color:var(--paper)}
+
+/* every tap-to-interact screen is painted like the scenes themselves:
+   aged rice paper, dark carved wood, tarnished copper, faded vermilion —
+   never a modern card, digital readout or clean button (2026-12-22) */
+#modal{background:radial-gradient(ellipse at 50% 42%,rgba(16,30,40,.6),rgba(3,7,11,.94) 78%)}
+#modal .modal-card{max-height:calc(100% - 8px);overflow-y:auto}
+.modal-card{position:relative;width:min(340px,100%);padding:26px 24px 22px;color:#3d2c1c;border-radius:3px;
+  background:
+    radial-gradient(ellipse 220px 130px at 18% 8%,rgba(122,84,40,.28),transparent 70%),
+    radial-gradient(ellipse 260px 160px at 88% 92%,rgba(94,58,28,.32),transparent 70%),
+    repeating-linear-gradient(93deg,rgba(90,64,34,.06) 0 2px,transparent 2px 6px),
+    repeating-linear-gradient(4deg,rgba(90,64,34,.045) 0 1px,transparent 1px 5px),
+    linear-gradient(168deg,#dccdaa,#c3ad82 55%,#a98f62);
+  border:1px solid #6d5636;box-shadow:inset 0 0 0 3px rgba(240,228,196,.35),inset 0 0 42px rgba(84,54,24,.45),0 24px 60px rgba(0,0,0,.85)}
+.modal-card::before,.modal-card::after{content:"";position:absolute;left:-7px;right:-7px;height:11px;border-radius:6px;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 3px,transparent 3px 9px),linear-gradient(180deg,#4a3420,#241708 55%,#170e05);
+  box-shadow:0 3px 7px rgba(0,0,0,.65)}
+.modal-card::before{top:-6px}
+.modal-card::after{bottom:-6px}
+.modal-card.plain{background:none;border:none;box-shadow:none;padding:0;width:min(350px,100%);display:flex;flex-direction:column;align-items:center}
+.modal-card.plain::before,.modal-card.plain::after{display:none}
+.modal-head-img{position:relative;height:118px;margin:-26px -24px 16px;background-size:cover;background-position:center 38%;
+  box-shadow:inset 0 -34px 30px -12px rgba(24,14,6,.92),inset 0 18px 24px -14px rgba(0,0,0,.8)}
+.modal-head-img .modal-title{position:absolute;left:20px;bottom:9px;margin:0;color:#f3e9d2;text-shadow:0 2px 9px #000,0 0 22px rgba(0,0,0,.9)}
+.modal-title{font-size:21px;font-weight:900;letter-spacing:.24em;margin:0 0 8px;color:#33220f}
+.modal-body{color:#54402a;font-size:14.5px;line-height:1.85;margin-bottom:16px}
+.choice-btn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;padding:13px 12px;margin:9px 0;color:#e8dcc0;font-size:16px;letter-spacing:.14em;border-radius:3px;
+  background:repeating-linear-gradient(91deg,rgba(0,0,0,.2) 0 2px,transparent 2px 8px),linear-gradient(180deg,#43301d,#2a1c0f 58%,#1c1208);
+  border:1px solid #8a6d42;box-shadow:inset 0 1px 0 rgba(240,220,180,.28),inset 0 -8px 14px rgba(0,0,0,.5),0 4px 10px rgba(40,24,8,.45)}
+.choice-btn.picked{background:repeating-linear-gradient(91deg,rgba(0,0,0,.2) 0 2px,transparent 2px 8px),linear-gradient(180deg,#8f1216,#5c0a0e);border-color:#c46a55;color:#ffe9d6}
+.choice-btn.lit{background:repeating-linear-gradient(91deg,rgba(0,0,0,.16) 0 2px,transparent 2px 8px),linear-gradient(180deg,#8a5c1c,#5f3c10);border-color:var(--gold);color:#ffeecb;box-shadow:inset 0 1px 0 rgba(255,238,200,.4),0 0 18px rgba(255,170,70,.35)}
+.choice-btn.paper-strip{color:#3d2c1c;background:repeating-linear-gradient(93deg,rgba(90,64,34,.08) 0 2px,transparent 2px 6px),linear-gradient(168deg,#e6d9b8,#cbb98f);border-color:#8a6d42}
+.choice-btn .seal-shape{flex:0 0 auto;width:27px;height:27px;display:grid;place-items:center;background:linear-gradient(150deg,#a4161a,#6d0f12);color:#f6e8d8;font-size:14px;font-weight:900;box-shadow:inset 0 0 0 2px rgba(246,232,216,.55),0 2px 5px rgba(40,10,8,.5)}
+.choice-btn .seal-shape.round{border-radius:50%}
+.choice-btn .seal-shape.flower{border-radius:42% 58% 55% 45%/58% 42% 58% 42%}
+.choice-btn .swatch{flex:0 0 auto;width:26px;height:26px;border:1px solid rgba(60,40,18,.65);box-shadow:inset 0 0 7px rgba(0,0,0,.4)}
+.swatch.bamboo-sw{background:repeating-linear-gradient(90deg,#b99a5e 0 4px,#8a6d3c 4px 6px)}
+.swatch.paste-sw{background:radial-gradient(circle at 42% 38%,#efe4c8,#c9b98f 72%)}
+.swatch.redpaper-sw{background:linear-gradient(150deg,#b02a2e,#6d0f12)}
+.thread-visual{position:relative;height:34px;margin:2px 0 12px}
+.thread-visual::before{content:"";position:absolute;left:2%;right:2%;top:50%;height:3px;border-radius:2px;background:linear-gradient(90deg,#6d0f12,#c0392b 30%,#8f1216 62%,#5c0a0e);box-shadow:0 2px 5px rgba(60,8,10,.55);transform:rotate(-1.6deg)}
+.thread-visual::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d64541,#6d0f12 75%);transform:translate(-50%,-50%)}
+.swatch.powder-cinnabar{background:radial-gradient(circle at 42% 36%,#c63d2a,#7a161a 74%)}
+.swatch.powder-rouge{background:radial-gradient(circle at 42% 36%,#d4697a,#8f2a3a 74%)}
+.swatch.powder-sugar{background:radial-gradient(circle at 42% 36%,#a8542a,#5f2c10 74%)}
+/* copper mirror on the dresser: fogged from inside the metal until the
+   invitation's corner wipes it; the writing that surfaces is reversed */
+.mirror-visual{width:148px;height:186px;margin:2px auto 14px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:18px;
+  background:radial-gradient(ellipse at 42% 34%,rgba(210,205,190,.5),rgba(120,112,96,.55) 46%,rgba(52,46,38,.92) 82%);
+  border:7px solid #54402a;box-shadow:inset 0 0 34px rgba(0,0,0,.72),inset 0 0 0 3px rgba(201,162,39,.35),0 8px 18px rgba(40,24,8,.5)}
+.mirror-visual.cleared{background:radial-gradient(ellipse 52px 96px at 68% 46%,rgba(232,220,192,.34),transparent 72%),radial-gradient(ellipse at 42% 34%,rgba(196,188,168,.62),rgba(96,88,72,.7) 52%,rgba(34,30,24,.96) 86%)}
+.mirror-text{transform:scaleX(-1);font-size:14.5px;line-height:1.9;color:#f0e4c8;text-shadow:0 1px 6px #000;letter-spacing:.08em}
+/* the lovers' knot on the shrine: red thread tails left and right */
+.knot-visual{position:relative;height:64px;margin:2px 0 12px}
+.knot-visual::before{content:"";position:absolute;left:3%;right:3%;top:50%;height:3px;border-radius:2px;background:linear-gradient(90deg,#6d0f12,#c0392b 30%,#8f1216 62%,#5c0a0e);box-shadow:0 2px 5px rgba(60,8,10,.55)}
+.knot-visual::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;border-radius:46% 54% 52% 48%/54% 46% 54% 46%;
+  background:radial-gradient(circle at 40% 34%,#d64541,#6d0f12 76%);box-shadow:inset 0 0 0 3px rgba(246,232,216,.28),0 3px 7px rgba(60,8,10,.6);transform:translate(-50%,-50%) rotate(8deg)}
+.close-btn{margin-top:12px;background:none;border:none;color:#6d5636;font-size:13.5px;letter-spacing:.24em;padding:10px 18px}
+
+/* antique wall clock close-up: painted Chinese numerals and iron hands
+   laid over the blank dial of the close-up picture; drag the hands */
+.clock-dial{position:absolute;left:50.5%;top:26.5%;width:45%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none;filter:drop-shadow(0 3px 4px rgba(30,18,6,.45))}
+.clock-dial svg{width:100%;height:100%;display:block;overflow:visible}
+.clock-dial .numeral{font-family:"Noto Serif TC",serif;font-weight:900;fill:#3a2a18;opacity:.88}
+.clock-dial .hand{filter:drop-shadow(2px 3px 2px rgba(20,12,4,.55))}
+.phone.dialogue-open .clock-dial{pointer-events:none}
+.clock-dial.mechanism{animation:clockshake .5s linear}
+@keyframes clockshake{0%,100%{transform:translate(-50%,-50%)}20%{transform:translate(calc(-50% - 2px),-50%) rotate(-.5deg)}45%{transform:translate(calc(-50% + 2px),-50%) rotate(.5deg)}70%{transform:translate(calc(-50% - 1px),-50%)}}
+
+/* incense close-up: the three sticks stand well apart in the picture,
+   wooden 天/地/人 tags hang on the rim under each one; a lit stick is
+   just a small glowing ember on its tip with a thin thread of smoke,
+   the way real incense burns — no big flame */
+.incense-tag{position:absolute;transform:translate(-50%,0);width:27px;padding:6px 0 8px;text-align:center;color:#e8d9b0;font-size:16px;font-weight:900;letter-spacing:0;
+  background:repeating-linear-gradient(91deg,rgba(0,0,0,.24) 0 2px,transparent 2px 7px),linear-gradient(180deg,#43301d,#241708);
+  border:1px solid #8a6d42;border-radius:2px;box-shadow:0 5px 9px rgba(0,0,0,.65),inset 0 1px 0 rgba(240,220,180,.3)}
+.incense-tag::before{content:"";position:absolute;left:50%;top:-13px;width:1px;height:13px;background:rgba(180,60,50,.75)}
+.incense-flame{position:absolute;width:6px;height:7px;transform:translate(-50%,-72%);border-radius:50% 50% 46% 46%;
+  background:radial-gradient(ellipse at 50% 58%,#ffe2ae 0 22%,#ff8a30 52%,#c63d10 82%,rgba(140,40,8,0) 100%);
+  box-shadow:0 0 5px 1px rgba(255,110,40,.55),0 0 12px 3px rgba(255,100,35,.16);animation:emberglow 1.15s ease-in-out infinite alternate}
+@keyframes emberglow{from{transform:translate(-50%,-72%) scale(.92);opacity:.88}to{transform:translate(-50%,-74%) scale(1.07);opacity:1}}
+.incense-smoke{position:absolute;width:4px;height:72px;transform:translate(-50%,-100%);border-radius:50%;filter:blur(3px);
+  background:linear-gradient(to top,rgba(220,220,225,.3),rgba(220,220,225,0));animation:smokerise 2.6s ease-in-out infinite}
+@keyframes smokerise{0%{opacity:0;transform:translate(-50%,-96%) skewX(0deg)}35%{opacity:.85}100%{opacity:0;transform:translate(-38%,-118%) skewX(-9deg)}}
+.compartment-open{animation:compartmentpop .55s ease both;transform-origin:50% 0}
+@keyframes compartmentpop{0%{transform:translate(-50%,-58%) scaleY(.25);opacity:.4}60%{transform:translate(-50%,-48%) scaleY(1.06);opacity:1}100%{transform:translate(-50%,-50%) scaleY(1);opacity:1}}
+
+/* shrine opening: the padlock pops and falls, both carved doors swing
+   open on the framed portrait inside, candlelight spills out */
+.shrine-padlock{position:absolute;left:50%;top:62%;width:21%;transform:translate(-50%,-50%);filter:drop-shadow(0 9px 11px rgba(0,0,0,.75))}
+.shrine-padlock svg,.shrine-lock-drop svg{width:100%;height:auto;display:block}
+.shrine-anim{position:absolute;inset:0;perspective:900px}
+.shrine-interior{position:absolute;inset:0;background:url(../assets/base/cu_shrine_open.webp) center/cover;animation:shrineinterior 3s ease both}
+@keyframes shrineinterior{0%{transform:scale(1.07);filter:brightness(.55)}45%{filter:brightness(.8)}100%{transform:scale(1);filter:brightness(1)}}
+.shrine-half{position:absolute;top:0;bottom:0;width:50%;background-image:url(../assets/base/cu_shrine_closed.webp);background-size:200% 100%;backface-visibility:hidden}
+.shrine-half.left{left:0;background-position:left center;transform-origin:left center;animation:shrinel .95s ease-in .95s both;box-shadow:inset -26px 0 34px rgba(0,0,0,.75)}
+.shrine-half.right{right:0;background-position:right center;transform-origin:right center;animation:shriner .95s ease-in .95s both;box-shadow:inset 26px 0 34px rgba(0,0,0,.75)}
+@keyframes shrinel{from{transform:rotateY(0deg)}to{transform:rotateY(-76deg)}}
+@keyframes shriner{from{transform:rotateY(0deg)}to{transform:rotateY(76deg)}}
+.shrine-flare{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 58%,rgba(255,196,110,.85),rgba(255,150,60,.28) 46%,transparent 72%);opacity:0;animation:shrineflare 2.2s ease .95s both}
+@keyframes shrineflare{0%{opacity:0}32%{opacity:1}100%{opacity:.16}}
+.shrine-lock-drop{position:absolute;left:50%;top:62%;width:21%;transform:translate(-50%,-50%);filter:drop-shadow(0 9px 11px rgba(0,0,0,.75));animation:lockdrop .85s ease-in .98s both}
+.shrine-lock-drop .padlock-shackle{transform-origin:82% 96%;animation:shacklepop .45s ease .5s both}
+@keyframes shacklepop{from{transform:rotate(0deg) translateY(0)}to{transform:rotate(34deg) translateY(-7px)}}
+@keyframes lockdrop{0%{transform:translate(-50%,-50%) rotate(0deg);opacity:1}100%{transform:translate(-38%,190%) rotate(38deg);opacity:0}}
+
+/* coin shop — red scratched wall, pack grid (per reference) */
+.shop{position:absolute;inset:0;z-index:45;overflow-y:auto;padding:18px 18px calc(26px + var(--safe-b));color:#ffe9d6;
+  background:
+    repeating-linear-gradient(104deg,transparent 0 46px,rgba(0,0,0,.34) 46px 47px,transparent 47px 96px),
+    repeating-linear-gradient(24deg,transparent 0 70px,rgba(0,0,0,.26) 70px 71px,transparent 71px 140px),
+    radial-gradient(ellipse 520px 420px at 50% 18%,rgba(255,90,80,.34),transparent 70%),
+    linear-gradient(180deg,#6d0f14,#8f1216 34%,#5c0a0e 72%,#3d0608)}
+.shop[hidden]{display:none}
+.shop-top{display:flex;align-items:center;justify-content:space-between}
+.shop-close{background:none;border:none;color:#ff9d8f;font-size:30px;line-height:1;padding:6px 10px;text-shadow:0 0 12px rgba(255,80,60,.8)}
+.shop-balance{display:flex;align-items:center;gap:8px;font-size:17px;background:linear-gradient(90deg,transparent,rgba(120,10,16,.85));padding:5px 16px 5px 8px;border-radius:999px}
+.shop-title{font-size:32px;font-weight:900;letter-spacing:.24em;margin:10px 0 4px;color:#ffd9c9;text-shadow:0 0 16px rgba(255,90,70,.75)}
+.shop-rule{height:1px;background:linear-gradient(90deg,rgba(255,190,170,.75),transparent);margin:8px 0 18px}
+.shop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pack{background:linear-gradient(180deg,rgba(46,6,9,.88),rgba(64,9,13,.92));border:1px solid rgba(255,140,120,.34);border-radius:6px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#ffe9d6}
+.pack-amt{display:flex;align-items:center;gap:6px;font-size:17px}
+.pack-amt .coin-ico{width:21px;height:21px}
+.pack-pile{position:relative;width:92px;height:74px}
+.pack-pile img{position:absolute;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)) brightness(.97)}
+.pack-price{width:100%;padding:8px 2px;background:linear-gradient(180deg,#a4161a,#6d0f12);border:1px solid rgba(255,150,130,.6);border-radius:3px;font-size:15.5px;letter-spacing:.04em}
+.shop-note{margin-top:18px;font-size:13px;line-height:1.8;color:#e8b7a8;text-align:center}
+
+/* item card — the pickup window (per reference): grey-blue aged paper
+   with carved bands top and bottom and a cold blue edge-glow, the item
+   in a dark ink circle, its name on a brush stroke, description beside
+   it, then a dark band holding the two hint buttons — watch an ad, or
+   spend gold coins — and a glowing blue ✕ below the card to close it.
+   Every item pickup pops this window with the item already in the
+   inventory; opening an item from the inventory shows the same card. */
+.item-card{width:min(350px,100%);text-align:left;color:#232c33;padding:30px 22px 20px;border-radius:2px;position:relative;
+  background:
+    radial-gradient(ellipse 240px 150px at 14% 2%,rgba(70,92,104,.34),transparent 70%),
+    radial-gradient(ellipse 280px 180px at 92% 98%,rgba(52,72,84,.4),transparent 70%),
+    repeating-linear-gradient(93deg,rgba(40,56,66,.035) 0 2px,transparent 2px 6px),
+    repeating-linear-gradient(4deg,rgba(40,56,66,.03) 0 1px,transparent 1px 5px),
+    linear-gradient(168deg,#aeb8ba,#8d9a9c 52%,#74848a);
+  border:1px solid #4c5e66;
+  box-shadow:inset 0 0 0 2px rgba(220,238,244,.28),inset 0 0 46px rgba(24,42,52,.5),0 0 0 1px rgba(110,205,240,.55),0 0 26px rgba(80,190,235,.4),0 24px 60px rgba(0,0,0,.88);
+  animation:itempop .3s ease both}
+@keyframes itempop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.item-card::before,.item-card::after{content:"";position:absolute;left:0;right:0;height:17px;pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,rgba(210,230,238,.16) 0 7px,transparent 7px 13px,rgba(20,34,42,.35) 13px 15px,transparent 15px 26px),
+    linear-gradient(180deg,rgba(52,72,84,.55),rgba(30,46,56,.75));
+  box-shadow:inset 0 1px 0 rgba(220,240,248,.35),inset 0 -1px 0 rgba(16,28,36,.6)}
+.item-card::before{top:0}
+.item-card::after{bottom:0}
+.item-head{display:flex;gap:16px;align-items:center}
+.item-orb{flex:0 0 auto;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;color:#e8f2f6;position:relative;
+  background:radial-gradient(circle at 42% 36%,#46545e,#26323c 66%,#131c24);
+  border:3px solid rgba(24,36,44,.85);
+  box-shadow:inset 0 0 24px rgba(0,0,0,.75),0 0 0 3px rgba(52,72,84,.4),0 4px 12px rgba(10,20,28,.55)}
+.item-orb.red-orb{color:#ffd9d2;background:radial-gradient(circle at 42% 36%,#6e3438,#40242c 66%,#22141c)}
+.item-orb img{width:84px;height:84px;object-fit:contain;display:block;filter:drop-shadow(0 4px 7px rgba(0,0,0,.65))}
+.item-count{position:absolute;right:-4px;bottom:-2px;background:linear-gradient(180deg,#8f1216,#5c0a0e);color:#ffe9d6;font-size:13px;font-weight:700;border:1px solid rgba(255,170,150,.6);border-radius:999px;padding:2px 9px;box-shadow:0 3px 8px rgba(0,0,0,.55)}
+.item-name{font-size:23px;font-weight:900;letter-spacing:.18em;color:#f4f8fa;padding:3px 22px;margin:0 0 9px;display:inline-block;text-shadow:0 1px 6px rgba(0,0,0,.7);
+  background:linear-gradient(90deg,transparent,rgba(26,36,44,.95) 16%,rgba(26,36,44,.95) 84%,transparent);
+  clip-path:polygon(0 24%,5% 6%,40% 12%,78% 2%,100% 26%,96% 80%,100% 94%,60% 98%,20% 90%,0 100%,3% 52%)}
+.item-desc{font-size:15px;line-height:1.8;color:#2b3841;margin:0}
+.hint-zone{margin-top:20px;padding:20px 14px;text-align:center;min-height:98px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;
+  background:
+    radial-gradient(ellipse 260px 90px at 50% 0%,rgba(110,170,205,.2),transparent 70%),
+    repeating-linear-gradient(91deg,rgba(0,0,0,.22) 0 2px,transparent 2px 8px),
+    linear-gradient(180deg,rgba(40,54,60,.96),rgba(22,34,40,.97));
+  border:1px solid rgba(120,160,175,.5);box-shadow:inset 0 0 26px rgba(0,0,0,.6)}
+.hint-text{font-size:16px;line-height:1.85;color:#e6f0f4;text-align:left}
+.hint-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%}
+.view-hint-btn{flex:1 1 128px;max-width:158px;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 8px;border-radius:999px;
+  border:1px solid rgba(140,205,250,.85);color:#d8efff;font-size:16px;letter-spacing:.14em;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(38,74,118,.96),rgba(18,40,72,.97));
+  box-shadow:inset 0 1px 0 rgba(190,230,255,.45),0 0 14px rgba(80,170,240,.35)}
+.view-hint-btn svg{flex:0 0 auto;width:24px;height:20px;filter:drop-shadow(0 0 5px rgba(160,220,255,.9))}
+.view-hint-btn .coin-stack{position:relative;flex:0 0 auto;width:24px;height:20px}
+.view-hint-btn .coin-stack .coin-ico{width:20px;height:20px;filter:brightness(1.65) saturate(1.25) drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+.view-hint-btn .coin-cost-n{position:absolute;right:-5px;bottom:-4px;color:#ff5a4d;font-size:13px;font-weight:900;text-shadow:0 1px 3px #000}
+.hint-cost{font-size:12.5px;color:#a9c6d4;letter-spacing:.08em;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.hint-cost .coin-ico{width:17px;height:17px}
+.hint-note{margin:14px 0 4px;text-align:center;font-size:14.5px;letter-spacing:.06em;color:#33424c}
+.hint-shop-btn{padding:4px 14px;border-radius:999px;border:1px solid rgba(255,170,150,.7);color:#ffe9d6;font-size:13px;letter-spacing:.12em;background:linear-gradient(180deg,#8f1216,#5c0a0e)}
+.card-x{margin-top:22px;width:64px;height:64px;border-radius:50%;border:none;color:#bfe9ff;font-size:34px;font-weight:700;line-height:1;
+  background:radial-gradient(circle,rgba(70,160,220,.5),rgba(24,64,104,.34) 55%,transparent 74%);
+  text-shadow:0 0 10px rgba(150,225,255,1),0 0 26px rgba(80,190,250,.95)}
+.item-use-btn{margin-top:12px;width:100%;padding:11px;border-radius:999px;border:1px solid rgba(90,130,150,.75);color:#e6f0f4;font-size:15.5px;letter-spacing:.24em;
+  background:linear-gradient(180deg,rgba(52,72,84,.95),rgba(30,46,56,.97));box-shadow:inset 0 1px 0 rgba(210,235,245,.35)}
+
+/* ad placeholder screen — the screen is built now, the real ad
+   service is wired up later (demo counts down, then the hint opens) */
+.ad-screen{position:absolute;inset:0;z-index:46;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:34px 30px;
+  background:radial-gradient(ellipse at 50% 38%,rgba(26,46,64,.99),rgba(3,7,11,1) 78%)}
+.ad-screen[hidden]{display:none}
+.ad-label{font-size:13px;letter-spacing:.5em;color:#8fb8cc;border:1px solid rgba(120,180,215,.5);border-radius:999px;padding:5px 16px 5px 22px}
+.ad-count{font-size:64px;font-weight:900;color:#d8efff;text-shadow:0 0 26px rgba(80,190,250,.8);line-height:1}
+.ad-text{font-size:16px;letter-spacing:.14em;color:#cfe2ec;line-height:1.9}
+.ad-note{font-size:12.5px;color:#7d9cae;line-height:1.8}
+
+/* jumpscare */
+.scare{position:absolute;inset:0;z-index:60;background:#000;overflow:hidden}
+.scare[hidden]{display:none}
+.scare img{width:100%;height:100%;object-fit:cover;object-position:center;transform-origin:19% 25%;animation:scarezoom .55s ease-out forwards;filter:brightness(.92) contrast(1.08)}
+@keyframes scarezoom{from{transform:scale(1.05)}to{transform:scale(3.15)}}
+.scare.shake img{animation:scarezoom .55s ease-out forwards,shake .5s linear}
+/* chapter 1's bride never lunges: she is simply standing somewhere she
+   was not, head tilted, and one gong stroke cuts to black (script) */
+.scare.still img{animation:none;transform:scale(1.04)}
+@keyframes shake{0%,100%{margin-left:0}20%{margin-left:-9px}40%{margin-left:8px}60%{margin-left:-6px}80%{margin-left:5px}}
+@media(prefers-reduced-motion:reduce){.scare img{animation:none}.flicker,.dnext,.petal,.portrait,.tap-hint,.phone.knock-shake,.incense-flame,.incense-smoke,.clock-dial.mechanism{animation:none}.petal{display:none}.closeup-bg,.hand-key,.anim-coin,.anim-bamboo,.anim-hand-item,.shrine-half,.shrine-interior,.shrine-flare,.shrine-lock-drop,.compartment-open,.item-card{animation-duration:.01s;animation-delay:0s}.fly-item{transition:none}}
+
+/* toast */
+.toast{position:absolute;top:118px;left:50%;transform:translateX(-50%);z-index:35;background:rgba(30,18,10,.95);border:1px solid var(--gold);color:#ffeecb;border-radius:999px;padding:8px 18px;font-size:14px;letter-spacing:.1em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.show{opacity:1}
+
+/* ---------- side panel ---------- */
+.panel{flex:1;min-width:290px;max-width:520px;padding-top:6px}
+.panel h1{font-size:26px;margin:0 0 6px;letter-spacing:.06em}
+.panel .lede{color:var(--paper-dim);line-height:1.9;font-size:15px;margin:0 0 20px}
+.panel h2{font-size:16px;letter-spacing:.24em;color:var(--gold);margin:26px 0 10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.panel p,.panel li{color:#cfc2a6;line-height:1.9;font-size:14.5px}
+.panel ul{padding-left:20px;margin:6px 0}
+.panel li::marker{color:var(--red-bright)}
+.progress-list{list-style:none;padding:0;margin:0}
+.progress-list li{padding:7px 0;border-bottom:1px dashed #2b2019;display:flex;gap:10px;align-items:baseline}
+.progress-list .mark{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:#77694f;transform:translateY(4px)}
+.progress-list li.done{color:#8f8168}
+.progress-list li.done .mark{background:var(--red);border-color:var(--red);color:#fff}
+.progress-list li.now{color:#ffeecb}
+.progress-list li.now .mark{border-color:var(--gold);color:var(--gold)}
+.dev-btns{display:flex;flex-wrap:wrap;gap:8px}
+.dev-btn{background:#1d140e;border:1px solid var(--line);color:var(--paper);border-radius:8px;padding:10px 14px;font-size:13.5px}
+.toggle-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed #2b2019;font-size:14.5px;color:#cfc2a6}
+.toggle-row label{flex:1;padding:6px 0}
+.switch{width:50px;height:36px;flex:0 0 auto;border-radius:999px;border:1px solid var(--line);background:#241a12;position:relative;padding:0}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#77694f;transition:.25s}
+.switch[aria-checked="true"]{background:#5f0b0e}
+.switch[aria-checked="true"]::after{left:18px;background:#ffb3a3}
+.note-box{background:#14100c;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.note-box p{margin:0}
+@media(max-width:900px){.layout{flex-direction:column;align-items:center}.panel{width:100%;max-width:560px;padding:8px 20px 0}}
+
+/* ================= 2026-12-24：存檔、統一物品欄、第二章 ================= */
+/* 物品欄：選取後浮出放大鏡與名稱 */
+.inv-items{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:8px 6px 4px;margin:-8px -6px -4px}
+.inv-items::-webkit-scrollbar{display:none}
+.item{flex:0 0 auto}
+.item.selected{box-shadow:0 0 16px rgba(255,205,110,.55)}
+.inv-tag{position:absolute;z-index:27;bottom:calc(var(--inv-h) + var(--safe-b) - 4px);display:flex;align-items:center;gap:7px;min-height:38px;padding:4px 14px 4px 9px;border:1px solid #8a6d42;border-radius:3px;color:#f0e2bf;font-size:14.5px;letter-spacing:.12em;white-space:nowrap;
+  background:repeating-linear-gradient(91deg,rgba(0,0,0,.24) 0 2px,transparent 2px 7px),linear-gradient(180deg,#43301d,#1c1208);box-shadow:0 5px 12px rgba(0,0,0,.7)}
+.inv-tag[hidden],.phone.dialogue-open .inv-tag{display:none!important}
+.inv-tag{pointer-events:none;min-height:32px;padding-top:2px;padding-bottom:2px;bottom:calc(var(--inv-h) + var(--safe-b) - 16px)}
+.inv-tag svg{width:26px;height:26px;pointer-events:auto;overflow:visible;cursor:default}
+.inv-tag svg rect{fill:transparent}
+/* 目前跟著誰：蘇挽月暗紅邊，陸景行墨黑邊，紙人視角泛白 */
+.phone.pov-wanyue .dialogue,.phone.pov-bride .dialogue{border-top:3px solid #7d1a1c;border-bottom:3px solid #7d1a1c}
+.phone.pov-wanyue .speaker:not(.narr):not(.ghost){color:#ffd0c4}
+.phone.pov-jingxing .dialogue{border-top:3px solid #0b0b0d;border-bottom:3px solid #0b0b0d}
+.paper-veil{position:absolute;inset:0;z-index:12;pointer-events:none;display:none;background:radial-gradient(ellipse 58% 52% at 50% 46%,transparent 52%,rgba(232,226,208,.34) 84%,rgba(240,235,220,.62)),repeating-linear-gradient(94deg,rgba(255,250,232,.035) 0 2px,transparent 2px 6px)}
+.phone.pov-bride .paper-veil{display:block}
+/* 時段色調 */
+.phone.t-night .scene,.phone.t-night .closeup-bg{filter:brightness(.98) saturate(.78) hue-rotate(8deg)}
+.phone.t-dim .scene{filter:brightness(1.25)}
+.story-bg.tint-dusk{filter:sepia(.5) hue-rotate(-16deg) brightness(1.05) saturate(1.35)}
+.story-bg.tint-dawn{filter:saturate(.5) hue-rotate(150deg) brightness(1.02)}
+.petals[hidden]{display:none}
+/* 標題 */
+.big-btn[disabled]{opacity:.42}
+.title-inner{max-height:100%;overflow-y:auto;scrollbar-width:none}
+.end-art img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(160,30,24,.6))}
+.end-art:empty{display:none}
+/* ---- 近照裡的操作物 ---- */
+.bp,.bt,.bx{position:absolute;transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,0px)))}
+.bp,.bt{pointer-events:auto;border:0;background:none;padding:0;min-height:0;color:inherit;font:inherit;touch-action:none}
+.bp{z-index:6;filter:drop-shadow(0 7px 8px rgba(0,0,0,.65))}
+.bp.drag{z-index:9;filter:drop-shadow(0 16px 14px rgba(0,0,0,.6))}
+.bp.picked{filter:drop-shadow(0 0 9px rgba(255,205,110,.95)) drop-shadow(0 5px 6px rgba(0,0,0,.6))}
+.bp img,.bx img{width:100%;height:100%;object-fit:contain;display:block}
+.bp svg,.bx svg,.bt svg{width:100%;height:100%;display:block;overflow:visible}
+.bt{z-index:4}
+.bt:focus-visible,.bp:focus-visible{outline:2px solid rgba(220,238,255,.85)}
+.phone.dialogue-open #closeupItems *{pointer-events:none!important}
+.bench-btn{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;z-index:7;min-height:44px;padding:9px 16px;color:#e8dcc0;font-size:15.5px;letter-spacing:.14em;border-radius:3px;white-space:nowrap;
+  background:repeating-linear-gradient(91deg,rgba(0,0,0,.2) 0 2px,transparent 2px 8px),linear-gradient(180deg,#43301d,#2a1c0f 58%,#1c1208);border:1px solid #8a6d42;box-shadow:inset 0 1px 0 rgba(240,220,180,.28),0 4px 10px rgba(0,0,0,.6)}
+.paper{background:repeating-linear-gradient(93deg,rgba(90,64,34,.09) 0 2px,transparent 2px 6px),linear-gradient(168deg,#dccba0,#b89d6c);border:1px solid #6d5636;box-shadow:inset 0 0 22px rgba(84,54,24,.45),0 8px 16px rgba(0,0,0,.6);color:#2f2010}
+.vtext{writing-mode:vertical-rl;letter-spacing:.12em;line-height:1.7;font-weight:600}
+.name-strip{width:100%;height:100%;display:grid;place-items:center;writing-mode:vertical-rl;font-weight:900;font-size:21px;letter-spacing:.14em;text-indent:.1em}
+.name-strip small{font-size:11.5px;font-weight:600;letter-spacing:.08em;color:#6b4a26}
+.shake{animation:benchshake .4s linear}
+@keyframes benchshake{0%,100%{margin-left:0}25%{margin-left:-6px}60%{margin-left:5px}}
+.ledger-page{color:#4a3519;font-size:14px;overflow:hidden}
+.ledger-no{font-size:16px;font-weight:900;color:#6d2a1c}
+.under-text{position:absolute;inset:0;display:grid;place-items:center;color:#5a1c12;font-size:18px;font-weight:900;opacity:0;
+  background:radial-gradient(circle 74px at var(--lx,50%) var(--ly,50%),rgba(255,214,130,.85),rgba(255,190,90,.35) 62%,transparent 100%);
+  -webkit-mask-image:radial-gradient(circle 78px at var(--lx,50%) var(--ly,50%),#000 55%,transparent);mask-image:radial-gradient(circle 78px at var(--lx,50%) var(--ly,50%),#000 55%,transparent)}
+.under-text.on{opacity:1}
+.notch{width:100%;height:100%;border-left:3px dashed rgba(90,40,18,.75);display:block}
+.notch.cut{border-left:4px solid #1a0d05}
+.mirror-line{writing-mode:vertical-rl;transform:scaleX(-1);color:#f0e4c8;font-size:19px;font-weight:700;letter-spacing:.12em;line-height:1.75;text-shadow:0 1px 6px #000}
+.tile{width:100%;height:100%;display:grid;place-items:center;font-size:17px;font-weight:700;letter-spacing:.06em;color:#4a1310}
+.tile span{transform:scaleX(-1);display:block}
+.tile-btn[disabled]{opacity:.22}
+.mirror-face{position:absolute;overflow:hidden;border-radius:50%;opacity:.0;transition:opacity 1.4s,filter 2.8s}
+.mirror-face img{width:190%;height:auto;position:absolute;left:-45%;top:6%;filter:inherit}
+.mirror-face.on{opacity:.72}
+.mirror-face.paperface{filter:grayscale(1) brightness(1.9) contrast(.86)}
+.look-figure{position:absolute;left:28%;top:64%;width:62%;aspect-ratio:1328/1632;transform:translate(-50%,-50%);mix-blend-mode:lighten;pointer-events:none;transition:filter .45s;-webkit-mask-image:radial-gradient(ellipse 40% 50% at 50% 50%,#000 72%,transparent);mask-image:radial-gradient(ellipse 40% 50% at 50% 50%,#000 72%,transparent)}
+.look-figure img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.look-figure.away{filter:brightness(.72)}
+.look-figure.away img{transform:scaleX(-1)}
+.bride-crop{width:100%;height:100%;background:url(../assets/base/bg_inner_room.webp) 6.4% 31.8%/321% auto no-repeat;filter:brightness(1.7);-webkit-mask-image:radial-gradient(ellipse 46% 50% at 50% 50%,#000 62%,transparent);mask-image:radial-gradient(ellipse 46% 50% at 50% 50%,#000 62%,transparent)}
+.woman-figure{width:100%;height:100%;-webkit-mask-image:radial-gradient(ellipse 19% 50% at 50% 50%,#000 66%,transparent);mask-image:radial-gradient(ellipse 19% 50% at 50% 50%,#000 66%,transparent)}
+.woman-figure img{width:100%;height:100%;object-fit:contain}
+.scene-item.figure{filter:none}
+.scene-item.figure img{filter:brightness(.8) saturate(.85)}
+.red-line{width:100%;height:100%}
+.phone.eyes-open .eye-dot{opacity:1}
+.eye-dot{opacity:0;transition:opacity 1s;border-radius:50%;background:radial-gradient(ellipse 50% 50% at 50% 50%,transparent 0 100%),radial-gradient(circle at 42% 36%,#f2e6cc 0 4%,transparent 7%),radial-gradient(circle at 50% 50%,#1c0c08 0 36%,#a8946e 42% 54%,transparent 68%)}
+.eye-dot.on{opacity:1}
+.tear{width:3px;border-radius:3px;background:linear-gradient(transparent,rgba(214,226,232,.75));animation:tear 3s ease-in both}
+@keyframes tear{from{height:0}to{height:100%}}
+@media(prefers-reduced-motion:reduce){.shake,.tear{animation-duration:.01s}}
+@media(max-height:640px){.title-note{margin:8px 0 12px}.game-title{font-size:42px}.big-btn{padding:10px;margin:5px 0}}
+/* 測試面板 */
+.panel.test{display:block}
+/* 提示鈕上的銅錢是行內元素，要給版面才顯示得出來 */
+.coin-ico{display:inline-block}
+/* 小螢幕：關閉鈕永遠留在畫面裡 */
+.modal-card.plain .card-x{position:sticky;bottom:4px;flex:0 0 auto;margin-top:12px}
