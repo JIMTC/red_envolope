@@ -9,7 +9,9 @@ var SAVE=(function(){
     var s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
     if(s&&s.v===1){d.gold=s.gold>0?Math.floor(s.gold):0;d.cleared=s.cleared||{};d.point=s.point||null;d.checks=s.checks||{};
       /* 第一章改版，舊版進度接不上：清掉，已解鎖的章節保留 */
-      if(d.point&&d.point.chapter===1&&!(d.point.flags||{}).r3)d.point=null}
+      if(d.point&&d.point.chapter===1&&!(d.point.flags||{}).r3)d.point=null;
+      /* 第二章改版（2026-12-26），同上 */
+      if(d.point&&d.point.chapter===2&&!(d.point.flags||{}).r4)d.point=null}
     localStorage.setItem(SAVE_KEY+"_probe","1");localStorage.removeItem(SAVE_KEY+"_probe");
   }catch(e){saveOk=false}
   return d;
@@ -236,7 +238,7 @@ function nextBlack(){
     blackBg=bg;
     var el=$("storyBg"),src=STORY_BG[bg],a=ART[src];
     el.style.backgroundImage="url('"+(a?art(src):src)+"')";
-    el.className="story-bg"+(a&&!a.src&&a.fbTint?" "+a.fbTint:"");
+    el.className="story-bg"+(a&&a.tint?" "+a.tint:a&&!a.src&&a.fbTint?" "+a.fbTint:"");
   }else if(!bg&&blackBg!==null){
     blackBg=null;$("storyBg").style.backgroundImage="";
   }
