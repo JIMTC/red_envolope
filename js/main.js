@@ -7,7 +7,7 @@ function renderTitle(){
   if(!r.hidden)r.textContent="繼續"+CHAPTERS[p.chapter].label.slice(0,3);
   [2,3,4].forEach(function(n){$("startCh"+n).disabled=!chapterOpen(n)});
   $("titleFoot").innerHTML=(chapterOpen(4)?"第五章製作中":"完成前一章，才會打開下一章")+
-    "<br>建議開聲音玩 ・ 每章約 30 分鐘、10 道謎題"+
+    "<br>建議開聲音玩"+
     (saveOk?"<br>進度會自動存在這個瀏覽器":"<br>這個瀏覽器目前無法存檔，關掉就會重來");
 }
 function goTitle(){
@@ -46,17 +46,20 @@ $("endHome").addEventListener("click",function(){clickSnd();goTitle()});
   });
 })();
 window.addEventListener("hashchange",function(){location.reload()});
-var CH1_KEYS=["clockDone","sugarDone","incenseDone","childDone","bambooJoined","wellDone","trapDone","mirrorDone","knotDone"];
+/* 第一章測試入口：把前面該有的狀態補齊再跳過去 */
+function jump1(scene,keys,inv){
+  startChapter(1,true);
+  ["clockDone","clockSeen","streetIn","hallIn","masterIn","courtyardSeen","matchesTaken","candleTaken"].concat(keys).forEach(function(k){S.flags[k]=true});
+  Object.keys(inv).forEach(function(k){S.inv[k]=inv[k]});renderInv();go1(scene);
+}
 var JUMPS=[
   ["第一章・開頭",function(){startChapter(1)}],
-  ["第一章・前鋪",function(){startChapter(1,true)}],
-  ["第一章・天井（紅糖在身）",function(){
-    startChapter(1,true);S.flags.clockDone=S.flags.sugarDone=S.flags.sugarTaken=true;
-    S.inv.sugar=1;renderInv();goScene("courtyard",true)}],
-  ["第一章・內房（銅鏡前）",function(){
-    startChapter(1,true);var f=S.flags;
-    CH1_KEYS.slice(0,7).concat(["sugarTaken","copperKeyTaken","childCoinTaken","bambooTaken","wellCoinsTaken","trapOpen","shrineKeyTaken","innerUnlocked","brideSeen","courtyardSeen"]).forEach(function(k){f[k]=true});
-    S.inv.shrineKey=1;renderInv();goScene("courtyard");goScene("bride",true)}]
+  ["第一章・櫃檯後面",function(){startChapter(1,true)}],
+  ["第一章・靈堂（白燭在身）",function(){jump1("hall",["doc_notice"],{candleLit:1})}],
+  ["第一章・閣樓（紙臉在身）",function(){jump1("attic",["doc_notice","doc_diary","doc_news","doc_bill","doc_manual","cabOpen","faceTaken"],{candleLit:1,paperFace:1})}],
+  ["第一章・天井（紅糖、麻繩在身）",function(){jump1("courtyard",["doc_notice","doc_diary","doc_news","doc_bill","cabOpen","faceTaken","atticLit","clothOff","facePut","ropeTaken","sugarDone","sugarTaken"],{sugar:1,rope:1})}],
+  ["第一章・內房（銅鏡前）",function(){jump1("bride",["doc_notice","incenseDone","incenseOpen","copperKeyTaken","innerSeen","innerUnlocked"],{})}],
+  ["第一章・神龕前（都齊了）",function(){jump1("courtyard",["doc_notice","doc_diary","doc_news","doc_bill","doc_letter","cabOpen","faceTaken","atticLit","clothOff","facePut","ropeTaken","sugarDone","sugarTaken","incenseDone","incenseOpen","copperKeyTaken","innerSeen","innerUnlocked","brideIn","brideSeen","mirrorIntro","mirrorWiped","mirrorDone","shrineSeen","knotDone","childDone","childCoinTaken","bambooTaken","bambooJoined","wellDone","wellCoinsTaken","trapDone","trapOpen","shrineKeyTaken"],{shrineKey:1})}]
 ].concat(CH2_JUMPS,CH3_JUMPS,CH4_JUMPS);
 if(TEST){
   $("testPanel").hidden=false;$("testPanel").classList.add("test");
