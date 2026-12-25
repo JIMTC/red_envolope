@@ -22,7 +22,10 @@ function onAct(box,id,fn){
 function wirePieces(box,onUse,opts){
   opts=opts||{};
   var sel=null;
-  function pick(p){if(sel)sel.classList.remove("picked");sel=(sel===p)?null:p;if(sel)sel.classList.add("picked")}
+  function pick(p){
+    /* swap：物件之間互相對調，先點一個再點另一個 */
+    if(opts.swap&&sel&&sel!==p){use(sel.getAttribute("data-piece"),p.getAttribute("data-piece"));return}
+    if(sel)sel.classList.remove("picked");sel=(sel===p)?null:p;if(sel)sel.classList.add("picked")}
   function use(p,t){if(sel)sel.classList.remove("picked");sel=null;onUse(p,t)}
   function hit(x,y){
     var best=null,bd=1e9;

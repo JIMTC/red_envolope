@@ -5,8 +5,8 @@ function renderTitle(){
   var p=SAVE.point,r=$("resumeBtn");
   r.hidden=!(p&&CHAPTERS[p.chapter]);
   if(!r.hidden)r.textContent="繼續"+CHAPTERS[p.chapter].label.slice(0,3);
-  var c2=$("startCh2");c2.disabled=!chapterOpen(2);
-  $("titleFoot").innerHTML=(chapterOpen(2)?"第三至五章製作中":"完成第一章，才會打開第二章")+
+  [2,3].forEach(function(n){$("startCh"+n).disabled=!chapterOpen(n)});
+  $("titleFoot").innerHTML=(chapterOpen(3)?"第四、五章製作中":"完成前一章，才會打開下一章")+
     "<br>建議開聲音玩 ・ 每章約 30 分鐘、10 道謎題"+
     (saveOk?"<br>進度會自動存在這個瀏覽器":"<br>這個瀏覽器目前無法存檔，關掉就會重來");
 }
@@ -29,7 +29,7 @@ function askStart(n){
   $("askNo").addEventListener("click",function(){clickSnd();closeModal()});
 }
 $("resumeBtn").addEventListener("click",function(){audio();clickSnd();resumeSave()});
-[1,2].forEach(function(n){$("startCh"+n).addEventListener("click",function(){audio();clickSnd();askStart(n)})});
+[1,2,3].forEach(function(n){$("startCh"+n).addEventListener("click",function(){audio();clickSnd();askStart(n)})});
 $("endNext").addEventListener("click",function(){clickSnd();startChapter(S.chapter+1)});
 $("endReplay").addEventListener("click",function(){clickSnd();startChapter(S.chapter)});
 $("endHome").addEventListener("click",function(){clickSnd();goTitle()});
@@ -54,7 +54,7 @@ var JUMPS=[
     startChapter(1,true);var f=S.flags;
     CH1_KEYS.slice(0,7).concat(["sugarTaken","copperKeyTaken","childCoinTaken","bambooTaken","wellCoinsTaken","trapOpen","shrineKeyTaken","innerUnlocked","brideSeen","courtyardSeen"]).forEach(function(k){f[k]=true});
     S.inv.shrineKey=1;renderInv();goScene("courtyard");goScene("bride",true)}]
-].concat(CH2_JUMPS);
+].concat(CH2_JUMPS,CH3_JUMPS);
 if(TEST){
   $("testPanel").hidden=false;$("testPanel").classList.add("test");
   JUMPS.forEach(function(j){
