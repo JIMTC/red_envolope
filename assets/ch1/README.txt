@@ -2,5 +2,6 @@
 bg_courtyard_funeral.webp 是用既有兩張天井圖合成的，已完成，不用重畫。
 下列是用既有圖修改出來的，也不用重畫：bg_front（油燈熄滅）、bg_master（燭熄滅）、bg_shop_night、bg_attic_dark、story_town_night、
 scene_double_face、scene_double_turn、cu_double_turn、scene_cloth_pile、item_bamboo_tied、cu_underbed_shut、scene_pole_a、scene_pole_b、scene_rope_wrap。
+scene_door_lantern_open 是白燈籠和掀開近照合成的。
 cu_drawer2 是 cu_drawer 左右翻轉做的。
 修改前的原圖在本機 assets_original/ch1/before_r3/。
