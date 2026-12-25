@@ -63,14 +63,20 @@ SCENES.alley={img:"",name:"夜巷"};
 function bgCh4(scene){return art({pharmacy:"bg_pharmacy",workroom:"bg_workroom",alley:"bg_alley_night",shop:"bg_shop_past",courtyard:"bg_courtyard_past"}[scene])}
 function tintCh4(scene,f){
   if(scene==="shop")return f.riteDone?"t-day4":"t-night";
+  if(wide4(scene))return "wide-bg";
   return "";
 }
-function at4(html,x,y,w,h){var p=picPos(x,y);return sceneItem(html,p.x,p.y,w,h)}
+/* 藥鋪與工作間的東西左右都靠邊：瘦長螢幕改用整張寬度顯示，不裁兩側 */
+function wide4(scene){var p=$("phone");return (scene==="pharmacy"||scene==="workroom")&&p.clientWidth/p.clientHeight<.5625}
+function pos4(x,y){var p=$("phone");return wide4(S.scene)?{x:x,y:y*(p.clientWidth*16/9)/p.clientHeight}:picPos(x,y)}
+function at4(html,x,y,w,h){var p=pos4(x,y);return sceneItem(html,p.x,p.y,w,h)}
+var DRAWER_SVG='<svg viewBox="0 0 130 100" preserveAspectRatio="none"><path d="M4 26L126 4V76L4 97Z" fill="#4a2c14" stroke="#150a04" stroke-width="5"/><path d="M13 32L117 13V70L13 88Z" fill="none" stroke="#7a4d24" stroke-width="3"/><circle cx="65" cy="44" r="5" fill="#a98a4c"/><ellipse cx="65" cy="56" rx="9" ry="12" fill="none" stroke="#a98a4c" stroke-width="4"/></svg>';
 var GIFTS_SVG='<svg viewBox="0 0 120 80"><path d="M8 46L70 34L112 48L50 66Z" fill="#7d1a1a" stroke="#260707" stroke-width="4"/><path d="M8 46V58L50 78V66M50 78L112 60V48" fill="#5e1412" stroke="#260707" stroke-width="4"/><path d="M34 32L78 24L98 34L54 44Z" fill="#33415a" stroke="#0e1420" stroke-width="4"/><path d="M30 40L90 56M60 36V62" stroke="#c9a24a" stroke-width="3"/></svg>';
 function sceneItemsCh4(f){
   var h="",sc=S.scene;
-  if(sc==="workroom"&&f.kidSent&&!has("lantern"))h+=at4(artImg("item_lantern"),34,42,14,11);
+  if(sc==="workroom"&&f.kidSent&&!has("lantern"))h+=at4(artImg("item_lantern"),46,38,14,10);
   if(sc==="shop"){
+    h+=sceneItem(DRAWER_SVG,9.5,60.5,13,5.6);     /* 瘦長螢幕會裁掉圖上原本的抽屜，另外畫一個 */
     if(!f.riteDone)h+=sceneItem(artImg("scene_kid"),62,66,17,18);
     if(f.guOut&&!f.signed)h+=sceneItem(artImg("item_roster"),32,46.5,13,6)+sceneItem(CARD_SMALL,30,74,17,6.5);
     if(f.smallRead&&!f.giftsDone)h+=sceneItem(GIFTS_SVG,32,46,16,6);
@@ -80,25 +86,25 @@ function sceneItemsCh4(f){
 }
 
 /* ---------------- 熱區 ---------------- */
-function hp4(x,y,label,fn,w,h){var p=picPos(x,y);hotspot(p.x,p.y,label,typeof fn==="function"?fn:function(){dropSel();say(fn)},w,h)}
+function hp4(x,y,label,fn,w,h){var p=pos4(x,y);hotspot(p.x,p.y,label,typeof fn==="function"?fn:function(){dropSel();say(fn)},w,h)}
 function hd4(x,y,label,ls,w,h){hotspot(x,y,label,function(){dropSel();say(typeof ls==="function"?ls():ls)},w,h)}
 /* 第一次說 first，之後說 again */
 function once4(k,first,again){return function(){var f=S.flags;if(f[k])return again;f[k]=true;return first}}
 function hotspotsCh4(f){
   var sc=S.scene;
   if(sc==="pharmacy"){
-    hp4(22,44,"藥鋪的門",pharmacyDoor4,22,36);
-    hp4(56,34,"百子櫃",cabinet4,50,30);
-    hp4(46,62,"櫃檯上的名冊",roster4Open,30,8);
-    hp4(80,78,"煎藥爐",function(){dropSel();say(f.herbDone?[[G,"藥煎好了。走。"],[QH,"走。路上你抱藥，我看名冊。"]]:[[G,"爐子沒熄過。三天了。"],[QH,"熄了，排隊的人就散了。爐子在，人心就在。"]])},26,14);
+    hp4(10,38,"藥鋪的門",pharmacyDoor4,20,36);
+    hp4(61,39,"百子櫃",cabinet4,46,22);
+    hp4(35,59,"櫃檯上的名冊",roster4Open,34,8);
+    hp4(85,71,"煎藥爐",function(){dropSel();say(f.herbDone?[[G,"藥煎好了。走。"],[QH,"走。路上你抱藥，我看名冊。"]]:[[G,"爐子沒熄過。三天了。"],[QH,"熄了，排隊的人就散了。爐子在，人心就在。"]])},24,20);
   }
   if(sc==="workroom"){
-    hp4(20,46,"工作間的門",workDoor4,22,40);
-    hp4(42,23,"古鐘",f.kidSent?[[QH,"天黑透了。"],[G,"拿燈。走。"]]:[[QH,"鐘走得好好的。可我覺得，今天特別長。"],[G,"藥送完了。天黑前，再扎一個。"]],18,14);
-    hp4(58,42,"病床的布簾",f.kidSent?[[OLD4,"……給孩子。"],[G,"爹，我知道。"]]:[[OLD4,"長生。帳本，在神龕下。"],[G,"爹，別說話。"],[OLD4,"帳，別接。接了，就別放。"]],26,32);    /* 前者 [增]：回應他說過的話 */
-    hotspot(picPos(82,42).x,42,"大紅喜偶",function(){dropSel();say(once4("dollSeen",[[QH,"喜偶扎得真好。下月初六，它們替我們站門口迎客。"],[G,"眼睛還沒點。"],[QH,"成親那天點。點了眼，就要看著我們過一輩子了。"],[G,"嗯。一輩子。"]],[[QH,"眼睛沒點。它們還看不見我們。"]])())},22,36);
-    if(f.kidSent&&!has("lantern"))hp4(34,42,"牆上的提燈",function(){if(has("lantern"))return;var p=picPos(34,42);takeIntoInventory("lantern",1,p.x,p.y,function(){renderHotspots();say(q4("提燈跟著我爹走了三十年夜路。火苗一偏，我們就繞開。"))})},16,13);        /* [增]：事前線索 */
-    hp4(48,72,"扎紙工作檯",workbench4,74,20);
+    hp4(26,36,"工作間的門",workDoor4,26,28);
+    hp4(27,11.5,"古鐘",f.kidSent?[[QH,"天黑透了。"],[G,"拿燈。走。"]]:[[QH,"鐘走得好好的。可我覺得，今天特別長。"],[G,"藥送完了。天黑前，再扎一個。"]],18,12);
+    hp4(66,38,"病床的布簾",f.kidSent?[[OLD4,"……給孩子。"],[G,"爹，我知道。"]]:[[OLD4,"長生。帳本，在神龕下。"],[G,"爹，別說話。"],[OLD4,"帳，別接。接了，就別放。"]],26,32);    /* 前者 [增]：回應他說過的話 */
+    hp4(89,34,"大紅喜偶",function(){dropSel();say(once4("dollSeen",[[QH,"喜偶扎得真好。下月初六，它們替我們站門口迎客。"],[G,"眼睛還沒點。"],[QH,"成親那天點。點了眼，就要看著我們過一輩子了。"],[G,"嗯。一輩子。"]],[[QH,"眼睛沒點。它們還看不見我們。"]])())},20,22);
+    if(f.kidSent&&!has("lantern"))hp4(46,38,"牆上的提燈",function(){if(has("lantern"))return;var p=pos4(46,38);takeIntoInventory("lantern",1,p.x,p.y,function(){renderHotspots();say(q4("提燈跟著我爹走了三十年夜路。火苗一偏，我們就繞開。"))})},16,13);        /* [增]：事前線索 */
+    hp4(44,71,"扎紙工作檯",workbench4,80,18);
   }
   if(sc==="alley"){
     DOORS4.forEach(function(d){hp4(d.x,d.y,d.label,function(){alleyDoor4(d)},d.w,d.h)});
@@ -166,15 +172,15 @@ function cabinet4(){
 function herbHtml4(f){
   var o=f.drawers||{},n=f.herbStep||0,h="";
   HERBS4.forEach(function(d,i){
-    var p=picPos(22+(i%3)*28,25+Math.floor(i/3)*14),used=HERB_OK4.indexOf(d[0]);used=used>=0&&used<n;
-    h+=target("d"+i,p.x,p.y,31,13,d[1]+"的抽屜"+(o[i]?"，藥性"+d[2]:""),
+    var p=picPos(24.2+(i%3)*25.8,22.6+Math.floor(i/3)*11.2),used=HERB_OK4.indexOf(d[0]);used=used>=0&&used<n;
+    h+=target("d"+i,p.x,p.y,29,10.6,d[1]+"的抽屜"+(o[i]?"，藥性"+d[2]:""),
       '<span class="drawer4'+(o[i]?" open":"")+'"><b class="paper">'+d[1]+(o[i]?"<small>"+d[2]+"</small>":"")+"</b></span>");
-    if(o[i]&&!used&&n<3)h+=piece(d[0],herbSvg(i),p.x,p.y+3.6,19,6.4,d[1]);
+    if(o[i]&&!used&&n<3)h+=piece(d[0],herbSvg(i),p.x,p.y+2.8,19,6,d[1]);
   });
-  h+=bx('<div class="paper note4">大人一劑<br>三味<br>各二錢</div>',84,71,25,13);
+  h+=bx('<div class="paper note4">大人一劑<br>三味<br>各二錢</div>',84,65,25,13);
   var g="";for(var k=0;k<n;k++)g+='<g transform="translate('+(52+k*44)+' 78) scale(.62)">'+herbSvg(HERBS4.findIndex(function(x){return x[0]===HERB_OK4[k]})).replace(/<\/?svg[^>]*>/g,"")+"</g>";
-  h+=target("pan",35,71,56,14,"戥子的秤盤",'<svg viewBox="0 0 260 150"><path d="M20 20H246" stroke="#1a0d05" stroke-width="11"/><path d="M20 20H246" stroke="#a98a4c" stroke-width="6"/><path d="M40 22L30 104M40 22L226 104" stroke="#8a7448" stroke-width="2.5"/><path d="M16 104H240Q214 146 128 146T16 104Z" fill="#7b6033" stroke="#1a0d05" stroke-width="5"/>'+g+"</svg>");
-  if(n>=3)[["w1","一錢",24],["w2","二錢",50],["w3","三錢",76]].forEach(function(w){h+=benchBtn(w[0],w[1],w[2],83)});
+  h+=target("pan",35,65,56,14,"戥子的秤盤",'<svg viewBox="0 0 260 150"><path d="M20 20H246" stroke="#1a0d05" stroke-width="11"/><path d="M20 20H246" stroke="#a98a4c" stroke-width="6"/><path d="M40 22L30 104M40 22L226 104" stroke="#8a7448" stroke-width="2.5"/><path d="M16 104H240Q214 146 128 146T16 104Z" fill="#7b6033" stroke="#1a0d05" stroke-width="5"/>'+g+"</svg>");
+  if(n>=3)[["w1","一錢",24],["w2","二錢",50],["w3","三錢",76]].forEach(function(w){h+=benchBtn(w[0],w[1],w[2],78)});
   return h;
 }
 function herbMount4(box,f){
@@ -229,7 +235,7 @@ function rosterMount4(box,f){
     if(n<3)return;
     f.rosterDone=true;successSnd();renderProgress();
     say([[N,"送藥順序定下。沈青蘅把名冊合上，手在抖，又很快穩住。"],[QH,"先去陸家。那孩子才幾天大，娘抱著他，已經跪在藥鋪門口了。"],[G,"藥不夠分。"],[QH,"我知道。先救最淡的。剩下的……我再想辦法。"],[G,"辦法，我想。"]],function(){   /* 「才幾個月」改「才幾天大」 */
-      goBack();var p=picPos(46,62);takeIntoInventory("roster4",1,p.x,p.y,function(){});
+      goBack();var p=picPos(35,59);takeIntoInventory("roster4",1,p.x,p.y,function(){});
     });
   });
 }
@@ -252,13 +258,15 @@ function workbench4(){
 }
 function kidHtml4(f){
   var b=f.bones||{},s=f.kidStage||0,h="",all=b.hoop&&b.cross&&b.legs;
-  if(!all)h+=bx('<svg viewBox="0 0 768 1024"><g fill="none" stroke="#e8d8ae" stroke-width="7" stroke-dasharray="16 16" opacity=".5"><circle cx="384" cy="205" r="150"/><path d="M384 370V690M200 450H568"/><path d="M330 700L310 960M438 700L458 960"/></g>'+
-    (b.hoop?'<circle cx="384" cy="205" r="150" fill="none" stroke="#c2a25c" stroke-width="22"/>':"")+(b.cross?'<path d="M384 355V700M200 450H568" stroke="#c2a25c" stroke-width="22"/>':"")+(b.legs?'<path d="M330 700L310 960M438 700L458 960" stroke="#c2a25c" stroke-width="22"/>':"")+"</svg>",50,36,64,40);
-  else h+=bx('<div id="kid4" class="kid4">'+artImg(s>=2?"scene_kid":s===1?"scene_kid_paper":"scene_kid_frame")+"</div>",50,36,64,40);
-  h+=target("head",50,24,32,16,"紙人的頭")+target("body",50,38,46,12,"紙人的身體")+target("legs",50,50,34,12,"紙人的腿");
+  /* 紙人圖 420×952，高度占畫面 48%；臉頰與眼睛的位置跟著圖走 */
+  var iw=$("phone").clientHeight*48*420/952/$("phone").clientWidth,kx=function(u){return 50+(u-.5)*iw};
+  var parts=[["hoop",'<circle cx="384" cy="205" r="140"/>'],["cross",'<path d="M384 350V670M250 400H518"/>'],["legs",'<path d="M330 670L316 960M430 670L442 970"/>']];
+  if(!all)h+=bx('<svg viewBox="174 40 420 952" fill="none">'+parts.map(function(p){return b[p[0]]?'<g stroke="#5c4218" stroke-width="30">'+p[1]+'</g><g stroke="#c2954a" stroke-width="20">'+p[1]+"</g>":'<g stroke="#f0e0b4" stroke-width="8" stroke-dasharray="18 16" opacity=".6">'+p[1]+"</g>"}).join("")+"</svg>",50,36,64,48);
+  else h+=bx('<div id="kid4" class="kid4">'+artImg(s>=2?"scene_kid":s===1?"scene_kid_paper":"scene_kid_frame")+"</div>",50,36,64,48);
+  h+=target("head",50,20,34,15,"紙人的頭")+target("body",50,36,46,16,"紙人的身體")+target("legs",50,52,38,15,"紙人的腿");
   if(s===1){
-    var c=f.cheeks||{};
-    h+=target("eyes",50,22,26,4.5,"眼睛的位置")+target("cl",42,27,13,7,"左邊的臉頰",c.cl?'<i class="blush4"></i>':"")+target("cr",58,27,13,7,"右邊的臉頰",c.cr?'<i class="blush4"></i>':"");
+    var c=f.cheeks||{},blush='<i class="blush4"></i>';
+    h+=target("eyes",50,20.8,30,4,"眼睛的位置")+target("cl",kx(.308),25.2,12,5.8,"左邊的臉頰",c.cl?blush:"")+target("cr",kx(.63),25.2,12,5.8,"右邊的臉頰",c.cr?blush:"");
   }
   [["paper",20,69],["hoop",50,69],["cinnabar",80,69],["legs",20,80],["rouge",50,80],["cross",80,80]].forEach(function(m){
     if(b[m[0]]||(m[0]==="paper"&&s>0))return;
@@ -307,10 +315,10 @@ function workDoor4(){
 /* ================= 夜巷 ================= */
 /* 題四 */
 var DOORS4=[
-  {k:"loud",label:"左邊近的那戶",x:22,y:57,w:20,h:25,txt:"哭得很響，一聲接一聲。"},
-  {k:"thin",label:"右邊近的那戶",x:78,y:57,w:20,h:25,txt:"聲音細細的，像一根線，隨時會斷。"},
-  {k:"broken",label:"左邊遠的那戶",x:38,y:43,w:13,h:15,txt:"哭一下，停很久，又哭一下。"},
-  {k:"silent",label:"巷子盡頭那戶",x:58,y:36,w:14,h:14,txt:"沒有光，也沒有聲音。提燈的火苗，朝那扇門偏過去。"}];
+  {k:"loud",label:"左邊近的那戶",x:16,y:49,w:20,h:34,txt:"哭得很響，一聲接一聲。"},
+  {k:"thin",label:"右邊近的那戶",x:86,y:49,w:20,h:34,txt:"聲音細細的，像一根線，隨時會斷。"},
+  {k:"broken",label:"左邊遠的那戶",x:35,y:47,w:14,h:19,txt:"哭一下，停很久，又哭一下。"},
+  {k:"silent",label:"巷子盡頭那戶",x:63,y:46,w:18,h:17,txt:"沒有光，也沒有聲音。提燈的火苗，朝那扇門偏過去。"}];
 function cry4(k){
   var a=k==="loud"?[[0,.1],[420,.1],[840,.11],[1260,.1]]:k==="thin"?[[0,.03],[520,.025],[1040,.022]]:k==="broken"?[[0,.05],[1500,.035]]:[];
   a.forEach(function(x){setTimeout(function(){tone(k==="loud"?520:620,.36,"triangle",x[1],k==="loud"?380:540)},x[0])});
@@ -434,13 +442,13 @@ function drawer4(){
   say(once4("drawerSeen",[[QH,"喜帖還在抽屜裡。下月初六，還有二十天。"],[G,"嗯。"],[QH,"你『嗯』什麼？日子不改，對不對？"],[G,"日子，不改。"]],[[QH,"喜帖寫好了。字還是歪的，新娘的名字比新郎大。"]])());
 }
 function ringHtml4(f){
-  var h="",p=picPos(34,42);
-  if(!has("tornPage"))h+=target("page",p.x,p.y+3,34,17,"盒底折著的紙",artImg("item_torn_page"));
-  if(!has("ring4"))h+=target("ring",p.x,p.y-1,22,11,"銅扳指",artImg("item_ring"));
+  var h="",p=picPos(38,26.5);
+  if(!has("tornPage"))h+=target("page",p.x,p.y+1,30,14,"盒底折著的紙",artImg("item_torn_page"));
+  if(!has("ring4"))h+=target("ring",p.x+1,p.y-.5,19,9,"銅扳指",artImg("item_ring"));
   return h;
 }
 function ringUse4(p,t){
-  var f=S.flags,c=picPos(34,42);
+  var f=S.flags,c=picPos(38,26.5);
   function done(){
     if(!has("ring4")||!has("tornPage"))return;
     f.pageDone=true;successSnd();renderProgress();goBack();
