@@ -9,7 +9,7 @@ function q4(){return lines(QH,Array.prototype.slice.call(arguments))}
 
 ITEMS.medicine={name:"退熱藥包",desc:"三味藥包成的藥包，繩結是沈青蘅打的。退熱、鎮驚、護心，順序一味不錯。一包只夠一個孩子。"};
 ITEMS.roster4={name:"救濟名冊",desc:"沈青蘅親手記的名冊，全鎮病孩子的名字都在上面。墨色會自己變淡：越淡，孩子越危險。最後一個名字是嬰兒陸景行。"};
-ITEMS.paperKid={name:"替病紙人",desc:"扎來替程硯秋生病的小紙人，腮紅兩團，沒有點睛。天亮之前，它要坐在病孩子床邊。"};
+ITEMS.paperKid={name:"替病紙人",desc:"扎來替程硯秋生病的小紙人，腮紅兩團，沒有點睛。今夜，它要去坐在病孩子床邊。"};
 ITEMS.lantern={name:"夜巡提燈",desc:"沈家藥鋪的提燈，火苗會偏向不乾淨的地方。夜巡送藥時，燈比眼睛可靠。"};
 ITEMS.ring4={name:"銅扳指",desc:"生記紙舖掌櫃的印，內側刻著「生」字。壓契時用它，帳本才認。"};
 ITEMS.tornPage={name:"帳本缺頁",desc:"從老帳本撕下的借壽一節，折痕很舊。老掌櫃把它藏在銅扳指盒裡，不想讓兒子看見。"};
@@ -41,7 +41,7 @@ HINTS.c4kid=["扎紙講順序，眼睛絕不能點。","骨架先，糊紙後，
 HINTS.c4go=["紙人扎好了，要送去該去的地方。","它是替硯秋病的。","點工作間的門，帶紙人去程家。"];
 HINTS.c4lantern=["外面天黑了，巷子裡沒有燈。","藥鋪的提燈掛在門邊牆上。","拿下提燈，再點門出去。"];
 HINTS.c4alley=["哭得響的還能等。先點門，聽一聽。","細的先送，斷斷續續的第二，沒聲的最後。","選藥包，依序點右邊近的那戶、左邊遠的那戶、巷子盡頭那戶。"];
-HINTS.c4silent=["藥要交到，門不一定要開。","學人說話的，不是人。別應聲，別推門。","敲門後，把藥包放在門檻上，再退三步。"];
+HINTS.c4silent=["藥要交到，門不一定要開。","學人說話的，不是人。別應聲，別推門。","選藥包，點巷子盡頭那戶。敲門後，把藥包放在門檻上，再退三步。"];
 HINTS.c4shrine=["還有一個辦法，寫在帳本裡。","老掌櫃說過，帳本在神龕下。","點天井右邊的神龕。"];
 HINTS.c4torn=["借壽一節少了一頁，撕口留著半邊字。","別猜意思，看筆畫。左半邊和右半邊要接得起來。","碎紙由上到下拼成：扳、指、盒、中。"];
 HINTS.c4ring=["四個字說了缺頁在哪裡。","扳指盒，收在櫃檯的抽屜裡。","點櫃檯正面的抽屜，拿出銅扳指與缺頁。"];
@@ -73,7 +73,7 @@ function sceneItemsCh4(f){
   if(sc==="shop"){
     if(!f.riteDone)h+=sceneItem(artImg("scene_kid"),62,66,17,18);
     if(f.guOut&&!f.signed)h+=sceneItem(artImg("item_roster"),32,46.5,13,6)+sceneItem(CARD_SMALL,30,74,17,6.5);
-    if(f.riteDone&&!f.giftsDone)h+=sceneItem(GIFTS_SVG,32,46,16,6);
+    if(f.smallRead&&!f.giftsDone)h+=sceneItem(GIFTS_SVG,32,46,16,6);
   }
   if(sc==="courtyard"&&f.signed)h+=sceneItem(artImg("item_lamp"),67,62,13,10)+sceneItem(artImg("scene_kid"),45,64,17,18);
   return h;
@@ -94,10 +94,10 @@ function hotspotsCh4(f){
   }
   if(sc==="workroom"){
     hp4(20,46,"工作間的門",workDoor4,22,40);
-    hp4(42,23,"古鐘",[[QH,"鐘走得好好的。可我覺得，今天特別長。"],[G,"藥送完了。天黑前，再扎一個。"]],18,14);
+    hp4(42,23,"古鐘",f.kidSent?[[QH,"天黑透了。"],[G,"拿燈。走。"]]:[[QH,"鐘走得好好的。可我覺得，今天特別長。"],[G,"藥送完了。天黑前，再扎一個。"]],18,14);
     hp4(58,42,"病床的布簾",f.kidSent?[[OLD4,"……給孩子。"],[G,"爹，我知道。"]]:[[OLD4,"長生。帳本，在神龕下。"],[G,"爹，別說話。"],[OLD4,"帳，別接。接了，就別放。"]],26,32);    /* 前者 [增]：回應他說過的話 */
     hotspot(picPos(82,42).x,42,"大紅喜偶",function(){dropSel();say(once4("dollSeen",[[QH,"喜偶扎得真好。下月初六，它們替我們站門口迎客。"],[G,"眼睛還沒點。"],[QH,"成親那天點。點了眼，就要看著我們過一輩子了。"],[G,"嗯。一輩子。"]],[[QH,"眼睛沒點。它們還看不見我們。"]])())},22,36);
-    if(f.kidSent&&!has("lantern"))hp4(34,42,"牆上的提燈",function(){var p=picPos(34,42);takeIntoInventory("lantern",1,p.x,p.y,function(){say(q4("提燈跟著我爹走了三十年夜路。火苗一偏，我們就繞開。"))})},16,13);        /* [增]：事前線索 */
+    if(f.kidSent&&!has("lantern"))hp4(34,42,"牆上的提燈",function(){if(has("lantern"))return;var p=picPos(34,42);takeIntoInventory("lantern",1,p.x,p.y,function(){renderHotspots();say(q4("提燈跟著我爹走了三十年夜路。火苗一偏，我們就繞開。"))})},16,13);        /* [增]：事前線索 */
     hp4(48,72,"扎紙工作檯",workbench4,74,20);
   }
   if(sc==="alley"){
@@ -134,7 +134,7 @@ function shopDay4(f){
   hotspot(13,51,"櫃檯上的帳本",smallText4,26,8.5);
   hotspot(16,60,"櫃檯的抽屜",strike4,28,7.5);
   hotspot(27,75,"顏料桌",annul4,46,21);
-  if(!f.giftsDone)hotspot(33,46,"櫃檯上的聘禮",gifts4,14,7.5);
+  if(f.smallRead&&!f.giftsDone)hotspot(33,46,"櫃檯上的聘禮",gifts4,14,7.5);
 }
 
 /* ================= 沈家藥鋪 ================= */
@@ -258,7 +258,7 @@ function kidHtml4(f){
   h+=target("head",50,24,32,16,"紙人的頭")+target("body",50,38,46,12,"紙人的身體")+target("legs",50,50,34,12,"紙人的腿");
   if(s===1){
     var c=f.cheeks||{};
-    h+=target("cl",42.3,26.3,9.5,5,"左邊的臉頰",c.cl?'<i class="blush4"></i>':"")+target("cr",57.7,26.3,9.5,5,"右邊的臉頰",c.cr?'<i class="blush4"></i>':"")+target("eyes",50,22.5,26,4.5,"眼睛的位置");
+    h+=target("eyes",50,22,26,4.5,"眼睛的位置")+target("cl",42,27,13,7,"左邊的臉頰",c.cl?'<i class="blush4"></i>':"")+target("cr",58,27,13,7,"右邊的臉頰",c.cr?'<i class="blush4"></i>':"");
   }
   [["paper",20,69],["hoop",50,69],["cinnabar",80,69],["legs",20,80],["rouge",50,80],["cross",80,80]].forEach(function(m){
     if(b[m[0]]||(m[0]==="paper"&&s>0))return;
@@ -288,13 +288,13 @@ function kidUse4(p,t){
 }
 function workDoor4(){
   var f=S.flags;dropSel();
-  if(!f.kidDone){say(q4("藥沒了，空手去也沒用。先想辦法。"));return}                                         /* [增] */
+  if(!f.kidDone){say(q4("下一份藥還在爐上煎，空手去也沒用。先扎紙人。"));return}                                         /* [增] */
   if(!f.kidSent){
     take("paperKid");
     blackSay([[N,"夜。程家床邊，紙人坐在小凳上。程硯秋的燒退了，睡得很沉。","bedside"],[N,"沈青蘅靠在門邊，剛鬆一口氣——","bedside"],[N,"紙人的肩膀輕輕聳動，發出細細的咳嗽聲。一聲，兩聲。和孩子白天的咳法，一模一樣。","bedside",{snd:coughSnd,lock:1500}],
       [QH,"長生。它在學硯秋咳嗽。","bedside"],[G,"替病。就是這樣。","bedside"],[QH,"那天亮燒它，它會不會……哭？","bedside"],[N,"顧長生沒有回答。紙人的咳嗽聲停了，頭慢慢轉向兩人。沒有眼睛，卻像在看。","bedside",{lock:900}]],function(){
       f.kidSent=true;renderHotspots();
-      say([[QH,"硯秋穩住了。可是紙人只能替一個，只能替一夜。"],[G,"爐上，還有三份藥。"],[QH,"現在就送。提燈掛在門邊。"]]);return;                      /* [增]：接操作 */
+      say([[QH,"硯秋穩住了。可是紙人只能替一個，只能替一夜。"],[G,"爐上最後三份，煎好了。"],[QH,"現在就送。提燈掛在門邊。"]]);return;                      /* [增]：接操作 */
     });return;
   }
   if(!has("lantern")){say(q4("提燈。沒有燈，那條巷子不能走。"));return}                                       /* [增] */
@@ -376,7 +376,7 @@ function silentMount4(box,f){
     f.backSteps=2;                                                                                       /* 過場中斷時可以重來 */
     say([[N,"兩人轉身走出巷子，誰都沒回頭。名冊上阿桃的名字，墨色停住了，沒有再淡。"],[QH,"名字沒再淡。藥，它收了。"],[G,"收了藥，就得放人。規矩。"],[QH,"長生，這鎮上的規矩，你到底懂多少？"],[G,"懂一點。夠用。"]],function(){
       f.alleyDone=true;successSnd();renderProgress();$("closeupBg").style.transform="";take("lantern");S.history=[];goScene("courtyard");
-      say([[N,"深夜。兩人從後門回到天井。"],[QH,"藥沒了。紙人替病，只能替一個，一夜。"],[QH,"名冊上，八個名字還在淡。長生，普通辦法，用完了。"],[G,"還有一個辦法。"],[QH,"什麼辦法？"],[G,"帳本裡。神龕下。"]]);    /* 首句 [增]；「十幾個」改「八個」 */
+      say([[N,"深夜。兩人從後門回到天井。"],[QH,"藥沒了。紙人替病，只能替一個，一夜。"],[QH,"藥只壓得住一時。名冊上，八個名字又在淡了。"],[QH,"長生，普通辦法，用完了。"],[G,"還有一個辦法。"],[QH,"什麼辦法？"],[G,"帳本裡。神龕下。"]]);    /* 首句 [增]；「十幾個」改「八個」 */
     });
   });
 }
@@ -385,7 +385,7 @@ function silentMount4(box,f){
 function ledgerTake4(){
   var f=S.flags;dropSel();S.busy=true;shrineOpenSnd();
   setTimeout(function(){S.busy=false;
-    say([[N,"神龕下，帳本躺在暗格裡，封皮寫著「生記」二字。"],[N,"顧長生把它捧到前鋪的櫃檯上。帳本自己翻開，頁頁掠過，停在一節，標題兩個字：借壽。",paperSnd],[QH,"它自己翻的。長生，它知道我們要找什麼。"],[G,"它等很久了。"]],function(){
+    say([[N,"神龕下，帳本躺在暗格裡，封皮寫著「生記」二字。"],[N,"顧長生把它捧到前鋪的櫃檯上。帳本自己翻開，頁頁掠過，停在一節，標題兩個字：借壽。",paperSnd],[N,"替病紙人已經坐在櫃檯邊。沒有人抱它回來。"],[QH,"它自己翻的。長生，它知道我們要找什麼。"],[G,"它等很久了。"]],function(){
       f.ledgerOut=true;S.history=[];goScene("shop")});
   },700);
 }
@@ -394,7 +394,7 @@ function ledger4(){
   if(f.guOut){dropSel();enterCloseup("c4names");return}
   if(!f.tornDone){dropSel();
     if(!f.tornSeen){f.tornSeen=true;enterCloseup("c4torn");
-      say([[QH,"借壽這一節，少了一頁。撕口還新……不對，撕口是舊的。"],[G,"我爹撕的。他不想我看。"],[QH,"頁邊有字。『缺頁在……』後面沒了。"],[QH,"夾縫裡還有碎紙。撕掉的半邊，說不定在裡面。"]]);return}            /* 末句 [增]：事前線索 */
+      say([[QH,"借壽這一節，少了一頁。撕口還新……不對，撕口是舊的。"],[G,"我爹撕的。他不想我看。"],[QH,"難怪。他病倒那天，連扳指都摘下來收進盒子了。"],[QH,"頁邊有字。『缺頁在……』後面沒了。"],[QH,"夾縫裡還有碎紙。撕掉的半邊，說不定在裡面。"]]);return}            /* 末句 [增]：事前線索 */
     enterCloseup("c4torn");return}
   if(!f.pageDone){dropSel();say(q4("扳指盒中。……你爹的扳指，收在哪裡？"));return}                                  /* [增] */
   if(!f.readDone){
@@ -403,7 +403,7 @@ function ledger4(){
   dropSel();say(k==="coupleCard"?g4("不寫在這裡。硃砂在顏料桌上。"):q4("最後一格還空著。它在等字。"));                  /* [增] */
 }
 /* 題五：字的左半留在撕口，右半在碎紙上 */
-var TORN4=["扳","指","盒","中"],SCRAP4=[["s0","神"],["s1","中"],["s2","扳"],["s3","紙"],["s4","帳"],["s5","指"],["s6","鐘"],["s7","盒"]];
+var TORN4=["扳","指","盒","中"],SCRAP4=[["s0","燭"],["s1","中"],["s2","扳"],["s3","燈"],["s4","帳"],["s5","指"],["s6","鏡"],["s7","盒"]];
 function half4(ch,side){return '<span class="half4 '+side+'"><b>'+ch+"</b></span>"}
 function tornHtml4(f){
   var d=f.torn||{},h=bx('<div class="vtext" style="font-size:25px;font-weight:900;color:#3a1c10">借壽</div>',15,31,12,12)+bx('<div class="vtext" style="font-size:20px;color:#2f2010">缺頁在</div>',31,35,10,14);
@@ -416,6 +416,7 @@ function tornHtml4(f){
 function tornUse4(p,t){
   var f=S.flags,d=f.torn=f.torn||{};if(!p)return;
   var ch=SCRAP4[+p.slice(1)][1],i=+t.slice(1);if(d[i])return;
+  if((ch==="扳"&&i===1)||(ch==="指"&&i===0)){failSnd();say(q4("兩個都是提手旁。留下來的那一點筆畫，和它接不上，上下換一換。"));return}   /* [增] */
   if(ch!==TORN4[i]){failSnd();say(q4("殘字對不上。看筆畫，別看意思——和名冊上淡掉的字一個道理。"));return}
   d[i]=true;paperSnd();renderHotspots();
   if(!(d[0]&&d[1]&&d[2]&&d[3]))return;
@@ -490,7 +491,7 @@ function table4(){
   var f=S.flags;
   if(f.guOut){dropSel();
     if(!f.namesRead||!f.babySeen){say(q4(f.namesRead?"名冊最後那個名字，我得再看一眼。":"簽之前，先看看前面的人。帳本第一頁。"));return}   /* [增]：操作 */
-    markPoint("簽下見證之前");enterCloseup("c4sign");return}
+    if(!f.signN&&!f.signP)markPoint("簽下見證之前");enterCloseup("c4sign");return}
   if(!f.cardTaken){dropSel();say(g4(f.readDone?"硃砂有。還缺紙。喜帖在抽屜裡。":"硃砂，竹篾，剪刀。都在。"));return}        /* [增] */
   if(!f.writeSeen&&!useSel("coupleCard")){dropSel();say(g4("喜帖放上來。"));return}                                /* [增] */
   dropSel();f.writeSeen=true;enterCloseup("c4write");
@@ -520,6 +521,8 @@ function writeUse4(p,t){
     if(t!=="stone"){say(q4("硃砂在硯台裡研。"));return}                                                       /* [增] */
     f.wBlack=false;if(s<1)f.wStep=1;noiseBurst(.7,.1,1500);renderHotspots();return}
   if(f.wBlack){failSnd();say(q4("墨是黑的。硃砂重新研過。"));return}                                             /* [增] */
+  if(p==="brush"&&t==="stone"){say(s<1?q4("硯裡還沒有硃砂。先研。"):q4("筆蘸好了。落在紙上。"));return}                       /* [增] */
+  if(p==="weight"&&t==="stone"){say(q4("鎮紙壓在紙上。"));return}                                            /* [增] */
   if(p==="weight"){if(t.charAt(0)!=="c")return;if(s!==1){bad();return}f.wStep=2;crackSnd();renderHotspots();return}
   if(p!=="brush"||t.charAt(0)!=="c")return;
   if(s<2){bad();return}
@@ -596,7 +599,7 @@ function signed4(){
   setTimeout(function(){S.busy=false;$("closeupItems").classList.remove("dry4");
     f.signed=true;f.signDone=true;renderProgress();S.view=null;S.history=[];hideCloseup();renderHotspots();
     blackSay([[N,"最後一筆落下，硃砂變成墨黑。帳本第一頁的空位，同時浮出她的名字。","sign",{lock:900}],[N,"店裡所有紙人，慢慢低下頭。","sign"],[N,"沈青蘅看著燈下的影子。影子比剛才淡了一分，邊緣像被水洇開。","sign"],[QH,"簽好了。","sign"],[QH,"顧長生，你回來，別生氣。生氣也沒用，契成，不悔。","sign"],
-      [N,"門外腳步聲近了。沈青蘅把喜帖翻回正面，撫平，笑著迎出去，和方才寫喜帖的下午一模一樣。","sign",{snd:softKnock}]],function(){
+      [N,"門外腳步聲近了。沈青蘅把喜帖翻回正面，撫平，笑著迎出去，和寫喜帖的時候一模一樣。","sign",{snd:softKnock}]],function(){
       say([[QH,"李伯請到了嗎？"],[G,"李伯病了。來不了。"],[QH,"那正好。見證人，我找好了。"],[G,"誰？"],[QH,"我。"]],function(){
         give("roster4",1);give("cardSigned",1);openItemDetail("cardSigned",{pickup:true,onClose:function(){
           setPov("gu");goScene("courtyard");
@@ -656,13 +659,14 @@ function smallText4(){
   var f=S.flags;dropSel();
   if(f.smallRead){say(once4("ros10",[[QH,"名字都濃回來了。一個不少。"]],[[QH,"同戶者，帳算一戶。……我看見了。"]])());return}        /* 後句 [增] */
   say([[N,"缺頁邊角，一行小字浮出來，先前沒有。"],[QH,"『見證人不得與借壽人同戶。同戶者，帳算一戶，借命收回，先收孩子。』"],[N,"沈青蘅看著那行字，看了很久。門外傳來孩子痊癒後的笑聲。程硯秋被娘抱著，站在街口朝店裡揮手。"],[QH,"成親，就要收回。不成親，孩子活。"],[QH,"帳本，你算得真準。"],
-    [QH,"寫清楚，退乾淨，把名字劃掉，再跟他說一聲。一件一件來。"]],function(){f.smallRead=true;renderHotspots();markPoint("寫退婚書之前")});                                       /* 末句 [增]：事前線索 */
+    [QH,"寫清楚，退乾淨，把名字劃掉，再跟他說一聲。一件一件來。"],[N,"她回了一趟藥鋪，把顧家送來的聘禮抱來，擺上櫃檯。"]],function(){f.smallRead=true;renderHotspots();markPoint("寫退婚書之前")});                                       /* 末句 [增]：事前線索 */
 }
 function early10(){say(q4("先把帳本收好。那張缺頁……邊角好像有字。"))}                                           /* [增] */
 function annul4(){
   var f=S.flags;dropSel();if(!f.smallRead){early10();return}
   if(f.annulDone){say(q4("寫完了。再看下去，我就捨不得了。"));return}                                             /* [增] */
   enterCloseup("c4annul");
+  if(!f.annulSeen){f.annulSeen=true;say(q4("他要是知道為什麼，一定會追來。只寫退婚。"))}                 /* [增]：事前線索 */
 }
 var ANNUL4=[["why","因見證之故"],["end","婚約作罷"],["ret","聘禮奉還"],["name","沈青蘅"]],ANNUL_ORDER4=["end","ret","name"];
 function annulHtml4(f){
@@ -683,7 +687,7 @@ function annulUse4(p,t){
   say([[N,"字跡工整，一筆不抖。最後一筆，歪了一點。"]],function(){goBack();takeIntoInventory("annul",1,27,72,function(){})});           /* 改自道具卡 */
 }
 function gifts4(){
-  var f=S.flags;dropSel();if(!f.smallRead){say(q4("他送來的聘禮。布匹、首飾、禮金，擺得整整齊齊。"));return}                        /* [增] */
+  var f=S.flags;dropSel();
   if(!f.annulDone){say(q4("先寫退婚書。沒寫清楚就退東西，他會以為我在賭氣。"));return}                                  /* [增] */
   enterCloseup("c4gifts");
 }
@@ -727,10 +731,12 @@ function bye4(){
   var f=S.flags;dropSel();
   if(!f.smallRead){early10();return}
   if(!f.strikeDone){say(q4(!f.annulDone?"還不能走。話要先寫下來。":!f.giftsDone?"還不能走。聘禮還沒退。":"還有一件。喜帖上，我的名字。"));return}   /* [增] */
-  f.byeN=(f.byeN||0)+1;knockHit();
+  f.byeN=(f.byeN||0)+1;knockHit();$("useAnim").innerHTML='<div class="knock4">'+["叩","叩　叩","叩　叩　叩"][f.byeN-1]+"</div>";
+  sceneEl.classList.remove("jolt4");void sceneEl.offsetWidth;sceneEl.classList.add("jolt4");
+  if(f.byeN===1){say(q4("敲三下。這是店裡的規矩。"));return}                                                  /* [增]：事前線索 */
   if(f.byeN<3)return;
   f.byeN=0;S.busy=true;
-  setTimeout(function(){S.busy=false;
+  setTimeout(function(){S.busy=false;$("useAnim").innerHTML="";
     say([[N,"叩。叩。叩。簾後，顧長生的腳步聲停住，沒有出來。"],[QH,"顧長生。退婚書在櫃檯上。聘禮退回了。"],[QH,"你別問。問了，我也不說。"],[N,"簾後沉默很久。"],[G,"簪子。留著。"],[N,"沈青蘅的眼淚掉下來，她笑著擦掉，歪頭，和寫喜帖的那天一模一樣。"],[QH,"留著呢。一輩子留著。"]],function(){
       f.byeDone=true;successSnd();renderProgress();doorOpenSnd();ending4();
     });
@@ -740,7 +746,7 @@ function ending4(){
   blackSay([[N,"沈青蘅走出店門，影子淡得幾乎看不見。","leave",{lock:900}],[N,"街口的孩子朝她揮手。她揮回去，走進晨光裡，沒有回頭。","leave"],
     [N,"老掌櫃病逝。顧長生戴上銅扳指，站在櫃檯後。架上那對喜偶的眼睛，始終沒有點。","ringman",{lock:700}],                   /* 改自舞台指示 */
     [N,"沈青蘅嫁了人，生了女兒，叫挽月。","mother",{lock:700}],[N,"顧長生守著紙舖，守著一本有她名字的帳。","ringman"],[N,"她死後，魂被帳本收走。見證人的代價，一分不少。",null,{snd:gong,lock:900}],
-    [N,"他收了兩個徒弟。一個是他救下的嬰兒，一個是她的女兒。","disciples",{lock:900}],
+    [N,"他帶大了兩個孩子。一個是他救下的嬰兒，一個是她的女兒。","disciples",{lock:900}],
     [N,"現在。深夜的生記紙舖，帳本攤在櫃檯上，第一頁：見證人，沈青蘅。","bow",{lock:700}],[W,"我母親簽了見證，退了婚，救了滿鎮的孩子。","bow"],[W,"師傅守了一輩子店，就守著她的名字。","bow"],[J,"挽月。帳，別接。","bow"],[W,"師傅也這麼說。可是景行，她還在帳本裡。","bow"],
     ["","叩。叩。叩。","bow",{snd:function(){knock(3)},lock:2400}],[N,"不是門外。是紙頁裡面。","bow"],[N,"蘇挽月的紙小指自己抬起，在母親名字旁邊，一筆一筆寫下兩個字：七七。","bow",{snd:paperSnd,lock:900}],
     [K,"掌櫃。七七夜，開帳。","bow"],[W,"七七夜。師傅死後七七……我母親的名字，在帳上留了二十年。","bow"],[J,"我陪妳進去。","bow"],[W,"不替。一起。","bow"],["","","",{snd:gong,auto:1500,lock:1500}]],endChapter);
@@ -756,7 +762,7 @@ CHAPTERS[4]={
   done:function(f){return [!!f.herbDone,!!f.rosterDone,!!f.kidDone,!!f.alleyDone,!!f.pageDone,!!f.readDone,!!f.writeDone,!!f.signDone,!!f.lampDone,!!f.byeDone]},
   current:function(f){return !f.herbDone?"c4herb":!f.rosterDone?"c4roster":S.scene==="pharmacy"?"c4leave":!f.kidDone?"c4kid":!f.kidSent?"c4go":S.scene==="workroom"?(has("lantern")?"c4go2":"c4lantern"):!f.alleyDone?((f.packs||0)<2?"c4alley":"c4silent"):!f.ledgerOut?"c4shrine":!f.tornDone?"c4torn":!f.pageDone?"c4ring":!f.readDone?"c4read":!f.writeDone?"c4write":!f.signDone?"c4sign":!f.riteDone?"c4lamps":!f.smallRead?"c4small":!f.annulDone?"c4annul":!f.giftsDone?"c4gifts":!f.strikeDone?"c4strike":"c4bye"},
   itemHints:function(k,f){
-    if(k==="medicine"&&f.rosterDone)return S.scene==="alley"?"選藥包，再點要送的門。先送哭聲最細的。":"藥和名冊都有了。點藥鋪的門，出去送藥。";
+    if(k==="medicine"&&f.rosterDone)return S.scene==="alley"?((f.packs||0)<1?"選藥包，再點要送的門。先送哭聲最細的。":(f.packs===1?"選藥包，送左邊遠的那戶，哭聲斷斷續續的那家。":"最後一份，送巷子盡頭那戶。放在門檻上，別應聲，別推門。")):"藥和名冊都有了。點藥鋪的門，出去送藥。";
     if(k==="roster4"&&f.guOut)return "最後一個名字，快看不見了。";
     return ITEM_HINTS[k];
   },
