@@ -141,6 +141,11 @@ function hs1(x,y,label,fn,w,h){
   var p=fr1(x,y,w,h),l=Math.max(0,p[0]-p[2]/2),r=Math.min(100,p[0]+p[2]/2);
   hotspot((l+r)/2,p[1],label,typeof fn==="function"?fn:function(){dropSel1();say(fn)},r-l,p[3]);
 }
+/* 櫃檯的抽屜和天井的井口在畫面底部，矮螢幕會被物品欄蓋住：算出要上移幾像素（RISE1 是必須露出來的圖片高度 %） */
+var RISE1={front:91.8,courtyard:90.5};
+function riseCh1(s){return RISE1[s]?picPos(50,RISE1[s]).y/100*$("phone").clientHeight-$("inventory").offsetTop:0}
+/* 圖片座標 → 目前畫面上看到的位置（含上移），給道具飛進物品欄用 */
+function seen1(x,y){var p=picPos(x,y);return {x:p.x,y:p.y-Math.max(0,riseCh1(S.scene))/$("phone").clientHeight*100}}
 /* 點了就說話；內容可以是函式，視進度給不同台詞 */
 function talk1(fn){return function(){dropSel1();say(fn(S.flags))}}
 function first1(k,a,b){return function(f){if(f[k])return b;f[k]=true;return a}}
@@ -172,15 +177,23 @@ function enteredCh1(){
 }
 /* 貼上臉以後第一次從大場景看它：頭慢慢偏向樓梯，之後一直偏著 */
 function turnHead(f){
-  setTimeout(function(){
-    if(!S||S.flags!==f||S.scene!=="attic"||S.view||f.headTurned)return;
-    f.headTurned=true;creakSnd();renderSceneItems();
-  },1100);
+  /* 正面和歪頭兩張圖都載好才開始算時間，網路慢時不會錯過這一下 */
+  var left=2;
+  function ready(){
+    if(--left)return;
+    setTimeout(function(){
+      if(!S||S.flags!==f||S.scene!=="attic"||S.view||f.headTurned)return;
+      f.headTurned=true;creakSnd();renderSceneItems();
+    },1100);
+  }
+  ["scene_double_face","scene_double_turn"].forEach(function(k){var i=new Image();i.onload=i.onerror=ready;i.src=art(k)});
 }
 
 /* ---------------- 場景裡的物件 ---------------- */
 /* 顏料桌上三包紅粉，拿走糖以後剩兩包 */
 function powderPack(c){return '<svg viewBox="0 0 120 80" preserveAspectRatio="none" aria-hidden="true"><path d="M4 46L46 6L116 30L78 76Z" fill="#94835a" stroke="#1a1009" stroke-width="4"/><path d="M46 6L58 42L4 46M58 42L116 30M58 42L78 76" stroke="#4b3d22" stroke-width="2" fill="none"/><path d="M28 48Q42 22 62 26Q86 26 92 44Q64 64 28 48Z" fill="'+c+'" stroke="#1c0705" stroke-width="3"/></svg>'}
+/* 天井的守夜小孩：站在牆角的地上；cx、cy 是鬆開的那隻手 */
+var CHILD1={x:46.5,y:67.6,w:12,h:17.6,cx:51.4,cy:70.8};
 function sceneItemsCh1(f){
   var h="",s=S.scene;
   if(has("candleLit"))h+=sceneItem('<div class="warm-glow"></div>',50,96,150,58,"glowbox");   /* 燭在身上，光跟著走 */
@@ -203,12 +216,13 @@ function sceneItemsCh1(f){
   }
   if(s==="hall")h+=it1(artImg("scene_mooncake"),40.5,73.6,14.5,4.9,"cake")+it1('<b class="couplet">一生紙上渡人</b>',72.5,26,7,28)+it1('<b class="couplet">半句口中無他</b>',28.5,26,7,28);
   if(s==="courtyard"){
+    h+=it1(artImg(f.childDone?"scene_child":"scene_child_hold"),CHILD1.x,CHILD1.y,CHILD1.w,CHILD1.h,"kid1");
     if(!f.wellDone)h+=it1('<i class="well-glint"></i>',28,83.4,3.4,1.7,"glowbox");
     if(f.poleOut&&!f.bambooJoined)h+=it1(poleSet(f),70,66.6,25,3.4);
-    h+=f.trapOpen?sceneItem(SCENE_ITEM_ART.trapdoorOpen,56,84.6,18,8.1,"trapdoor-item"):sceneItem(SCENE_ITEM_ART.trapdoor,56,85,18,6.8,"trapdoor-item");
-    if(!f.bambooTaken)h+=sceneItem(SCENE_ITEM_ART.bamboo,92,71,14,16.4,"take");
-    if(f.childCoinReady&&!f.childCoinTaken)h+=sceneItem(SCENE_ITEM_ART.coin,16.5,55,10,5.6,"take");
-    if(f.wellCoinsReady&&!f.wellCoinsTaken)h+=sceneItem(SCENE_ITEM_ART.coinPair,25,81,14,7,"take");
+    h+=f.trapOpen?it1(SCENE_ITEM_ART.trapdoorOpen,55,84.6,15,8.1,"trapdoor-item"):it1(SCENE_ITEM_ART.trapdoor,55,85,15,6.8,"trapdoor-item");
+    if(!f.bambooTaken)h+=it1(SCENE_ITEM_ART.bamboo,84.7,71,11.5,16.4,"take");
+    if(f.childCoinReady&&!f.childCoinTaken)h+=it1(SCENE_ITEM_ART.coin,CHILD1.cx,CHILD1.cy,6.4,3.6,"take");
+    if(f.wellCoinsReady&&!f.wellCoinsTaken)h+=it1(SCENE_ITEM_ART.coinPair,29.4,81,11.5,7,"take");
   }
   return h;
 }
@@ -236,18 +250,18 @@ function hsFront(f){
     if(f.doorTalk){go1("street");return}
     f.doorTalk=true;say(j1("師傅說不許應。沒說不許開門。"),function(){go1("street")});
   },29,36);
-  hs1(f.clockDone?80:74,f.clockDone?35:8,"閣樓梯",function(){
+  hs1(f.clockDone?80:74,f.clockDone?35:13,"閣樓梯",function(){
     dropSel1();
     if(f.clockDone){go1("attic");return}
     say(j1("閣樓的梯子收上去了，跟鐘錘掛在同一條繩上。師傅說上面只有舊紙料，叫我別上去。"));
-  },f.clockDone?20:24,f.clockDone?50:12);
+  },f.clockDone?20:28,f.clockDone?50:22);
   hs1(14,73.5,"帳本",talk1(function(){return j1("最後一頁，只寫了我的名字，後面空著。","師傅從不留空帳。……空著，是等誰來填？")}),28,12);
   hs1(51,75,"扎紙手記",read1("manual",function(){say(j1("守靈的規矩，我沒看過這一頁。替身……師傅也沒提過。"))},function(){
     if(docRead("bill")&&!f.manualAgain){f.manualAgain=true;say(j1("「還是騙不過」。他試過。他真的試過。"))}
   }),42,11);
   hs1(76.5,72.5,"茶杯",talk1(function(){return j1("杯子洗過了。茶沒泡。","她說我泡茶像熬漿糊。……等她回來，她自己泡。")}),12,8);
-  hs1(38,84,"抽屜",function(){dropSel1();drawerSnd();enterCloseup("drawer")},30,9);
-  hs1(77,84,"另一個抽屜",function(){dropSel1();drawerSnd();enterCloseup("drawer2")},34,9);
+  hs1(36.5,87.4,"抽屜",function(){dropSel1();drawerSnd();enterCloseup("drawer")},37,8.8);
+  hs1(76.5,87.4,"另一個抽屜",function(){dropSel1();drawerSnd();enterCloseup("drawer2")},37,8.8);
   hs1(30,64,"舊燭台",function(){f.matchLit=false;enterCloseup("stand")},14,14);
   hs1(12,86,"油燈",talk1(function(){return j1("燈油燒乾了。偏偏是今晚。")}),18,12);                       /* [增] */
   if(f.invitationDropped&&!f.invitationTaken)hs1(50,58.6,"地上的喜帖",pickInvitation,28,9);
@@ -303,16 +317,16 @@ function hsAttic(f){
   }),32,46);
 }
 function hsYard(f){
-  hotspot(29,37,"晾紙架",talk1(function(){return j1("架上少了三個紙人。搬去給師傅守靈了。")}),34,26);
-  hotspot(46,40,"內房門",function(){innerDoorCh1()},12,38);
-  hotspot(80,44,"神龕",shrineTalkCh1,34,32);
-  hotspot(70,69,"石桌",stoneTable,26,14);
-  hotspot(24,87,"水井",wellPuzzle,42,20);
-  closeupHotspot(56,85,"活板門","trap",24,10);
-  hotspot(93,71,"竹籃",basketPuzzle,16,34);
-  hotspot(11,51,"紙人小孩",childPuzzle,19,22);
-  if(f.childCoinReady&&!f.childCoinTaken)hotspot(16.5,55,"紙人小孩手邊的銅錢",takeChildCoin,16,12);
-  if(f.wellCoinsReady&&!f.wellCoinsTaken)hotspot(25,81,"井邊的銅錢",takeWellCoins,18,13);
+  hs1(21,42,"晾紙架",talk1(function(){return j1("架上少了三個紙人。搬去給師傅守靈了。")}),42,27);
+  hs1(42.5,43,"內房門",innerDoorCh1,17,33);
+  hs1(77.5,48,"神龕",shrineTalkCh1,35,37);
+  hs1(69.5,73.5,"石桌",stoneTable,33,15);
+  hs1(22,83.4,"水井",wellPuzzle,41,14);
+  hs1(55,85,"活板門",function(){enterCloseup("trap")},20,10);
+  hs1(86,72.5,"竹籃",basketPuzzle,15,29);
+  hs1(CHILD1.x-.5,CHILD1.y,"紙人小孩",childPuzzle,14,18);
+  if(f.childCoinReady&&!f.childCoinTaken)hs1(CHILD1.cx,CHILD1.cy,"紙人小孩手邊的銅錢",takeChildCoin,13,8);
+  if(f.wellCoinsReady&&!f.wellCoinsTaken)hs1(29.4,81,"井邊的銅錢",takeWellCoins,15,9);
 }
 function hsBride(f){
   hotspot(78,62,"喜床",function(){
@@ -369,15 +383,20 @@ function detailCh1(v,f){
   if(v==="mirrorBig"&&!f.mirrorWiped)hs1(24,82,"小手鏡",talk1(function(){return j1("挽月的小手鏡。這面倒是乾淨的。")}),24,16);      /* [增] */
 }
 var DARK_HOLE='<svg viewBox="0 0 200 120" aria-hidden="true"><defs><radialGradient id="dhG" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#1c1108"/><stop offset=".55" stop-color="#0d0704"/><stop offset="1" stop-color="#050302" stop-opacity=".92"/></radialGradient></defs><ellipse cx="100" cy="60" rx="96" ry="54" fill="url(#dhG)"/></svg>';
+/* 神龕鎖：左邊是喜帖形插槽，右邊是鑰匙孔，放進哪一樣就看得到哪一樣 */
+function lockHtml1(f){
+  var i=artImg("scene_shrine_lock");
+  return '<div class="lock1-top">'+i+'</div><div class="lock1-body">'+i+"</div>"+
+    (f.invitationIn?'<div class="lock1-card"><img src="assets/base/item_invitation.png" alt=""></div>':"")+
+    (f.shrineKeyIn?'<div class="lock1-key">'+SCENE_ITEM_ART.shrineKey+"</div>":"");
+}
 function closeupItemsCh1(box,f,v){
   var h="";
   if(v==="clock")h+=clockDialHtml();
   if(v==="trap"&&f.trapOpen)h+=closeupItem(DARK_HOLE,50,60,40,15)+(f.shrineKeyTaken?"":closeupItem(SCENE_ITEM_ART.shrineKey,50,59,24,13.9));
   if(v==="innerLock"&&f.innerUnlocked)
     h+=closeupItem('<svg viewBox="0 0 60 400" aria-hidden="true"><rect x="24" y="0" width="12" height="400" fill="#e8dcc0" opacity=".34"/><rect x="28" y="0" width="4" height="400" fill="#fff3d6" opacity=".65"/></svg>',61.5,50,7,100);
-  if(v==="shrine"&&!f.shrineOpen&&f.invitationIn)h+=closeupItem(SCENE_ITEM_ART.invitation,37,66,24,10);
-  if(v==="shrine"&&!f.shrineOpen&&f.shrineKeyIn)h+=closeupItem(SCENE_ITEM_ART.shrineKey,68,63,20,11);
-  if(v==="shrine"&&!f.shrineOpen)h+='<div class="shrine-padlock">'+padlockSvg()+"</div>";
+  if(v==="shrine"&&!f.shrineOpen)h+='<div class="shrine-padlock lock1">'+lockHtml1(f)+"</div>";
   box.innerHTML=h;
   if(v==="clock")bindClockHands();
 }
@@ -711,8 +730,7 @@ function pullCabinet(){
   failSnd();noiseBurst(.1,.2,900);
   say(j1(y===3&&m===9&&d===19?"這是報紙印出來的日子。不是那一夜。":"沒開。輪子很滑，常有人撥。"));
 }
-var BILL_SVG='<svg viewBox="0 0 160 120" aria-hidden="true"><path d="M14 10L150 4L146 112L10 116Z" fill="#c9ba90" stroke="#5a4a2c" stroke-width="4"/><path d="M30 26V98M46 24V84M62 24V96M78 22V70M110 20V94M126 20V88" stroke="#4a3b22" stroke-width="5"/><path d="M94 22V92" stroke="#8f7a50" stroke-width="13" opacity=".7"/></svg>';
-function cabInsideView(f){return ci1(BILL_SVG,50,40,40,17)+(f.faceTaken?"":ci1(artImg("item_paper_face"),50,78.5,40,23,"take"))}
+function cabInsideView(f){return ci1(artImg("scene_bill"),50,39.6,46,18,"bill1")+(f.faceTaken?"":ci1(artImg("item_paper_face"),50,78.5,40,23,"take"))}
 function takeFace(){
   var f=S.flags;if(f.faceTaken)return;dropSel1();
   if(!docRead("bill")){say(j1("上面壓著一張單子。先看那個。"));return}                              /* [增] */
@@ -787,7 +805,8 @@ function basketPuzzle(){
   if(f.bambooJoined)return;
   if(!f.bambooTaken){
     f.bambooTaken=true;renderHotspots();
-    takeIntoInventory("bambooShort",1,93,71,function(){say(j1("長竹竿被鋸成兩截，斷口還新。繩子不見了。","有人不想讓我太快。"),updateObjective)});
+    var bp=seen1(84.7,71);
+    takeIntoInventory("bambooShort",1,bp.x,bp.y,function(){say(j1("長竹竿被鋸成兩截，斷口還新。繩子不見了。","有人不想讓我太快。"),updateObjective)});
     return;
   }
   stoneTable();
@@ -820,9 +839,9 @@ function joinView(f){
   if(f.joinOver)h+=ci1(artImg("scene_pole_b"),64,54,52,6);
   else h+=tg1("seat",60,52,58,13,"竹竿的斷口")+pc1("poleB",artImg("scene_pole_b"),62,70,52,6,"另一截竹竿","glow");
   h+=wraps(w);
-  if(f.joinTight)return h+ci1('<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6Q6 16 26 30Q50 40 30 54M30 6Q54 16 34 30Q12 40 30 54" fill="none" stroke="#3a2913" stroke-width="13"/><path d="M30 6Q6 16 26 30Q50 40 30 54M30 6Q54 16 34 30Q12 40 30 54" fill="none" stroke="#a5834c" stroke-width="8" stroke-dasharray="9 3"/></svg>',50,53.4,9,6);
+  if(f.joinTight)return h+ci1(artImg("scene_rope_knot"),50,54.2,15,8.6);
   if(f.joinOver)h+=tg1("joint",50,53,26,14,"兩截相疊的地方");
-  if(w)h+=tg1("tail",56,65,18,16,"麻繩的繩尾",'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M28 0Q20 40 48 58Q76 76 66 98" fill="none" stroke="#3a2913" stroke-width="15"/><path d="M28 0Q20 40 48 58Q76 76 66 98" fill="none" stroke="#a5834c" stroke-width="10" stroke-dasharray="10 3"/></svg>');
+  if(w)h+=tg1("tail",47.5+(w-1)*5,63.8,18,16,"麻繩的繩尾",artImg("scene_rope_tail"));
   else if(f.ropeOut)h+=pc1("rope",itemIcon("rope"),25,63,24,14,"麻繩","glow");
   return h;
 }
@@ -866,7 +885,8 @@ function childPuzzle(){
   if(S.selected==="sugar"){
     S.selected=null;f.childDone=true;take("sugar");renderInv();renderProgress();
     var anim=$("useAnim");
-    anim.innerHTML='<div class="anim-hand-item" style="left:16.5%;top:55%;width:15%">'+SCENE_ITEM_ART.sugar+"</div>";
+    var cp=picPos(43.6,69);   /* 它手裡的紅包袋 */
+    anim.innerHTML='<div class="anim-hand-item" style="left:'+cp.x+"%;top:"+cp.y+'%;width:13%">'+SCENE_ITEM_ART.sugar+"</div>";
     S.busy=true;
     setTimeout(function(){
       anim.innerHTML="";S.busy=false;successSnd();
@@ -970,7 +990,8 @@ function trapPuzzle(){
 function takeChildCoin(){
   var f=S.flags;if(f.childCoinTaken)return;
   f.childCoinTaken=true;renderCloseupItems();
-  takeIntoInventory("coin",1,16.5,55,function(){
+  var p=seen1(CHILD1.cx,CHILD1.cy);
+  takeIntoInventory("coin",1,p.x,p.y,function(){
     S.coins++;
     say([["陸景行","銅錢到手了。"],
          ["紙人小孩","……謝謝。"],
@@ -981,7 +1002,8 @@ function takeChildCoin(){
 function takeWellCoins(){
   var f=S.flags;if(f.wellCoinsTaken)return;
   f.wellCoinsTaken=true;renderCloseupItems();
-  takeIntoInventory("coin",2,25,81,function(){
+  var p=seen1(29.4,81);
+  takeIntoInventory("coin",2,p.x,p.y,function(){
     S.coins+=2;
     say(S.flags.childCoinTaken
       ?[["陸景行","井底兩枚，加上紙人小孩那一枚，正好三枚。"],
@@ -1089,13 +1111,32 @@ function fogLeft(pts){return FOG_CELLS.filter(function(c){return !pts.some(funct
 function fogMount(cv,f){
   var W=cv.width=Math.round(cv.clientWidth*1.5),H=cv.height=Math.round(cv.clientHeight*1.5),x=cv.getContext("2d"),down=false,pts=f.fogPts=f.fogPts||[];
   var g=x.createRadialGradient(W*.45,H*.38,0,W*.5,H*.5,H*.62);
-  g.addColorStop(0,"rgba(196,190,172,.84)");g.addColorStop(.6,"rgba(140,132,114,.88)");g.addColorStop(1,"rgba(80,72,58,.92)");
+  g.addColorStop(0,"rgba(150,138,112,.8)");g.addColorStop(.55,"rgba(112,100,78,.86)");g.addColorStop(1,"rgba(58,49,36,.94)");
   x.fillStyle=g;x.beginPath();x.ellipse(W/2,H/2,W/2,H/2,0,0,7);x.fill();
-  x.globalCompositeOperation="destination-out";
-  x.save();x.translate(W*.74,H*.72);x.rotate(-.56);x.fillStyle="rgba(0,0,0,.7)";x.fillRect(-W*.12,-H*.017,W*.24,H*.034);x.restore();
+  /* 灰積得不均勻：深淺雲塊、細粒、往下掛的灰痕。種子固定，離開再回來是同一面鏡子 */
+  var sd=41;function rn(){sd=sd*16807%2147483647;return sd/2147483647}
+  x.globalCompositeOperation="source-atop";
+  for(var i=0;i<70;i++){
+    var bx1=rn()*W,by1=rn()*H,br=W*(.07+rn()*.2),lt=rn()<.5,bg=x.createRadialGradient(bx1,by1,0,bx1,by1,br);
+    bg.addColorStop(0,lt?"rgba(190,176,144,.2)":"rgba(44,35,22,.24)");bg.addColorStop(1,lt?"rgba(190,176,144,0)":"rgba(44,35,22,0)");
+    x.fillStyle=bg;x.fillRect(bx1-br,by1-br,br*2,br*2);
+  }
+  for(i=0;i<2600;i++){x.fillStyle=rn()<.55?"rgba(214,200,166,"+rn()*.3+")":"rgba(30,22,12,"+rn()*.34+")";x.fillRect(rn()*W,rn()*H,1+rn()*1.8,1+rn()*1.8)}
+  for(i=0;i<26;i++){var sx=rn()*W,sy=rn()*H*.7;x.strokeStyle="rgba(38,29,17,"+(.06+rn()*.14)+")";x.lineWidth=1+rn()*3;x.beginPath();x.moveTo(sx,sy);x.quadraticCurveTo(sx+(rn()-.5)*9,sy+H*.08,sx+(rn()-.5)*7,sy+H*(.1+rn()*.18));x.stroke()}
+  x.globalCompositeOperation="destination-out";x.lineCap="round";
+  /* 紙角刮過的一道：一束長短不齊的細痕 */
+  x.save();x.translate(W*.74,H*.72);x.rotate(-.56);
+  for(i=0;i<34;i++){x.strokeStyle="rgba(0,0,0,"+(.22+rn()*.5)+")";x.lineWidth=1+rn()*2.4;var yy=(rn()-.5)*H*.034;x.beginPath();x.moveTo(-W*(.1+rn()*.035),yy);x.lineTo(W*(.085+rn()*.05),yy+(rn()-.5)*3);x.stroke()}
+  x.restore();
+  /* 擦一下：中間乾淨，邊緣是喜帖紙角帶出來的毛刷痕 */
   function rub(u,v){
-    var r=FOG_R*Math.max(W,H)*1.02,q=x.createRadialGradient(u*W,v*H,r*.55,u*W,v*H,r);
+    var r=FOG_R*Math.max(W,H)*1.02,q=x.createRadialGradient(u*W,v*H,r*.4,u*W,v*H,r*.86);
     q.addColorStop(0,"rgba(0,0,0,1)");q.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=q;x.beginPath();x.arc(u*W,v*H,r,0,7);x.fill();
+    sd=1+Math.round(u*100)*131+Math.round(v*100)*7919;rn();
+    for(var n=0;n<16;n++){
+      var a=rn()*6.283,d=r*(.5+rn()*.38),cx=u*W+Math.cos(a)*d,cy=v*H+Math.sin(a)*d,l=r*(.16+rn()*.3);
+      x.strokeStyle="rgba(0,0,0,"+(.2+rn()*.55)+")";x.lineWidth=1.5+rn()*r*.07;x.beginPath();x.moveTo(cx-l*.83,cy+l*.55);x.lineTo(cx+l*.83,cy-l*.55);x.stroke();
+    }
   }
   pts.forEach(function(p){rub(p[0],p[1])});
   function add(u,v){
@@ -1194,8 +1235,8 @@ function shrinePuzzle(){
   var sel=S.selected;
   if(sel==="shrineKey"&&!f.shrineKeyIn){
     S.selected=null;renderInv();
-    playKeyAnimation("shrineKey",50,64,function(){
-      take("shrineKey");f.shrineKeyIn=true;
+    playKeyAnimation("shrineKey",55.4,66.6,function(){
+      take("shrineKey");f.shrineKeyIn=true;renderHotspots();
       if(f.invitationIn){openShrine();return}
       say([["陸景行","鑰匙轉不動。鎖孔還空著一半。"],
            ["陸景行","形狀是喜帖的。喜帖也要放進去。"]]);
@@ -1205,11 +1246,11 @@ function shrinePuzzle(){
   if(sel==="invitation"&&!f.invitationIn){
     S.selected=null;renderInv();
     var anim=$("useAnim");
-    anim.innerHTML='<div class="anim-hand-item" style="left:50%;top:62%;width:26%">'+SCENE_ITEM_ART.invitation+"</div>";
+    anim.innerHTML='<div class="anim-hand-item" style="left:44%;top:66%;width:20%">'+SCENE_ITEM_ART.invitation+"</div>";
     S.busy=true;noiseBurst(.25,.1,1200);
     setTimeout(function(){
       anim.innerHTML="";S.busy=false;
-      take("invitation");f.invitationIn=true;
+      take("invitation");f.invitationIn=true;renderHotspots();
       if(f.shrineKeyIn){openShrine();return}
       say([["陸景行","喜帖貼上去了，門還是不開。"],
            ["陸景行","要鑰匙。活板門裡那把小鑰匙。"]]);
@@ -1236,7 +1277,7 @@ function playShrineOpening(cb){
     '<div class="shrine-half left"></div>'+
     '<div class="shrine-half right"></div>'+
     '<div class="shrine-flare"></div>'+
-    '<div class="shrine-lock-drop">'+padlockSvg()+"</div>"+
+    '<div class="shrine-lock-drop lock1">'+lockHtml1(S.flags)+"</div>"+
   "</div>";
   S.busy=true;
   shrineOpenSnd();
@@ -1295,7 +1336,7 @@ CHAPTERS[1]={
     window:{art:"cu_window_hole",html:function(){return ""}},
     mirrorBig:{art:"cu_mirror",html:mirrorHtml,mount:mirrorMount}
   },
-  sceneItems:sceneItemsCh1,closeupItems:closeupItemsCh1,hotspots:hotspotsCh1,detail:detailCh1,
+  rise:riseCh1,sceneItems:sceneItemsCh1,closeupItems:closeupItemsCh1,hotspots:hotspotsCh1,detail:detailCh1,
   start:startCh1
 };
 function startCh1(skipIntro){
