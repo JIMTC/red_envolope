@@ -92,4 +92,10 @@ function sweepSnd(){for(var i=0;i<4;i++)(function(k){setTimeout(function(){noise
 function rainSnd(){noiseBurst(3.6,.12,5200);noiseBurst(3.6,.07,900)}
 function coughSnd(){[0,260,900,1130].forEach(function(t){setTimeout(function(){noiseBurst(.13,.3,620);tone(150,.12,"sawtooth",.05,95)},t)})}
 function funeralSnd(){[0,700,1050,1750].forEach(function(t){setTimeout(function(){tone(392,.7,"triangle",.12,370);noiseBurst(.25,.1,3000)},t)})}
+/* 第一章修訂：抽屜、擦火柴、收傘、杯底、木架輕響 */
+function drawerSnd(){noiseBurst(.42,.2,620);tone(88,.36,"triangle",.1,66);setTimeout(function(){noiseBurst(.05,.26,1100)},360)}
+function strikeSnd(){noiseBurst(.16,.2,6000);setTimeout(function(){noiseBurst(.42,.12,3400)},120)}
+function umbrellaSnd(){noiseBurst(.09,.14,1800);setTimeout(function(){noiseBurst(.34,.22,1300)},130);setTimeout(function(){noiseBurst(.04,.34,2800);tone(620,.07,"triangle",.09,380)},470)}
+function cupSnd(){tone(1760,.16,"triangle",.1,1500);tone(2640,.09,"sine",.05);noiseBurst(.03,.22,2600)}
+function creakSnd(){tone(118,.55,"sawtooth",.035,84);setTimeout(function(){tone(96,.4,"sawtooth",.028,124)},420)}
 function dropSnd(){tone(1250,.12,"sine",.08,500);setTimeout(function(){tone(700,.3,"sine",.06,320)},120)}
