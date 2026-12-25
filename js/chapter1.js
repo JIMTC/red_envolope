@@ -195,7 +195,7 @@ function sceneItemsCh1(f){
     if(f.candlePlaced&&!f.candleGot)h+=it1(artImg(f.standLit?"item_candle_lit":"item_candle"),30,f.standLit?60.1:60.9,9,f.standLit?6.6:5,f.standLit?"take":"");
     if(f.invitationDropped&&!f.invitationTaken)h+=it1(SCENE_ITEM_ART.invitation,50,58.6,20,8,"take");
   }
-  if(s==="street")h+=it1(artImg("scene_door_lantern"),72,31,20,13,f.candleTaken?"":"take");
+  if(s==="street")h+=it1(artImg(f.lanternOpen?"scene_door_lantern_open":"scene_door_lantern"),72,31,20,13,f.candleTaken?"":"take")+(f.lanternOpen&&!f.candleTaken?it1(artImg("item_candle"),72.2,33.4,6,3.4):"");
   if(s==="attic"){
     h+=it1(artImg(!f.clothOff?"scene_double_cover":!f.facePut?"scene_double":f.headTurned?"scene_double_turn":"scene_double_face"),64,53,30,46);
     if(f.clothOff&&!f.ropeTaken)h+=it1(artImg("scene_waist_rope"),63.6,44.8,15.4,3.4);
@@ -298,7 +298,7 @@ function hsAttic(f){
   hs1(21,40,"小窗",lit(talk1(function(){return j1("從這裡看得見天井，看得見內房的窗。","窗台上兩個手印。有人在這裡站過很多個晚上。")})),28,20);
   hs1(27,63,"紙料堆",lit(talk1(function(){return j1("全是裁壞的臉。一張一張，疊得很整齊。","做了至少三十張。他做什麼從來一次就好。")})),36,16);
   hs1(64,53,f.clothOff?"和我一樣高的紙人":"罩著白布的人形",lit(function(){
-    if(f.ropeTaken){dropSel1();say(j1("師傅，你寫「還是騙不過」。你什麼時候知道的？"));return}
+    if(f.ropeTaken){dropSel1();return}
     enterCloseup("double");
   }),32,46);
 }
@@ -367,7 +367,6 @@ function detailCh1(v,f){
   }
   if(v==="double")detailDouble(f);
   if(v==="mirrorBig"&&!f.mirrorWiped)hs1(24,82,"小手鏡",talk1(function(){return j1("挽月的小手鏡。這面倒是乾淨的。")}),24,16);      /* [增] */
-  if(v==="mirrorBig"&&f.mirrorDone)hs1(56,40,"鏡中的字",function(){dropSel1();say(MIRROR_LINE1.concat(j1(docRead("letter")?"線從手來。……她的手。":"兩個字給水泡糊了。偏偏是這兩個。")))},46,50);
 }
 var DARK_HOLE='<svg viewBox="0 0 200 120" aria-hidden="true"><defs><radialGradient id="dhG" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#1c1108"/><stop offset=".55" stop-color="#0d0704"/><stop offset="1" stop-color="#050302" stop-opacity=".92"/></radialGradient></defs><ellipse cx="100" cy="60" rx="96" ry="54" fill="url(#dhG)"/></svg>';
 function closeupItemsCh1(box,f,v){
@@ -401,7 +400,7 @@ function clockPuzzle(){
   var f=S.flags;dropSel1();
   if(!f.invitationTaken){say(j1("鐘停了。"));return}
   enterCloseup("clock");
-  if(f.clockDone){say(j1("鐘又停了。停在吉時，像在等誰。"));return}
+  if(f.clockDone)return;   /* 解完的謎題點下去都不再出文字（Jim 2026-12-25） */
   if(!docRead("notice")){if(!f.clockSeen){f.clockSeen=true;say(j1("鐘停了。鐘面只有一到十二，沒寫時辰。","戌時三刻，是幾點幾分？我得找個寫過的東西對一對。"))}return}
   if(!f.clockHint){f.clockHint=true;say(j1("針要慢慢撥，撥急了會斷。"))}
 }
@@ -499,11 +498,7 @@ var POWDERS=[
 ];
 function powderPuzzle(){
   var f=S.flags;
-  if(f.sugarDone){
-    say([["陸景行","只剩硃砂和胭脂。紅糖我拿走了。"],
-         ["陸景行","桌邊還有她畫的小月亮。……擦不掉，也不擦了。"]]);
-    return;
-  }
+  if(f.sugarDone)return;
   if(!f.powderIntro){
     f.powderIntro=true;
     say([["陸景行","顏料桌上有三包紅粉。挽月以前總把紅糖混在這裡。"],
@@ -567,7 +562,7 @@ function openLantern(){
 }
 function takeCandle(){
   var f=S.flags;dropSel1();
-  if(f.candleTaken){say(j1("只剩燭座。等我回來。"));return}                                            /* [增] */
+  if(f.candleTaken)return;
   f.candleTaken=true;renderHotspots();
   takeIntoInventory("candle",1,50,64,function(){say(j1("先借它照個路。"))});
 }
@@ -597,7 +592,7 @@ function standMount(box,f){
 }
 function standSeat(){
   var f=S.flags,sel=S.selected;dropSel1();
-  if(f.candleGot){say(j1("空的燭座。蠟還溫著。"));return}                                               /* [增] */
+  if(f.candleGot)return;
   if(f.standLit){
     f.candleGot=true;renderHotspots();
     takeIntoInventory("candleLit",1,50,40,function(){say(j1("別走太快。"))});return;
@@ -632,9 +627,7 @@ function incenseView(f){
 }
 function incenseTalk(){
   var f=S.flags;dropSel1();
-  if(f.incenseOpen&&!f.copperKeyTaken)say(j1("底座開了。裡面有把銅鑰匙。"));                       /* 沿用 */
-  else if(f.incenseDone)say(j1("三炷香還燃著。煙往內房那邊飄。"));                                 /* 沿用 */
-  else say(j1("香爐原本在天井，辦喪事才搬進來。底座比我記得的重。"));
+  if(!f.incenseDone)say(j1("香爐原本在天井，辦喪事才搬進來。底座比我記得的重。"));
 }
 function tapIncense(k){
   var f=S.flags;
@@ -791,7 +784,7 @@ function memHair(){
 /* ================= 謎題六到九：天井 ================= */
 function basketPuzzle(){
   var f=S.flags;dropSel1();
-  if(f.bambooJoined){say(j1("竹籃空了。長竹竿接好了，夠探到井底。"));return}                          /* 沿用 */
+  if(f.bambooJoined)return;
   if(!f.bambooTaken){
     f.bambooTaken=true;renderHotspots();
     takeIntoInventory("bambooShort",1,93,71,function(){say(j1("長竹竿被鋸成兩截，斷口還新。繩子不見了。","有人不想讓我太快。"),updateObjective)});
@@ -802,7 +795,8 @@ function basketPuzzle(){
 /* 石桌上接竹竿：放竿 → 兩截相疊 → 麻繩壓上去 → 繞三圈 → 拉緊 → 拿起。做到哪裡都留在桌上 */
 function stoneTable(){
   var f=S.flags;
-  if(f.bambooJoined||!f.bambooTaken){dropSel1();say(j1("香爐搬去靈堂了。桌上只剩一圈灰。"));return}         /* [增] */
+  if(f.bambooJoined){dropSel1();return}
+  if(!f.bambooTaken){dropSel1();say(j1("香爐搬去靈堂了。桌上只剩一圈灰。"));return}         /* [增] */
   var sel=S.selected;
   enterCloseup("join");
   if(sel==="bambooShort")layPole();
@@ -868,13 +862,7 @@ function takePole(){
 }
 function childPuzzle(){
   var f=S.flags;
-  if(f.childCoinReady&&!f.childCoinTaken){say([["陸景行","它鬆手了。銅錢就在它手邊。"]]);return}
-  if(f.childDone){
-    say([["紙人小孩","甜的。吃完了。"],
-         ["陸景行","吃完了就守夜。別亂跑。"],
-         ["紙人小孩","守夜。守夜。"]]);
-    return;
-  }
+  if(f.childDone){dropSel1();return}
   if(S.selected==="sugar"){
     S.selected=null;f.childDone=true;take("sugar");renderInv();renderProgress();
     var anim=$("useAnim");
@@ -911,12 +899,7 @@ function childPuzzle(){
 }
 function wellPuzzle(){
   var f=S.flags;
-  if(f.wellCoinsReady&&!f.wellCoinsTaken){say([["陸景行","銅錢撈上來了，就在井邊。"]]);return}
-  if(f.wellDone){
-    say([["陸景行","井裡只剩我的臉。臉色比紙人還白。"],
-         ["陸景行","……剛才水裡那張臉，好像慢了半拍才跟上我。"]]);
-    return;
-  }
+  if(f.wellDone){dropSel1();return}
   if(S.selected==="bambooShort"){
     S.selected=null;renderInv();
     say([["陸景行","太短。夠不到水面。"],
@@ -957,8 +940,7 @@ function wellPuzzle(){
 }
 function trapPuzzle(){
   var f=S.flags;
-  if(f.trapOpen&&!f.shrineKeyTaken){say([["陸景行","暗格開著，裡面只有一隻鑰匙。"]]);return}
-  if(f.trapDone){say([["陸景行","暗格空了。鐵板就這麼掀著吧，蓋回去也沒用。"]]);return}
+  if(f.trapDone){dropSel1();return}
   var coins=S.inv.coin||0;
   if(coins>=3){
     take("coin",3);S.coins=0;renderInv();
