@@ -508,3 +508,42 @@ button{font-family:inherit;cursor:default;min-height:36px}
 .phone.wide-bg .scene{background-size:100% auto;background-position:top center;background-repeat:no-repeat;background-color:#070403}
 .phone.wide-bg .scene::after{content:"";position:absolute;left:0;right:0;top:0;aspect-ratio:9/16;background:linear-gradient(transparent 80%,#070403 97%);pointer-events:none}
 .bt img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+/* ================= 第三章 ================= */
+.speaker.guest{color:#bcd6d6!important}
+.phone.t-dawnfb .scene{filter:grayscale(.72) brightness(1.12)}
+.phone.t-dawnfb .scene::after{content:"";position:absolute;inset:0;background:rgba(62,104,150,.2);pointer-events:none}
+.phone.t-moon .scene{filter:brightness(1.5) saturate(1.05)}
+.phone.t-deep .scene{filter:brightness(.78) saturate(.72) hue-rotate(10deg)}
+.wetprint{width:100%;height:100%}
+.roster-name{width:100%;height:100%;display:grid;place-items:center;writing-mode:vertical-rl;font-weight:900;font-size:19px;letter-spacing:.12em;color:#20140a;background:rgba(214,195,148,.01)}
+.tremble{animation:tremble .16s linear 7}
+@keyframes tremble{0%,100%{transform:rotate(0)}30%{transform:rotate(-3deg)}70%{transform:rotate(3deg)}}
+.fade1,.fade2,.fade3,.fade4{animation:inkin 1s ease both}
+.fade2{animation-delay:.8s}.fade3{animation-delay:1.6s}.fade4{animation-delay:2.6s}
+@keyframes inkin{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:none}}
+.red-card{width:100%;height:100%;background:repeating-linear-gradient(93deg,rgba(0,0,0,.1) 0 2px,transparent 2px 6px),linear-gradient(160deg,#8d2320,#5e1412);border:2px solid #b08a45;box-shadow:inset 0 0 26px rgba(20,0,0,.6);color:#f0d9a0;display:grid;place-items:center}
+.well-face{width:100%;height:100%;border-radius:50%;overflow:hidden;position:relative;opacity:.62;animation:wellrip 3.2s ease-in-out infinite alternate}
+.well-face img{position:absolute;width:300%;height:auto;left:-100%;top:-26%;transition:opacity 2s;object-fit:initial}
+@keyframes wellrip{from{transform:scale(1,1)}to{transform:scale(1.025,.975)}}
+.smoke>path{fill:none;stroke:#d9d6cc;stroke-width:9;stroke-linecap:round;filter:blur(3px);opacity:0}
+.smoke .s1{animation:sm1 7.2s linear infinite}.smoke .s2{animation:sm2 7.2s linear infinite}.smoke .s3{animation:sm3 7.2s linear infinite}
+@keyframes sm1{0%{opacity:0}6%,20%{opacity:.8}26%,100%{opacity:0}}
+@keyframes sm2{0%,26%{opacity:0}32%,46%{opacity:.8}52%,100%{opacity:0}}
+@keyframes sm3{0%,52%{opacity:0}58%,72%{opacity:.8}78%,100%{opacity:0}}
+.wall-shadow{opacity:.5;filter:drop-shadow(0 0 6px rgba(230,150,60,.35))}
+.slip{width:100%;height:100%;display:grid;place-items:center;writing-mode:vertical-rl;font-weight:800;font-size:14.5px;letter-spacing:.1em;line-height:1.5}
+.slip.on{filter:brightness(.55)}
+.bearer{width:100%;height:100%;position:relative}
+.bearer img{position:absolute;left:0;bottom:6%;width:100%;object-position:bottom}
+.bearer.tall img{height:94%}.bearer.short img{height:64%}
+.bearer i{position:absolute;left:0;right:0;bottom:-3%;height:14%;border-radius:50%}
+.bearer.heavy i{background:radial-gradient(ellipse 21% 38% at 27% 56%,#050403 82%,transparent),radial-gradient(ellipse 21% 38% at 73% 56%,#050403 82%,transparent),radial-gradient(ellipse 50% 50%,rgba(190,180,158,.9) 60%,transparent)}
+.bearer.light i{background:radial-gradient(ellipse 13% 24% at 30% 58%,rgba(60,50,40,.5) 70%,transparent),radial-gradient(ellipse 13% 24% at 70% 58%,rgba(60,50,40,.5) 70%,transparent),radial-gradient(ellipse 50% 50%,rgba(190,180,158,.9) 60%,transparent)}
+.pole-tag{display:grid;place-items:center;width:100%;height:100%;font-size:13px;font-weight:800;color:#f0e2bf;background:#3a2816;border:1px solid #8a6d42}
+.sedan-box{width:100%;height:100%;transition:transform 1.2s ease,opacity 1.2s ease;transform-origin:50% 40%}
+.sedan-box img{width:100%;height:100%;object-fit:contain}
+.paper-kid{width:100%;height:100%;mix-blend-mode:lighten;-webkit-mask-image:radial-gradient(ellipse 22% 42% at 50% 60%,#000 76%,transparent);mask-image:radial-gradient(ellipse 22% 42% at 50% 60%,#000 76%,transparent)}
+.paper-kid img{width:100%;height:100%;object-fit:contain}
+.end-names{writing-mode:vertical-rl;margin:0 auto;font-size:26px;font-weight:900;letter-spacing:.2em;color:#d8c493;height:270px;white-space:nowrap;position:relative}
+.end-names:after{content:"";position:absolute;left:-14px;bottom:26px;width:12px;height:30px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:#17100b;box-shadow:0 0 12px 5px rgba(40,26,16,.8)}
+.glint{position:absolute;inset:0;filter:brightness(1.7) drop-shadow(0 0 7px rgba(255,214,140,.75))}

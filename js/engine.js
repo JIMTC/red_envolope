@@ -158,13 +158,13 @@ function say(lines,onEnd){
   S.dialogueQueue=lines.slice();S.onDialogueEnd=onEnd||null;S.busy=true;
   $("phone").classList.add("dialogue-open");nextLine();
 }
-var PORTRAITS={"陸景行":"portrait_jingxing","蘇挽月":"portrait_wanyue","顧長生":"portrait_gu","紙人小孩":"portrait_child","紙人新娘":"portrait_bride"};
+var PORTRAITS={"陸景行":"portrait_jingxing","蘇挽月":"portrait_wanyue","顧長生":"portrait_gu","紙人小孩":"portrait_child","紙人新娘":"portrait_bride","程硯秋":"portrait_cheng","白小滿":"portrait_bai"};
 /* 台詞格式：[說話者, 文字, 顯示時執行的函式(可省略)]。「蘇挽月（心聲）」會用蘇挽月的立繪 */
 function nextLine(){
   if(!S.dialogueQueue.length){if(dlgEl.hidden)return;dlgEl.hidden=true;$("portrait").hidden=true;$("phone").classList.remove("dialogue-open");S.busy=false;var cb=S.onDialogueEnd;S.onDialogueEnd=null;if(cb)cb();return}
   var line=S.dialogueQueue.shift();
   spkEl.textContent=line[0];
-  spkEl.className="speaker"+(line[0]==="旁白"?" narr":(line[0]==="紙人小孩"?" ghost":""));
+  spkEl.className="speaker"+(line[0]==="旁白"?" narr":(line[0]==="紙人小孩"?" ghost":/^(程硯秋|白小滿)/.test(line[0])?" guest":""));
   var portraitSrc=art(PORTRAITS[line[0].split("（")[0]]);if(line[0].indexOf("門外")>=0||line[0].indexOf("聲音")>=0)portraitSrc="";
   if(portraitSrc){
     var img=$("portraitImg");
@@ -202,7 +202,7 @@ function makePetals(){
   }
 }
 /* 敘事底圖：直接給網址，或給 ART 的 key */
-var STORY_BG={town:B+"story_town.webp",dusk:"story_shop_dusk",thread:"story_thread",dawn:"story_shop_dawn",inner:B+"bg_inner_room.webp"};
+var STORY_BG={town:B+"story_town.webp",dusk:"story_shop_dusk",thread:"story_thread",dawn:"story_shop_dawn",release:"story_release",sedan:"story_sedan_leave",bow:"story_bow",inner:B+"bg_inner_room.webp"};
 /* opts：snd 顯示時的聲音、auto 幾毫秒後自動往下、lock 播完前不可點掉 */
 var blackTimer=null,blackLock=false;
 function blackSay(lines,onEnd){
@@ -756,7 +756,7 @@ function endChapter(){
   $("endTitle").textContent=c.title;
   $("endStats").innerHTML=c.endText+
     "<br><br>用時約 <b>"+mins+" 分鐘</b> ・ 用了 <b>"+S.hintsUsed+" 次提示</b> ・ 金幣剩 <b>"+gold+" 枚</b>";
-  $("endArt").innerHTML=c.endArt?artImg(c.endArt):"";
+  $("endArt").innerHTML=c.endHtml||(c.endArt?artImg(c.endArt):"");
   var nx=CHAPTERS[n+1];
   $("endNext").hidden=!nx;if(nx)$("endNext").textContent="繼續"+nx.label;
   $("endScreen").hidden=false;
