@@ -9,7 +9,7 @@ var SAVE=(function(){
     var s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
     if(s&&s.v===1){d.gold=s.gold>0?Math.floor(s.gold):0;d.cleared=s.cleared||{};d.point=s.point||null;d.checks=s.checks||{};
       /* 第一章改版，舊版進度接不上：清掉，已解鎖的章節保留 */
-      if(d.point&&d.point.chapter===1&&!(d.point.flags||{}).r2)d.point=null}
+      if(d.point&&d.point.chapter===1&&!(d.point.flags||{}).r3)d.point=null}
     localStorage.setItem(SAVE_KEY+"_probe","1");localStorage.removeItem(SAVE_KEY+"_probe");
   }catch(e){saveOk=false}
   return d;
@@ -263,8 +263,6 @@ function renderInv(){
       (S.inv[k]>1?'<span class="count">×'+S.inv[k]+"</span>":"");
     b.addEventListener("click",function(){
       if(S.busy)return;audio();clickSnd();
-      /* 選著一樣再點另一樣：章節可以決定兩樣合用 */
-      if(S.selected&&S.selected!==k&&chap().combine&&chap().combine(S.selected,k))return;
       S.selected=S.selected===k?null:k;renderInv();
     });
     box.appendChild(b);
@@ -715,7 +713,7 @@ $("hintBtn").addEventListener("click",function(){
     }
     openModal(
       '<div class="item-card">'+
-        (chap().goal?'<p class="goal-line">'+chap().goal(S.flags)+'</p>':'')+
+        (chap().goal?'<p class="goal-line">'+(chap().hintGoal||chap().goal)(S.flags)+'</p>':'')+
         '<div class="item-head"><div class="item-orb"><svg viewBox="0 0 32 24" fill="none" aria-hidden="true" style="width:52px;height:40px"><path d="M16 5C13 2.6 8.6 1.8 3 2.6v17.2c5.6-.8 10 0 13 2.4 3-2.4 7.4-3.2 13-2.4V2.6C23.4 1.8 19 2.6 16 5Z" fill="#dfeaf0"/><path d="M16 5v17.2" stroke="#5a7482" stroke-width="1.6"/></svg></div>'+
         '<div><h3 class="item-name">場景提示</h3><p class="item-desc">卡住了？看廣告或花一枚金幣，就能查看提示；越看越詳細，每一級都要再看一次廣告或再花一枚金幣。</p></div></div>'+
         '<div class="hint-zone" id="sceneHintZone">'+zone+"</div>"+
