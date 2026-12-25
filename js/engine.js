@@ -662,9 +662,16 @@ function takeIntoInventory(item,count,fromX,fromY,cb){
     openItemDetail(item,{pickup:true,count:count,onClose:cb});
   });
 }
+/* 矮螢幕：章節有 rise 時，大場景連同物件、熱區、動畫一起上移，讓底部的機關露在物品欄上面。
+   空出來的底邊在物品欄的黑底後面。沒有 rise 的章節不受影響 */
+function placeScene(){
+  var up=S&&!S.view&&chap().rise?Math.max(0,Math.round(chap().rise(S.scene))):0;
+  [sceneEl,$("sceneItems"),$("useAnim")].forEach(function(e){e.style.transform=up?"translateY(-"+up+"px)":""});
+  hotEl.style.setProperty("--up",up+"px");   /* #hotspots 沒有自己的尺寸，不能加 transform，改由每個熱區上移 */
+}
 /* doors drawn in the scene are how the player moves between rooms */
 function renderHotspots(){
-  hotEl.innerHTML="";
+  hotEl.innerHTML="";placeScene();
   renderSceneItems();
   renderCloseupItems();
   updateBack();
