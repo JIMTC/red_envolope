@@ -60,7 +60,7 @@ var STORY_BG1={};   /* 併入 engine.js 的 STORY_BG */
   /* ---- 試玩後修訂：由現有圖改出來的（壞掉時退回原圖） ---- */
   reg("bg_shop_night",B+"bg_shop.webp");reg("bg_attic_dark","assets/ch1/bg_attic.webp");reg("story_town_night",B+"story_town.webp");
   reg("scene_double_face","assets/ch1/scene_double.png");reg("scene_double_turn","assets/ch1/scene_double_face.png");reg("cu_double_turn","assets/ch1/cu_double_face.webp");
-  reg("cu_underbed_shut",bedSvg());reg("item_bamboo_tied",B+"item_bamboo.png");
+  reg("scene_door_lantern_open","assets/ch1/scene_door_lantern.png");reg("cu_underbed_shut",bedSvg());reg("item_bamboo_tied",B+"item_bamboo.png");
   reg("scene_cloth_pile",svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100"><path d="M6 92Q60 20 150 26Q230 6 300 40Q380 60 394 92Z" fill="#8f8973"/></svg>'));
   ["a","b"].forEach(function(k){reg("scene_pole_"+k,svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 84" preserveAspectRatio="none"><path d="M6 14H714V72H6Z" fill="#8a5c1c" stroke="#3a2409" stroke-width="7"/></svg>'))});
   reg("scene_rope_wrap",svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 200"><path d="M36 4Q20 100 34 196" stroke="#a5834c" stroke-width="24" fill="none"/></svg>'));
