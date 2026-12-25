@@ -4,10 +4,10 @@
    所以每解完一題、每拿一件道具都會存，重新整理後不會卡在半途。 */
 var TEST=location.hash==="#test",SAVE_KEY=TEST?"shengji_test_v1":"shengji_save_v1",saveOk=true;
 var SAVE=(function(){
-  var d={v:1,gold:0,cleared:{},point:null};
+  var d={v:1,gold:0,cleared:{},point:null,checks:{}};
   try{
     var s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
-    if(s&&s.v===1){d.gold=s.gold>0?Math.floor(s.gold):0;d.cleared=s.cleared||{};d.point=s.point||null}
+    if(s&&s.v===1){d.gold=s.gold>0?Math.floor(s.gold):0;d.cleared=s.cleared||{};d.point=s.point||null;d.checks=s.checks||{}}
     localStorage.setItem(SAVE_KEY+"_probe","1");localStorage.removeItem(SAVE_KEY+"_probe");
   }catch(e){saveOk=false}
   return d;
@@ -25,6 +25,13 @@ function autosave(){
   lastSaved=j;p=JSON.parse(j);p.elapsed=S.elapsed+Date.now()-S.startTime;
   SAVE.point=p;writeSave();
 }
+/* 不可逆的選擇前另留一份，標題重玩該章時可以從這裡開始 */
+function markPoint(label){
+  var p={};SAVE_FIELDS.forEach(function(k){p[k]=S[k]});p=JSON.parse(JSON.stringify(p));
+  p.elapsed=S.elapsed+Date.now()-S.startTime;
+  (SAVE.checks[S.chapter]=SAVE.checks[S.chapter]||{})[label]=p;writeSave();
+}
+function loadPoint(ch,label){var c=SAVE.checks[ch];if(!c||!c[label])return;SAVE.point=JSON.parse(JSON.stringify(c[label]));writeSave();resumeSave()}
 /* 提示花了金幣就要立刻記下，不等視窗關閉 */
 function saveHints(){
   var p=SAVE.point;if(!p||p.chapter!==S.chapter)return;
@@ -165,7 +172,7 @@ function nextLine(){
   var line=S.dialogueQueue.shift();
   spkEl.textContent=line[0];
   spkEl.className="speaker"+(line[0]==="旁白"?" narr":(line[0]==="紙人小孩"?" ghost":/^(程硯秋|白小滿)/.test(line[0])?" guest":""));
-  var portraitSrc=art(PORTRAITS[line[0].split("（")[0]]);if(line[0].indexOf("門外")>=0||line[0].indexOf("聲音")>=0)portraitSrc="";
+  var who=line[0].split("（")[0],portraitSrc=art((chap().portraits||{})[who]||PORTRAITS[who]);if(line[0].indexOf("門外")>=0||line[0].indexOf("聲音")>=0)portraitSrc="";
   if(portraitSrc){
     var img=$("portraitImg");
     if(img.getAttribute("src")!==portraitSrc)img.src=portraitSrc;
@@ -202,7 +209,7 @@ function makePetals(){
   }
 }
 /* 敘事底圖：直接給網址，或給 ART 的 key */
-var STORY_BG={town:B+"story_town.webp",dusk:"story_shop_dusk",thread:"story_thread",dawn:"story_shop_dawn",release:"story_release",sedan:"story_sedan_leave",bow:"story_bow",inner:B+"bg_inner_room.webp"};
+var STORY_BG={town:B+"story_town.webp",dusk:"story_shop_dusk",thread:"story_thread",dawn:"story_shop_dawn",release:"story_release",sedan:"story_sedan_leave",bow:"story_bow",twenty:"story_twenty",bedside:"story_bedside",sign:"story_sign",lamps:"story_lamps",leave:"story_leave",ringman:"story_ringman",mother:"story_mother",disciples:"story_disciples",inner:B+"bg_inner_room.webp"};
 /* opts：snd 顯示時的聲音、auto 幾毫秒後自動往下、lock 播完前不可點掉 */
 var blackTimer=null,blackLock=false;
 function blackSay(lines,onEnd){
@@ -436,7 +443,7 @@ function showCloseup(viewId){
   var v=(chap().views||{})[viewId],cfg=v||CLOSEUPS[viewId],bg=$("closeupBg"),src=cfg.art?art(cfg.art):cfg.img;
   bg.style.backgroundImage="url('"+src+"')";
   bg.style.backgroundSize=cfg.size||"cover";
-  bg.style.backgroundPosition=cfg.pos||"center";
+  bg.style.backgroundPosition=cfg.pos||"center";bg.style.transform="";
   if(cfg.art&&!artReady(cfg.art)&&cfg.crop){
     /* 暫代圖：把既有大圖的一小塊放大到畫面指定位置 */
     var W=$("phone").clientWidth,H=$("phone").clientHeight,w=cfg.crop.k*W,h=w*16/9;
