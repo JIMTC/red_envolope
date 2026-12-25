@@ -423,7 +423,8 @@ function clockPuzzle(){
   if(!docRead("notice")){if(!f.clockSeen){f.clockSeen=true;say(j1("鐘停了。鐘面只有一到十二，沒寫時辰。","戌時三刻，是幾點幾分？我得找個寫過的東西對一對。"))}return}
   if(!f.clockHint){f.clockHint=true;say(j1("針要慢慢撥，撥急了會斷。"))}
 }
-function bindClockHands(){
+/* onEnd：放手後做什麼。第二章只記位置，不判對錯 */
+function bindClockHands(onEnd){
   var dial=$("clockDial");if(!dial||dial._bound)return;dial._bound=true;
   var dragging=null;
   function pointerAngle(e){
@@ -467,7 +468,7 @@ function bindClockHands(){
   function endDrag(){
     if(!dragging)return;
     dragging=null;
-    clockJudge(downH,downM);
+    (onEnd||clockJudge)(downH,downM);
   }
   dial.addEventListener("pointerup",endDrag);
   dial.addEventListener("pointercancel",endDrag);
@@ -478,7 +479,7 @@ function bindClockHands(){
     audio();
     if(e.shiftKey)setHand("hour",(((f.clockH==null?6:f.clockH)+step+12)%12)*30);
     else setHand("minute",(((f.clockM==null?6:f.clockM)+step+12)%12)*30);
-    clearTimeout(dial._t);dial._t=setTimeout(function(){if(S&&S.flags===f&&!S.busy&&!f.clockDone&&S.view==="clock"&&f.clockH===7&&f.clockM===9)clockMechanism()},900);   /* 停手才判定 */
+    if(!onEnd)clearTimeout(dial._t);if(!onEnd)dial._t=setTimeout(function(){if(S&&S.flags===f&&!S.busy&&!f.clockDone&&S.view==="clock"&&f.clockH===7&&f.clockM===9)clockMechanism()},900);   /* 停手才判定 */
     e.preventDefault();
   });
 }
