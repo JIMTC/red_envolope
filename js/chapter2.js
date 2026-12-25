@@ -464,7 +464,7 @@ function child2(){
   }
   if(f.childSeen){enterCloseup("c2child");return}
   f.childSeen=true;
-  say(w2("守夜的紙人小孩，師傅新扎的。手裡捏著神龕鑰匙，不肯放。","眼睛沒點，不許叫名字。那我就不叫你，我教你規矩。"),function(){enterCloseup("c2child")});
+  say(w2("守夜的紙人小孩，師傅扎的。手裡捏著神龕鑰匙，不肯放。","眼睛沒點，不許叫名字。那我就不叫你，我教你規矩。"),function(){enterCloseup("c2child")});
 }
 function childHtml(f){
   var s=f.childStep||0,A=artReady("cu_child"),b=A?picPos(36,65):picPos(27,58),k=A?picPos(58,65):picPos(73,58),m=A?picPos(49,39):picPos(50,33),t=A?picPos(50,53):picPos(50,49),h=A?picPos(50,24.5):picPos(50,18),kw=A?24:28;

@@ -5,8 +5,8 @@ function renderTitle(){
   var p=SAVE.point,r=$("resumeBtn");
   r.hidden=!(p&&CHAPTERS[p.chapter]);
   if(!r.hidden)r.textContent="繼續"+CHAPTERS[p.chapter].label.slice(0,3);
-  [2,3].forEach(function(n){$("startCh"+n).disabled=!chapterOpen(n)});
-  $("titleFoot").innerHTML=(chapterOpen(3)?"第四、五章製作中":"完成前一章，才會打開下一章")+
+  [2,3,4].forEach(function(n){$("startCh"+n).disabled=!chapterOpen(n)});
+  $("titleFoot").innerHTML=(chapterOpen(4)?"第五章製作中":"完成前一章，才會打開下一章")+
     "<br>建議開聲音玩 ・ 每章約 30 分鐘、10 道謎題"+
     (saveOk?"<br>進度會自動存在這個瀏覽器":"<br>這個瀏覽器目前無法存檔，關掉就會重來");
 }
@@ -21,15 +21,18 @@ function goTitle(){
 /* 重新開始會蓋掉目前進度，先問一次 */
 function askStart(n){
   if(!chapterOpen(n))return;
-  if(!SAVE.point){startChapter(n);return}
-  openModal(modalHead("從頭開始？","目前的進度會被蓋掉。金幣與已完成的章節會保留。")+
+  var pts=Object.keys(SAVE.checks[n]||{});
+  if(!SAVE.point&&!pts.length){startChapter(n);return}
+  openModal(modalHead(pts.length?"從哪裡開始？":"從頭開始？",(SAVE.point?"目前的進度會被蓋掉。":"")+"金幣與已完成的章節會保留。")+
     '<button class="choice-btn" id="askYes">從'+CHAPTERS[n].label+"開頭玩</button>"+
+    pts.map(function(k,i){return '<button class="choice-btn" data-pt="'+i+'">從'+k+"開始</button>"}).join("")+
     '<button class="choice-btn paper-strip" id="askNo">先不要</button>');
   $("askYes").addEventListener("click",function(){clickSnd();closeModal();startChapter(n)});
+  pts.forEach(function(k,i){$("modalCard").querySelector('[data-pt="'+i+'"]').addEventListener("click",function(){clickSnd();closeModal();loadPoint(n,k)})});
   $("askNo").addEventListener("click",function(){clickSnd();closeModal()});
 }
 $("resumeBtn").addEventListener("click",function(){audio();clickSnd();resumeSave()});
-[1,2,3].forEach(function(n){$("startCh"+n).addEventListener("click",function(){audio();clickSnd();askStart(n)})});
+[1,2,3,4].forEach(function(n){$("startCh"+n).addEventListener("click",function(){audio();clickSnd();askStart(n)})});
 $("endNext").addEventListener("click",function(){clickSnd();startChapter(S.chapter+1)});
 $("endReplay").addEventListener("click",function(){clickSnd();startChapter(S.chapter)});
 $("endHome").addEventListener("click",function(){clickSnd();goTitle()});
@@ -54,7 +57,7 @@ var JUMPS=[
     startChapter(1,true);var f=S.flags;
     CH1_KEYS.slice(0,7).concat(["sugarTaken","copperKeyTaken","childCoinTaken","bambooTaken","wellCoinsTaken","trapOpen","shrineKeyTaken","innerUnlocked","brideSeen","courtyardSeen"]).forEach(function(k){f[k]=true});
     S.inv.shrineKey=1;renderInv();goScene("courtyard");goScene("bride",true)}]
-].concat(CH2_JUMPS,CH3_JUMPS);
+].concat(CH2_JUMPS,CH3_JUMPS,CH4_JUMPS);
 if(TEST){
   $("testPanel").hidden=false;$("testPanel").classList.add("test");
   JUMPS.forEach(function(j){
