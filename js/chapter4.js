@@ -532,7 +532,7 @@ function writeUse4(p,t){
     f.writeDone=true;take("coupleCard");successSnd();renderProgress();goBack();give("cardDraft",1);
     openItemDetail("cardDraft",{pickup:true,onClose:function(){
       say([[G,"我去請李伯。你守店。"],[QH,"去吧。路上小心，燈帶著。"],[N,"門關上。沈青蘅站著沒動，聽腳步聲遠去。",doorOpenSnd]],function(){
-        f.guOut=true;take("cardDraft");setPov("qing");renderHotspots();
+        f.guOut=true;take("cardDraft");take("roster4");setPov("qing");renderHotspots();
         say([[N,"然後她走到櫃檯後，把帳本翻到第一頁。喜帖攤在桌上，見證人一欄，還空著。"]]);                               /* 後句 [增]：操作 */
       });
     }});
@@ -598,7 +598,7 @@ function signed4(){
     blackSay([[N,"最後一筆落下，硃砂變成墨黑。帳本第一頁的空位，同時浮出她的名字。","sign",{lock:900}],[N,"店裡所有紙人，慢慢低下頭。","sign"],[N,"沈青蘅看著燈下的影子。影子比剛才淡了一分，邊緣像被水洇開。","sign"],[QH,"簽好了。","sign"],[QH,"顧長生，你回來，別生氣。生氣也沒用，契成，不悔。","sign"],
       [N,"門外腳步聲近了。沈青蘅把喜帖翻回正面，撫平，笑著迎出去，和方才寫喜帖的下午一模一樣。","sign",{snd:softKnock}]],function(){
       say([[QH,"李伯請到了嗎？"],[G,"李伯病了。來不了。"],[QH,"那正好。見證人，我找好了。"],[G,"誰？"],[QH,"我。"]],function(){
-        give("cardSigned",1);openItemDetail("cardSigned",{pickup:true,onClose:function(){
+        give("roster4",1);give("cardSigned",1);openItemDetail("cardSigned",{pickup:true,onClose:function(){
           setPov("gu");goScene("courtyard");
           say([[N,"天井。長桌上擺著一盞長明燈，八支小蠟燭。顧長生看著簽好的契，很久沒有說話。沈青蘅站在他身邊，影子淡得像一層霧。"],[G,"為什麼。"],[QH,"李伯病了。鎮上老人，死的死，病的病。"],[QH,"帳本認我。喜帖背面，我的名字自己透過去的，你看見了。"],[G,"我不借了。"],[QH,"不借，名冊上的名字，今夜淡完。包括那個沒滿月的。"],
             [N,"顧長生看著名冊。嬰兒的名字，只剩最後一筆的影子。"],[G,"……分燈。"],[QH,"這才對。你借壽，我見證。我們一起救人。"]]);      /* 首句改自舞台指示 */
@@ -808,7 +808,7 @@ var CH4_JUMPS=[
   ["題5 缺頁",function(){jumpCh4(4,"shop",{roster4:1});S.flags.ledgerOut=true;renderHotspots()}],
   ["題6 讀契",function(){jumpCh4(5,"shop",{roster4:1,ring4:1,tornPage:1})}],
   ["題7 寫契",function(){jumpCh4(6,"shop",{roster4:1,ring4:1,terms:1})}],
-  ["題8 簽見證",function(){jumpCh4(7,"shop",{roster4:1,ring4:1,terms:1},"qing")}],
+  ["題8 簽見證",function(){jumpCh4(7,"shop",{ring4:1,terms:1},"qing")}],
   ["題9 分燈",function(){jumpCh4(8,"courtyard",{roster4:1,ring4:1,terms:1,cardSigned:1})}],
   ["題10 退婚",function(){jumpCh4(9,"shop",{},"qing")}],
   ["第四章・結尾",function(){jumpCh4(9,"shop",{},"qing");["smallRead","annulDone","giftsDone","strikeDone"].forEach(function(k){S.flags[k]=true});renderHotspots()}]
