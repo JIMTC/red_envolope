@@ -191,8 +191,8 @@ function sceneItemsCh1(f){
   if(s==="front"){
     if(f.clockDone)h+=it1(artImg("scene_ladder"),80,33,17,56);
     if(f.standLit&&!f.candleGot)h+=it1('<div class="warm-glow"></div>',30,58,95,50,"glowbox");
-    h+=it1(artImg("scene_candle_stand"),30,65.5,11,10);
-    if(f.candlePlaced&&!f.candleGot)h+=it1(artImg(f.standLit?"item_candle_lit":"item_candle"),30,f.standLit?58.6:59.4,9,f.standLit?6.6:5,f.standLit?"take":"");
+    h+=it1(artImg("scene_candle_stand"),30,67,11,10);
+    if(f.candlePlaced&&!f.candleGot)h+=it1(artImg(f.standLit?"item_candle_lit":"item_candle"),30,f.standLit?60.1:60.9,9,f.standLit?6.6:5,f.standLit?"take":"");
     if(f.invitationDropped&&!f.invitationTaken)h+=it1(SCENE_ITEM_ART.invitation,50,58.6,20,8,"take");
   }
   if(s==="street")h+=it1(artImg("scene_door_lantern"),72,31,20,13,f.candleTaken?"":"take");
@@ -201,7 +201,7 @@ function sceneItemsCh1(f){
     if(f.clothOff&&!f.ropeTaken)h+=it1(artImg("scene_waist_rope"),63.6,44.8,15.4,3.4);
     if(f.clothOff)h+=it1(artImg("scene_cloth_pile"),55,76.4,25,6);
   }
-  if(s==="hall")h+=it1(artImg("scene_mooncake"),42.5,75.6,12,4.6)+it1('<b class="couplet">一生紙上渡人</b>',72.5,26,7,28)+it1('<b class="couplet">半句口中無他</b>',28.5,26,7,28);
+  if(s==="hall")h+=it1(artImg("scene_mooncake"),40.5,73.6,14.5,4.9,"cake")+it1('<b class="couplet">一生紙上渡人</b>',72.5,26,7,28)+it1('<b class="couplet">半句口中無他</b>',28.5,26,7,28);
   if(s==="courtyard"){
     if(!f.wellDone)h+=it1('<i class="well-glint"></i>',28,83.4,3.4,1.7,"glowbox");
     if(f.poleOut&&!f.bambooJoined)h+=it1(poleSet(f),70,66.6,25,3.4);
@@ -248,7 +248,7 @@ function hsFront(f){
   hs1(76.5,72.5,"茶杯",talk1(function(){return j1("杯子洗過了。茶沒泡。","她說我泡茶像熬漿糊。……等她回來，她自己泡。")}),12,8);
   hs1(38,84,"抽屜",function(){dropSel1();drawerSnd();enterCloseup("drawer")},30,9);
   hs1(77,84,"另一個抽屜",function(){dropSel1();drawerSnd();enterCloseup("drawer2")},34,9);
-  hs1(30,62,"舊燭台",function(){f.matchLit=false;enterCloseup("stand")},14,14);
+  hs1(30,64,"舊燭台",function(){f.matchLit=false;enterCloseup("stand")},14,14);
   hs1(12,86,"油燈",talk1(function(){return j1("燈油燒乾了。偏偏是今晚。")}),18,12);                       /* [增] */
   if(f.invitationDropped&&!f.invitationTaken)hs1(50,58.6,"地上的喜帖",pickInvitation,28,9);
 }
@@ -271,7 +271,7 @@ function hsHall(f){
   hs1(50,57,"三個紙人",talk1(function(){return j1("撐傘的，站最右邊。拿鋤頭的，站最左邊。牽紅線的在中間。","每個人面前，一炷香。")}),50,18);
   hs1(50,70,"香爐",function(){enterCloseup("hallIncense");
     if(!f.incenseIntro){f.incenseIntro=true;say(j1("香爐原本在天井，辦喪事才搬進來。底座比我記得的重。"))}},18,12);
-  hs1(42.5,75.6,"月餅",talk1(function(){return docRead("letter")?j1("她說吃不下，是要我分她一半。","我每年都只買一個。……每年都信了。"):j1("一小包月餅。街坊送的，每年都是同一家。","師傅嫌甜，還是每年吃完。")}),13,7);   /* [增] */
+  hs1(40.5,73.6,"月餅",talk1(function(){return docRead("letter")?j1("她說吃不下，是要我分她一半。","我每年都只買一個。……每年都信了。"):j1("一小包月餅。街坊送的，每年都是同一家。","師傅嫌甜，還是每年吃完。")}),13,7);   /* [增] */
   hs1(70,72.5,"供品",talk1(function(){return j1("三牲是程先生送的。他說小時候病過一場，是師傅救的。","我問師傅，他說：「記錯人了。」")}),21,9);
 }
 function coupletTalk(){dropSel1();say([["旁白","上聯「一生紙上渡人」，下聯「半句口中無他」。"]].concat(j1("鎮上的人送的。寫得真準。他救過誰，自己一句也不提。")))}
@@ -339,13 +339,13 @@ function detailCh1(v,f){
     if(f.incenseOpen&&!f.copperKeyTaken)hs1(40,68,"香爐底座裡的銅鑰匙",takeCopperKey,34,18);
   }
   if(v==="drawer"){
-    hs1(37,62,"舊收據",talk1(function(){return j1("舊收據。漿糊、竹篾、色紙。","最底下一張，買的是紅線。日子是去年冬天。")}),26,22);   /* [增] */
-    if(!f.matchesTaken)hs1(60,50,"火柴",takeMatches,30,20);
+    hs1(28,61,"舊收據",talk1(function(){return j1("舊收據。漿糊、竹篾、色紙。","最底下一張，買的是紅線。日子是去年冬天。")}),40,30);   /* [增] */
+    if(!f.matchesTaken)hs1(67,56,"火柴",takeMatches,32,19);
   }
-  if(v==="drawer2")hs1(50,54,"帳紙",talk1(function(){return j1("這格放帳紙。沒有別的。")}),60,34);
+  if(v==="drawer2")hs1(72,61,"帳紙",talk1(function(){return j1("這格放帳紙。沒有別的。")}),40,30);
   if(v==="lantern"){
     if(!f.lanternOpen)hs1(50,46,"燈籠的紙罩",openLantern,64,52);
-    else hs1(50,55,f.candleTaken?"空燭座":"熄滅的白燭",takeCandle,36,34);
+    else hs1(50,65,f.candleTaken?"空燭座":"熄滅的白燭",takeCandle,36,30);
   }
   if(v==="stand"&&!(f.matchesOut&&!f.standLit))hs1(50,44,f.standLit&&!f.candleGot?"點著的白燭":f.candlePlaced&&!f.candleGot?"立著的白燭":"燭台的空燭座",standSeat,40,36);
   if(v==="join"){
@@ -553,12 +553,12 @@ function examinePowder(i){
 function takeMatches(){
   var f=S.flags;if(f.matchesTaken)return;dropSel1();
   f.matchesTaken=true;renderHotspots();
-  takeIntoInventory("matches",1,60,50,function(){say(j1("火柴還有半盒。挽月來了總要偷一根，說是點燈，其實是剔牙。"))});
+  takeIntoInventory("matches",1,67,56,function(){say(j1("火柴還有半盒。挽月來了總要偷一根，說是點燈，其實是剔牙。"))});
 }
-function drawerView(f){return f.matchesTaken?"":ci1(artImg("item_matches"),60,50,34,20,"take")}
+function drawerView(f){return f.matchesTaken?"":ci1(artImg("item_matches"),67,56,32,18,"take")}
 function lanternView(f){
   if(!f.lanternOpen)return ci1(artImg("scene_door_lantern"),50,46,76,58);
-  return f.candleTaken?"":ci1(artImg("item_candle"),50,54.5,30,20,"take");
+  return f.candleTaken?"":ci1(artImg("item_candle"),49.5,64,30,20,"take");
 }
 function openLantern(){
   var f=S.flags;if(f.lanternOpen)return;dropSel1();
@@ -569,7 +569,7 @@ function takeCandle(){
   var f=S.flags;dropSel1();
   if(f.candleTaken){say(j1("只剩燭座。等我回來。"));return}                                            /* [增] */
   f.candleTaken=true;renderHotspots();
-  takeIntoInventory("candle",1,50,54,function(){say(j1("先借它照個路。"))});
+  takeIntoInventory("candle",1,50,64,function(){say(j1("先借它照個路。"))});
 }
 /* 圖片座標版的可拖物件與放置點 */
 function pc1(id,html,x,y,w,h,label,cls){var p=fr1(x,y,w,h);return piece(id,html,p[0],p[1],p[2],p[3],label,cls)}
@@ -829,7 +829,7 @@ function joinView(f){
   if(f.joinTight)return h+ci1('<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6Q6 16 26 30Q50 40 30 54M30 6Q54 16 34 30Q12 40 30 54" fill="none" stroke="#3a2913" stroke-width="13"/><path d="M30 6Q6 16 26 30Q50 40 30 54M30 6Q54 16 34 30Q12 40 30 54" fill="none" stroke="#a5834c" stroke-width="8" stroke-dasharray="9 3"/></svg>',50,53.4,9,6);
   if(f.joinOver)h+=tg1("joint",50,53,26,14,"兩截相疊的地方");
   if(w)h+=tg1("tail",56,65,18,16,"麻繩的繩尾",'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M28 0Q20 40 48 58Q76 76 66 98" fill="none" stroke="#3a2913" stroke-width="15"/><path d="M28 0Q20 40 48 58Q76 76 66 98" fill="none" stroke="#a5834c" stroke-width="10" stroke-dasharray="10 3"/></svg>');
-  else if(f.ropeOut)h+=pc1("rope",itemIcon("rope"),25,74,24,14,"麻繩","glow");
+  else if(f.ropeOut)h+=pc1("rope",itemIcon("rope"),25,63,24,14,"麻繩","glow");
   return h;
 }
 function joinMount(box,f){
