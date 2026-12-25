@@ -4,10 +4,12 @@
    所以每解完一題、每拿一件道具都會存，重新整理後不會卡在半途。 */
 var TEST=location.hash==="#test",SAVE_KEY=TEST?"shengji_test_v1":"shengji_save_v1",saveOk=true;
 var SAVE=(function(){
-  var d={v:1,gold:0,cleared:{},point:null};
+  var d={v:1,gold:0,cleared:{},point:null,checks:{}};
   try{
     var s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
-    if(s&&s.v===1){d.gold=s.gold>0?Math.floor(s.gold):0;d.cleared=s.cleared||{};d.point=s.point||null}
+    if(s&&s.v===1){d.gold=s.gold>0?Math.floor(s.gold):0;d.cleared=s.cleared||{};d.point=s.point||null;d.checks=s.checks||{};
+      /* 第一章改版，舊版進度接不上：清掉，已解鎖的章節保留 */
+      if(d.point&&d.point.chapter===1&&!(d.point.flags||{}).r2)d.point=null}
     localStorage.setItem(SAVE_KEY+"_probe","1");localStorage.removeItem(SAVE_KEY+"_probe");
   }catch(e){saveOk=false}
   return d;
@@ -25,6 +27,13 @@ function autosave(){
   lastSaved=j;p=JSON.parse(j);p.elapsed=S.elapsed+Date.now()-S.startTime;
   SAVE.point=p;writeSave();
 }
+/* 不可逆的選擇前另留一份，標題重玩該章時可以從這裡開始 */
+function markPoint(label){
+  var p={};SAVE_FIELDS.forEach(function(k){p[k]=S[k]});p=JSON.parse(JSON.stringify(p));
+  p.elapsed=S.elapsed+Date.now()-S.startTime;
+  (SAVE.checks[S.chapter]=SAVE.checks[S.chapter]||{})[label]=p;writeSave();
+}
+function loadPoint(ch,label){var c=SAVE.checks[ch];if(!c||!c[label])return;SAVE.point=JSON.parse(JSON.stringify(c[label]));writeSave();resumeSave()}
 /* 提示花了金幣就要立刻記下，不等視窗關閉 */
 function saveHints(){
   var p=SAVE.point;if(!p||p.chapter!==S.chapter)return;
@@ -49,11 +58,11 @@ function resumeSave(){
 
 /* ---------------- state ---------------- */
 var ITEMS={
-  invitation:{name:"紅色喜帖",red:true,desc:"褪色暗紅的喜帖，紙邊潮濕。新郎寫著陸景行，新娘寫著蘇挽月，拜堂時辰為戌時三刻。"},
+  invitation:{name:"紅色喜帖",red:true,doc:"invite",desc:"褪色暗紅的喜帖，紙邊潮濕。新郎寫著陸景行，新娘寫著蘇挽月。"},
   sugar:{name:"紅糖",desc:"結塊的紅糖，有淡淡甜香。蘇挽月以前買的，說扎紙人也要吃甜的。"},
   copperKey:{name:"銅鑰匙",desc:"生了銅鏽的舊鑰匙，齒口卻磨得發亮。看大小，是開內房門的。"},
   bambooShort:{name:"竹竿（兩截）",desc:"兩截舊竹竿，斷口還新。單截太短，夠不到井底。"},
-  rope:{name:"麻繩",desc:"一捆麻繩，纖維粗糙。放在竹籃裡，和兩截竹竿擱在一起。"},
+  rope:{name:"麻繩",desc:"一捆麻繩，纖維粗糙。原本綁在閣樓紙人的腰上。"},
   bamboo:{name:"長竹竿",desc:"兩截舊竹竿以麻繩接長，竿身乾黃，帶井邊潮氣。長度足以探到井底。"},
   coin:{name:"銅錢",desc:"邊緣磨損的舊銅錢，正面字跡已模糊。"},
   shrineKey:{name:"神龕鑰匙",desc:"小巧的舊銅鑰匙，鑰匙柄做成喜帖形狀，邊緣有銅鏽。"},
@@ -78,11 +87,11 @@ function itemHint(k){var h=chap().itemHints;return (h&&h(k,S.flags))||ITEM_HINTS
 function itemIcon(k){var s=ITEM_FILES[k];if(!s)return "";if(ART[s])s=art(s);return '<img src="'+s+'" alt="">'}
 
 var ITEM_HINTS={
-  invitation:"喜帖寫著拜堂時辰戌時三刻，後宅門的吉時就是它——點古鐘用手撥針。之後內房銅鏡要用喜帖邊角擦，神龕鎖孔也要把喜帖放進去，別弄丟。",
+  invitation:"喜帖寫著戌時三刻開門，古鐘要撥到那個時候。之後內房的銅鏡要用喜帖邊角擦，神龕鎖孔也要放喜帖。",
   sugar:"紙人小孩只認甜的。選紅糖的圖片，再點天井角落的紙人小孩，把紅糖放進它手裡的紅包袋。",
   copperKey:"銅鑰匙開內房門。選鑰匙圖片，點天井中間的格子門靠近看鎖，再點近照裡的銅鎖。",
-  bambooShort:"一截太短。點天井的竹籃，先把兩截斷口對齊，再用麻繩纏緊，接成長竹竿。",
-  rope:"麻繩是綁竹竿用的。點竹籃，斷口對齊後再用麻繩纏繞固定；沒對齊就綁會散開。",
+  bambooShort:"一截太短，要有繩子才接得起來。繩子在閣樓。都有了再點天井的竹籃。",
+  rope:"天井竹籃邊有兩截竹竿。兩樣都拿到後點竹籃，斷口對齊，再用麻繩纏緊。",
   bamboo:"選長竹竿的圖片，再點水井，撈起井底兩枚銅錢。",
   coin:"活板門要三枚銅錢：紙人小孩一枚、井底兩枚。湊齊點活板門靠近，再點近照裡的錢槽。",
   shrineKey:"神龕要鑰匙和喜帖一起放，但同心結沒解開之前鎖孔露不出來。先進內房看銅鏡，再解結。",
@@ -165,7 +174,7 @@ function nextLine(){
   var line=S.dialogueQueue.shift();
   spkEl.textContent=line[0];
   spkEl.className="speaker"+(line[0]==="旁白"?" narr":(line[0]==="紙人小孩"?" ghost":/^(程硯秋|白小滿)/.test(line[0])?" guest":""));
-  var portraitSrc=art(PORTRAITS[line[0].split("（")[0]]);if(line[0].indexOf("門外")>=0||line[0].indexOf("聲音")>=0)portraitSrc="";
+  var who=line[0].split("（")[0],portraitSrc=art((chap().portraits||{})[who]||PORTRAITS[who]);if(line[0].indexOf("門外")>=0||line[0].indexOf("聲音")>=0)portraitSrc="";
   if(portraitSrc){
     var img=$("portraitImg");
     if(img.getAttribute("src")!==portraitSrc)img.src=portraitSrc;
@@ -203,6 +212,7 @@ function makePetals(){
 }
 /* 敘事底圖：直接給網址，或給 ART 的 key */
 var STORY_BG={town:B+"story_town.webp",dusk:"story_shop_dusk",thread:"story_thread",dawn:"story_shop_dawn",release:"story_release",sedan:"story_sedan_leave",bow:"story_bow",inner:B+"bg_inner_room.webp"};
+Object.keys(STORY_BG1).forEach(function(k){STORY_BG[k]=STORY_BG1[k]});
 /* opts：snd 顯示時的聲音、auto 幾毫秒後自動往下、lock 播完前不可點掉 */
 var blackTimer=null,blackLock=false;
 function blackSay(lines,onEnd){
@@ -253,6 +263,8 @@ function renderInv(){
       (S.inv[k]>1?'<span class="count">×'+S.inv[k]+"</span>":"");
     b.addEventListener("click",function(){
       if(S.busy)return;audio();clickSnd();
+      /* 選著一樣再點另一樣：章節可以決定兩樣合用 */
+      if(S.selected&&S.selected!==k&&chap().combine&&chap().combine(S.selected,k))return;
       S.selected=S.selected===k?null:k;renderInv();
     });
     box.appendChild(b);
@@ -338,7 +350,7 @@ function openItemDetail(k,opts){
     '<div class="item-card">'+
       '<div class="item-head"><div class="item-orb'+(it.red?" red-orb":"")+'">'+itemIcon(k)+
         (opts.count>1?'<span class="item-count">×'+opts.count+"</span>":"")+"</div>"+
-      '<div><h3 class="item-name">'+it.name+'</h3><p class="item-desc">'+it.desc+"</p></div></div>"+
+      '<div><h3 class="item-name">'+it.name+'</h3><p class="item-desc">'+it.desc+"</p>"+(it.doc&&!opts.pickup?'<button class="hint-shop-btn" id="itemDocBtn">展開來看</button>':"")+"</div></div>"+
       '<div class="hint-zone" id="itemHintZone">'+
         (seen?'<div class="hint-text">'+itemHint(k)+"</div>":hintButtonsHtml("item"))+
       "</div>"+
@@ -348,6 +360,7 @@ function openItemDetail(k,opts){
   $("mClose").addEventListener("click",function(){
     clickSnd();closeModal();if(opts.onClose)opts.onClose();
   });
+  if($("itemDocBtn"))$("itemDocBtn").addEventListener("click",function(){clickSnd();openDoc(it.doc)});
   if(!seen)wireHintButtons("item",function(){
     S.itemHintSeen[k]=true;S.hintsUsed++;saveHints();successSnd();
     $("itemHintZone").innerHTML='<div class="hint-text">'+itemHint(k)+"</div>";
@@ -436,7 +449,7 @@ function showCloseup(viewId){
   var v=(chap().views||{})[viewId],cfg=v||CLOSEUPS[viewId],bg=$("closeupBg"),src=cfg.art?art(cfg.art):cfg.img;
   bg.style.backgroundImage="url('"+src+"')";
   bg.style.backgroundSize=cfg.size||"cover";
-  bg.style.backgroundPosition=cfg.pos||"center";
+  bg.style.backgroundPosition=cfg.pos||"center";bg.style.transform="";bg.classList.remove("lean");
   if(cfg.art&&!artReady(cfg.art)&&cfg.crop){
     /* 暫代圖：把既有大圖的一小塊放大到畫面指定位置 */
     var W=$("phone").clientWidth,H=$("phone").clientHeight,w=cfg.crop.k*W,h=w*16/9;
@@ -680,17 +693,10 @@ function wireClose(){var c=$("mClose");if(c)c.addEventListener("click",function(
    and the scene-hint window shows no objective or hint text for free
    before that. */
 var HINTS={
-  invitation:["敲門之後，門縫下掉了一張紅紙。","紅紙就躺在門前的地上，紙邊還濕著。","直接點地上的紅色喜帖，把它撿起來看。"],
-  clock:["喜帖上寫著拜堂時辰，古鐘旁有時辰對照。","戌時三刻是晚上七點四十五分。","用手拖動古鐘的時針與分針，撥到七點四十五分：時針將近「八」，分針指著「九」。"],
   sugar:["三包紅粉看起來像，味道與沾水反應不同。","硃砂沉水無味，胭脂粉帶花香浮水，紅糖有甜香且入水化開。","點顏料桌逐包看，選結塊、有甜香、入水化開的那一包。"],
-  incense:["晾紙架上的三張紙人，看看牠們腳下的字與高低。","由高到低是天、地、人。","點香爐靠近，依天、地、人的順序點三炷香，底座暗格開了再拿銅鑰匙。"],
   child:["它要甜的。顏料桌上辨出的紅糖還在嗎？","把紅糖放進它手裡的紅包袋。","選紅糖的圖片，再點紙人小孩；它鬆手後點它手邊的銅錢拿起來。"],
-  bambooJoin:["一截竹竿太短。竹籃裡還有麻繩。","先把兩截竹竿斷口對齊，再用麻繩纏緊。","點竹籃拿竹竿與麻繩，再點竹籃，依序對齊斷口、用麻繩綁，接成長竹竿。"],
   well:["井底有反光。長竹竿的長度應該夠。","在水井邊使用長竹竿。","選長竹竿的圖片，再點水井，撈起井底兩枚銅錢並拿起來。"],
   trap:["對聯說要三文錢。紙人小孩一枚，井底兩枚。","點地面小活板門，進入近照放銅錢。","把三枚銅錢依序放進三個錢槽，取得神龕鑰匙。"],
-  inner:["香爐底座暗格裡的銅鑰匙，還沒用過。","銅鑰匙開的是內房的門。","選銅鑰匙的圖片，點天井中間那扇格子門靠近看鎖，再點近照裡的銅鎖。"],
-  mirror:["內房梳妝台的銅鏡蒙著灰，灰在鏡面底下。","用喜帖邊角擦拭鏡面，看看鏡中多了什麼。","點梳妝台，用喜帖邊角擦開銅鏡，看鏡中紙人新娘的左手與反寫小字。"],
-  knot:["同心結不能硬拉。銅鏡小字寫了順序。","先鬆左邊線頭，後放右邊線頭。","回天井點神龕上的同心結，依左、右順序鬆開線頭，再順紅線輕拉解結。"],
   shrine:["神龕鎖孔是喜帖形狀，旁邊還有鑰匙孔。","神龕鑰匙在活板門暗格裡，喜帖在物品欄中。","點神龕靠近看鎖，把神龕鑰匙與紅色喜帖依序放進神龕鎖孔。"]
 };
 function currentPuzzle(){return chap().current(S.flags)}
@@ -709,6 +715,7 @@ $("hintBtn").addEventListener("click",function(){
     }
     openModal(
       '<div class="item-card">'+
+        (chap().goal?'<p class="goal-line">'+chap().goal(S.flags)+'</p>':'')+
         '<div class="item-head"><div class="item-orb"><svg viewBox="0 0 32 24" fill="none" aria-hidden="true" style="width:52px;height:40px"><path d="M16 5C13 2.6 8.6 1.8 3 2.6v17.2c5.6-.8 10 0 13 2.4 3-2.4 7.4-3.2 13-2.4V2.6C23.4 1.8 19 2.6 16 5Z" fill="#dfeaf0"/><path d="M16 5v17.2" stroke="#5a7482" stroke-width="1.6"/></svg></div>'+
         '<div><h3 class="item-name">場景提示</h3><p class="item-desc">卡住了？看廣告或花一枚金幣，就能查看提示；越看越詳細，每一級都要再看一次廣告或再花一枚金幣。</p></div></div>'+
         '<div class="hint-zone" id="sceneHintZone">'+zone+"</div>"+
