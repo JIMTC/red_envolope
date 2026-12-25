@@ -194,9 +194,9 @@ function probeArt(done){
   var keys=Object.keys(ART).filter(function(k){return ART[k].file}),left=keys.length,fired=false;
   function fin(){if(!fired){fired=true;done()}}
   keys.forEach(function(k){
-    var ext=[".webp",".png",".jpg"],i=0;
+    var ext=ART[k].src?[ART[k].src.slice(ART[k].file.length),".webp",".png",".jpg"]:[".webp",".png",".jpg"],i=0;
     (function next(){
-      if(i>=ext.length){if(--left===0)fin();return}
+      if(i>=ext.length){ART[k].src="";if(--left===0)fin();return}
       var url=ART[k].file+ext[i++],im=new Image();
       im.onload=function(){ART[k].src=url;if(--left===0)fin()};
       im.onerror=next;im.src=url;

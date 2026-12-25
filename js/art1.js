@@ -77,6 +77,15 @@ var STORY_BG1={};   /* 併入 engine.js 的 STORY_BG */
   reg("cu_join_table",v9('<rect width="900" height="1600" fill="#17130e"/><path d="M40 330H860L900 1330H0Z" fill="#5d574b" stroke="#1c1811" stroke-width="16"/><path d="M60 480Q380 440 860 520M30 800Q500 760 880 840M20 1130Q400 1090 890 1160M300 340Q270 800 320 1320M640 340Q690 800 620 1320" stroke="#3d382f" stroke-width="6" fill="none" opacity=".6"/><ellipse cx="640" cy="470" rx="130" ry="44" fill="none" stroke="#8a8474" stroke-width="16" opacity=".45"/><path d="M0 1330H900V1450H0Z" fill="#39342b"/>'+SH));
   reg("scene_mooncake",svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180"><path d="M20 150L70 60H230L282 150Q150 182 20 150Z" fill="#a89468" stroke="#3a2c14" stroke-width="7"/><path d="M96 74L150 44L206 74L196 122H104Z" fill="#8f2a26" stroke="#2c0c0a" stroke-width="5"/><ellipse cx="150" cy="54" rx="62" ry="24" fill="#8a5a24" stroke="#3a2409" stroke-width="7"/><path d="M116 52q34-18 68 0q-34 16-68 0M150 40v26" stroke="#3a2409" stroke-width="5" fill="none"/></svg>'));
   reg("story_photo_back",v9('<rect width="900" height="1600" fill="#0b0705"/><rect x="170" y="330" width="560" height="760" fill="#b9a97e" stroke="#5a4a2c" stroke-width="10"/><path d="M250 420q200 30 400-10M230 1010q220-40 440 10" stroke="#8b7c59" stroke-width="6" fill="none"/><path d="M640 960a34 34 0 1 0 6 44a28 28 0 1 1-6-44Z" fill="#33291c"/>'));
+  /* ---- 線上試玩後修正：由現有圖合成 ---- */
+  reg("scene_child","assets/ch4/scene_kid.png");reg("scene_child_hold","assets/ch4/scene_kid.png");
+  reg("scene_shrine_lock",svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 440"><path d="M68 190V120a77 77 0 0 1 154 0V190" fill="none" stroke="#6b5130" stroke-width="28"/><path d="M22 176H266L274 400Q145 450 12 400Z" fill="#54402a" stroke="#241a0a" stroke-width="6"/><path d="M55 240H129V356H55ZM180 330V360H206V330A22 22 0 1 0 180 330Z" fill="#0a0502"/></svg>'));
+  reg("scene_bill",svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><path d="M14 10L150 4L146 112L10 116Z" fill="#c9ba90"/><path d="M30 26V98M46 24V84M62 24V96M78 22V70M110 20V94M126 20V88" stroke="#4a3b22" stroke-width="5"/></svg>'));
+  reg("scene_rope_tail",svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M28 0Q20 40 48 58Q76 76 66 98" fill="none" stroke="#a5834c" stroke-width="10"/></svg>'));
+  reg("scene_rope_knot",svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><path d="M30 6Q6 16 26 30Q50 40 30 54M30 6Q54 16 34 30Q12 40 30 54" fill="none" stroke="#a5834c" stroke-width="8"/></svg>'));
+  /* 第一章的圖都已到齊：探查結束前就用正式圖，讀檔的第一個畫面不會先閃過暫代圖
+     （原本貼了臉的紙人會先變回沒有臉）。真的缺檔時，probeArt 會退回暫代圖 */
+  Object.keys(ART).forEach(function(k){if((ART[k].file||"").indexOf("assets/ch1/")===0)ART[k].src=ART[k].file+(/^(item|scene)_/.test(k)?".png":".webp")});
   STORY_BG1.town1="story_town_night";
   ["enter","mem_lantern","mem_hair","mem_knot","photo_back"].forEach(function(k){STORY_BG1[k]="story_"+k});
 })();
