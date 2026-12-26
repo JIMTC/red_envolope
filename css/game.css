@@ -806,6 +806,8 @@ canvas.glass-fog:focus-visible{outline:2px solid rgba(220,238,255,.85);border-ra
 .note2{width:100%;height:100%;padding:9px 13px;font-size:14px;line-height:1.7;color:#33241a}.note2 span{float:right}
 .two2{display:flex;width:100%;height:100%;padding:6%;border-radius:3px;background:linear-gradient(165deg,#a8976c,#7d6b42);transform:rotate(-3deg);box-shadow:0 5px 9px rgba(0,0,0,.6)}.two2 img{width:50%!important}.two2 img:last-child{transform:rotate(14deg)}
 .drawer2x{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(180deg,#3c2513,#24150a);border:3px solid #150b04;border-radius:3px}.drawer2x i{width:34px;height:12px;border-radius:0 0 17px 17px;border:4px solid #8d6d3a;border-top:0}
+.ripple2{width:100%;height:100%;overflow:visible;fill:none;stroke:#d5e4e6;stroke-width:3;stroke-linecap:round;opacity:0;transform-origin:50% 50%;animation:ripple2 1.3s ease-out}
+@keyframes ripple2{0%{opacity:.95;transform:scale(.35)}100%{opacity:0;transform:scale(1.25)}}
 .wet2{width:100%;height:100%;border-radius:50%}
 .wet2.sink{background:radial-gradient(ellipse 34% 26% at 50% 66%,#6d0d0a 40%,transparent);animation:sink2 1.7s ease-in both}
 .wet2.float{background:radial-gradient(circle at 34% 36%,rgba(196,74,92,.85) 0 11%,transparent 15%),radial-gradient(circle at 60% 30%,rgba(196,74,92,.8) 0 9%,transparent 13%),radial-gradient(circle at 54% 58%,rgba(196,74,92,.8) 0 12%,transparent 16%),radial-gradient(ellipse 50% 50%,rgba(196,74,92,.35),transparent);animation:over3 1.4s both}
