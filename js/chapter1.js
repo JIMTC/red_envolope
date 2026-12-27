@@ -757,11 +757,12 @@ function detailDouble(f){
     dropSel1();f.clothOff=true;sweepSnd();showCloseup("double");renderHotspots();
     say(j1("站著的。和我一樣高。"));
   },70,60);return}
+  if(f.ropeTaken)return;   /* 解完就結束，近照只看不說 */
   hs1(44,48,"長衫",talk1(function(){return j1(f.facePut?"三樣都到齊了。它站得住。不用再綁了。":docRead("manual")?"衣、髮、臉。手記上寫，替身要三樣。":"穿得這麼整齊。……先看清楚它是誰。")}),24,12);   /* 後者 [增] */
   hs1(25,74,"左邊袖口",cuff1,20,18);hs1(74,74,"右邊袖口",cuff1,20,18);
   hs1(59,46,"頸後",function(){dropSel1();f.sawHair=true;say(j1("縫了一束頭髮。每個月，都是師傅替我剪頭髮。"),lack1)},14,18);
   hs1(49,29,"紙人的臉",doubleFace,26,18);
-  if(!f.ropeTaken)hs1(50,58,"腰上的麻繩",untieRope,40,10);
+  hs1(50,58,"腰上的麻繩",untieRope,40,10);
 }
 function cuff1(){dropSel1();S.flags.sawCuff=true;say(j1("這件長衫是我的。前年丟的，師傅說被風吹走了。","袖子捲到小臂。連捲幾折，都跟我一樣。"),lack1)}
 /* 三處都看過，還沒有紙臉：說出缺什麼 */

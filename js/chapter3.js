@@ -331,7 +331,7 @@ function ledgerView3(f){
 function ledgerMount3(box,f){
   wirePieces(box,function(p,t){
     dropSel1();if(t!=="stroke")return;
-    if(f.rosterDone){tk3("stroke2",w3("不是寫他的。那是寫誰？"))();return}
+    if(f.rosterDone)return;   /* 解完就結束；「那是寫誰？」解題時已經說過 */
     tk3("stroke",w3("這一筆不是凹的，是真的墨。").concat(j3("昨夜那一筆。還沒寫完。")))();
   });
   var cv=box.querySelector(".rub3"),W=cv.width=Math.max(40,Math.round(cv.clientWidth*2)),H=cv.height=Math.max(40,Math.round(cv.clientHeight*2)),x=cv.getContext("2d"),pts=f.rub=f.rub||[],down=false;
@@ -761,6 +761,7 @@ function drawMount3(box,f){
 function nearDraw3(d){
   var f=S.flags;
   zoom3(draw3(d,f),"draw","",function(){
+    if(f.drawTaken)return;   /* 解完就結束，只能放大看 */
     if(d===4&&!f.wetSeen){f.wetSeen=true;say([n2("紅色還沒有乾。")].concat(f.planSeen?j3("這張原本是白的。"):w3("……蠟筆會濕嗎？")))}
     else if(d===1&&!f.bellSeen){f.bellSeen=true;say(w3("鐘停在七點三刻。").concat(j3("沒有一個轎夫有影子。")))}
   });

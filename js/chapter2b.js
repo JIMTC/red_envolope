@@ -16,7 +16,7 @@ function hsBride2(f){
   var road=f.roadOn&&!f.roadDone;
   if(f.benchDone)hs1(20,41,"紙人新娘",function(){
     dropSel1();
-    if(!f.roadDone){say(w2("……別學我。"));return}                                           /* [增]：沿用題 8 的句子 */
+    if(!f.roadDone)return;   /* 題 8 解完就結束，佈完路才接轉折 */
     if(f.threadSeen){enterCloseup("c2thread");return}
     f.threadSeen=true;
     say([n2("紙人新娘站在喜床邊，蘇挽月站在它對面。兩個人一樣高，一樣歪著頭。")].concat(w2("衣有了，髮有了，臉有了。","缺的那一樣，我用紅線牽給你。")),function(){enterCloseup("c2thread")});
@@ -30,10 +30,12 @@ function hsBride2(f){
     enterCloseup("c2bench");
   },42,18);
   /* 喜床先放，信和木盒才會在它上面 */
-  hs1(77,58,"喜床",function(){
+  function bed(){
     if(road&&(S.selected||roadList2("bed").length)){put2("bed");return}
-    dropSel1();say(w2("紅被子，新的。摸起來像紙。"));
-  },42,28);
+    dropSel1();if(!f.roadDone)say(w2("紅被子，新的。摸起來像紙。"));
+  }
+  hs1(77,58,"喜床",bed,42,28);
+  if(road)hs1(72,76.5,"床底",bed,52,10);   /* 放下去的東西畫在床腳前，要點得到 */
   hs1(61,29.5,"銅鏡",mirrorTap2,18,17);
   if(f.benchDone&&f.letterDone&&!f.boxed)hs1(60,43,"寫好的信",boxLetter2,11,7);
   if(!f.boxed)hs1(48,43,"月亮木盒",function(){
@@ -284,7 +286,7 @@ function boxLetter2(){
 }
 
 /* ================= 題 10：佈下生路 =================
-   f.put[地方]＝放在那裡的東西。每一樣都放得下、拿得回來。 */
+   f.put[地方]＝放在那裡的東西。放錯的拿得回來；放對了那個地方就結束，不能再放也不能再拿（Jim，2026-12-27）。 */
 var ROAD2=[
   {k:"shrineKey",loc:"trap",name:"神龕鑰匙",where:"活板門"},{k:"copperKey",loc:"incense",name:"銅鑰匙",where:"香爐底座"},
   {k:"coin",loc:"child",name:"銅錢",where:"紙人小孩手裡放一枚"},{k:"coin",loc:"well",n:2,name:"銅錢",where:"井底放兩枚"},
@@ -293,6 +295,8 @@ var ROAD2=[
   {k:"newLock",loc:"door",name:"新銅鎖",where:"內房門"},{k:"ladderRope",loc:"clock",name:"閣樓梯",where:"繩頭在前鋪櫃檯後面，掛到古鐘的鐘錘"}
 ];
 function roadList2(loc){return (S.flags.put||{})[loc]||[]}
+/* 這個地方已經放對了 */
+function roadSet2(loc){var r=ROAD2.filter(function(r){return r.loc===loc})[0];return count2(roadList2(loc),r.k)>=(r.n||1)}
 function count2(a,k){return a.filter(function(x){return x===k}).length}
 function where2(k){var p=S.flags.put||{};return Object.keys(p).filter(function(l){return p[l].indexOf(k)>=0})[0]}
 function roadAt2(k){return !!where2(k)}
@@ -320,28 +324,25 @@ var PUT2_SAY={
   "contract@photo":["最後才看得到。"],"halfKnot@knot":["繫緊一點。……不要緊到他哭。"],"moonBox@bed":["他會掃床底。別人不會。"],
   "newLock@door":["日子鎖他算得出來。這把，他算不出來。"],"ladderRope@clock":["先看完樓下，再上去看你自己。"]};
 var ROAD_KEYS2=["shrineKey","copperKey","coin","poleCut2","pole2","contract","halfKnot","moonBox","newLock","ladderRope"];
-var wellMore2=false;
 function put2(loc){
-  var f=S.flags,k=S.selected,p=f.put=f.put||{},a=p[loc]=p[loc]||[];
-  /* 井底要兩枚：剛丟下一枚，再點一次井就接著丟，不會變成撈回來 */
-  if(!k&&loc==="well"&&wellMore2&&has("coin")&&count2(a,"coin")===1)k="coin";
-  wellMore2=false;
+  var f=S.flags,k=S.selected,p=f.put=f.put||{},a=p[loc]=p[loc]||[],want=ROAD2.filter(function(r){return r.loc===loc})[0].k,i;
+  /* 井底要兩枚：已經有一枚，再點一次井就接著丟 */
+  if(!k&&loc==="well"&&has("coin")&&count2(a,"coin")===1)k="coin";
   if(!k){
-    if(!a.length)return;
-    if(!has(a[a.length-1])&&handFull2())return;
-    var back=a.pop();give(back);if(loc==="well")dropSnd();else paperSnd();renderInv();renderHotspots();return;
+    for(i=a.length-1;i>=0&&a[i]===want;)i--;   /* 只有放錯的拿得回來 */
+    if(i<0){if(loc==="photo"&&a.length)openDoc("d2contract");return}   /* 契是文件，仍可重看 */
+    if(!has(a[i])&&handFull2())return;
+    var back=a.splice(i,1)[0];give(back);if(loc==="well")dropSnd();else paperSnd();renderInv();renderHotspots();return;
   }
+  if(roadSet2(loc)){dropSel1();return}
   if(ROAD_KEYS2.indexOf(k)<0){nope2();return}
-  if(loc==="child"){
-    if(k!=="coin"){dropSel1();say([[K,"不要。不要。"]]);return}                              /* 沿用第一章 */
-    if(a.length){dropSel1();say([n2("它把多的推回來。"),[K,"一個就好。一個。"]]);return}
-  }
+  if(loc==="child"&&k!=="coin"){dropSel1();say([[K,"不要。不要。"]]);return}                /* 沿用第一章 */
   if(loc!=="well"&&a.length&&S.inv[k]>1&&!has(a[a.length-1])&&handFull2())return;
   take(k);if(loc!=="well"&&a.length)give(a.pop());
-  a.push(k);if(loc==="well"&&has(k))S.selected=k;renderInv();   /* take() 會取消選取；井底要兩枚，手上還有就繼續拿著 */
+  a.push(k);if(loc==="well"&&k==="coin"&&has(k)&&!roadSet2(loc))S.selected=k;renderInv();   /* take() 會取消選取；井底要兩枚，手上還有就繼續拿著 */
   if(loc==="well")dropSnd();else if(loc==="door"||loc==="incense"||loc==="trap")clickSnd();else paperSnd();
   renderHotspots();
-  if(loc==="well"){wellMore2=k==="coin"&&count2(a,"coin")===1;splash2()}
+  if(loc==="well")splash2();
   if(loc==="incense"&&needThread2(f)){dropSel1();enterCloseup("c2wrist");return}
   var key=k+"@"+loc,line=PUT2_SAY[key];f.ps=f.ps||{};
   if(loc==="well"&&count2(a,"coin")<2)line=null;
@@ -373,10 +374,7 @@ function wristUse2(p,t){
     dropSel1();f.threadCut=true;noiseBurst(.05,.22,3600);threadSnd();renderHotspots();return;
   }
   if(p==="snip"){f.redThread=true;take("smallScissors");threadSnd();successSnd();renderHotspots();say(w2("他認得這個。"),goBack);return}
-  if(k){nope2();return}
-  if(f.threadCut)return;
-  if(!has("copperKey")&&handFull2())return;
-  give(S.flags.put.incense.pop());goBack();
+  if(k)nope2();
 }
 /* 走一遍會碰到的第一個問題；都沒有就回傳 null */
 function roadProblem2(f){
@@ -464,7 +462,7 @@ function shrineView2(f){
   if(!f.roadOn||f.roadDone)return "";
   var ph=roadList2("photo"),kn=roadList2("knot");
   return (ph.length?ci1(ph[0]==="contract"?'<div class="behind2"><img src="'+B+'scene_contract.png" alt=""></div>':itemIcon(ph[0]),67,41.6,26,11):"")+(kn.length?ci1(itemIcon(kn[0]),84,33,20,11):ci1('<svg viewBox="0 0 60 80"><ellipse cx="30" cy="40" rx="24" ry="33" fill="#7c5b2d" stroke="#1b0f05" stroke-width="4"/><path d="M30 26a9 9 0 0 1 5 16l4 18H21l4-18a9 9 0 0 1 5-16Z" fill="#0a0503"/></svg>',84,33,7,5.6))+
-    tg1("photo",50,56,46,34,"照片後面")+tg1("knot",84,33,24,16,"鎖孔旁")+benchBtn("walk","把路走一遍",50,82);
+    tg1("photo",50,56,46,34,"照片後面")+(ph.length?tg1("photo",67,41.6,26,11,"照片後面露出來的東西"):"")+tg1("knot",84,33,24,16,"鎖孔旁")+benchBtn("walk","把路走一遍",50,82);
 }
 function shrineMount2(box,f){
   if(!f.roadOn||f.roadDone)return;
@@ -766,7 +764,7 @@ CHAPTERS[2]={
     c2tea:{art:"cu_tea_table",html:teaView2,mount:teaMount2},
     c2date:{art:"cu_date_lock",html:dateView2,mount:dateMount2},
     c2kid:{art:"cu_child",html:kidView2,mount:kidMount2},
-    c2clock:{img:B+"cu_clock.webp",html:clockView2,mount:function(b){bindClockHands(function(){});wirePieces(b,function(){put2("clock")})}},
+    c2clock:{img:B+"cu_clock.webp",html:clockView2,mount:function(b){bindClockHands(function(){var f=S.flags;if(clockOk2(f)){f.clockDone=true;mechanismSnd()}});wirePieces(b,function(){put2("clock")})}},
     c2wrist:{img:B+"cu_incense.webp",html:wristView2,mount:function(b){wirePieces(b,wristUse2)}},
     c2shrine:{img:B+"cu_shrine_open.webp",html:shrineView2,mount:shrineMount2},
     c2bench:{art:"cu_workbench",html:benchView2,mount:benchMount2},

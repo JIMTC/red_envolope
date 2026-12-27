@@ -349,7 +349,9 @@ function items2(f){
     if(f.epi||f.roadDone){}else if(at("trap").length)h+=it2(itemIcon(at("trap")[0]),55,85,6,3.6);
     h+=f.epi?it2(SCENE_ITEM_ART.trapdoorOpen,55,84.6,15,8.1,"trapdoor-item"):it2(SCENE_ITEM_ART.trapdoor,55,85,15,6.8,"trapdoor-item"+(at("trap").length&&!f.roadDone?" ajar2":""));
     if(at("incense").length&&!f.roadDone)h+=it2(itemIcon(at("incense")[0]),70,70.6,9,3.6)+(f.redThread&&at("incense")[0]==="copperKey"?it2(SNIP2,73.6,71.2,4,1.8):"");
-    if(at("well").length)h+=it2(at("well")[0]==="coin"?SCENE_ITEM_ART[at("well").length>1?"coinPair":"coin"]:itemIcon(at("well")[0]),27.6,83.2,7.4,3.6,"sunk2");
+    var wc=count2(at("well"),"coin"),wo=at("well").filter(function(k){return k!=="coin"});
+    if(wc)h+=it2(SCENE_ITEM_ART[wc>1?"coinPair":"coin"],27.6,83.2,7.4,3.6,"sunk2");
+    if(wo.length)h+=it2(itemIcon(wo[wo.length-1]),wc?18.6:27.6,83.2,7.4,3.6,"sunk2");   /* 放錯的東西和銅錢分開畫 */
     if(at("basket").length)h+=it2(at("basket")[0]==="poleCut2"?SCENE_ITEM_ART.bamboo:itemIcon(at("basket")[0]),86,73,11.5,16);
     else if(!f.epi&&!f.poleTaken)h+=it2(itemIcon("pole2"),86,69,9,25);
     if(!f.ropeTaken)h+=it2(itemIcon("rope"),88,80,11,6.4,f.ledgerDone?"take":"");
@@ -460,7 +462,8 @@ function hsFront2(f){
       $("ladRope").addEventListener("click",function(){clickSnd();closeModal();if(handFull2())return;threadSnd();give("ladderRope");openItemDetail("ladderRope",{pickup:true,onClose:renderHotspots})});
       return;
     }
-    if(roadAt2("ladderRope")||f.roadDone){say(w2("梯子收上去了。"));return}                         /* [增] */
+    if(f.roadDone||roadSet2("clock"))return;
+    if(roadAt2("ladderRope")){say(w2("梯子收上去了。"));return}                         /* [增] */
     go2("attic");
   },20,50);
   if(!f.rosterOut||f.touDone)hs1(32,71.6,"師徒名冊",function(){
@@ -818,6 +821,7 @@ function tapPost2(){
 function tapFigure2(){
   var f=S.flags,k=S.selected;
   if(f.ropeOn&&!f.figIn)f.figIn=true;
+  if(f.tried){dropSel1();enterCloseup("c2double");return}   /* 解完就結束 */
   if(k==="rope"){
     if(!f.figIn){dropSel1();say(miss2("walker",w2("在這裡綁，它會摔下去。得讓它自己走回裡面。"),w2("以前它朝著櫃檯。現在朝著我。我身上多了什麼？")));return}
     enterCloseup("c2double");f.ropeOn=true;take("rope");renderHotspots();return;
@@ -842,12 +846,11 @@ function doubleMount2(box,f){
   });
 }
 function detailDouble2(f){
-  if(f.ropeOn&&!f.tied)return;
+  if(f.tried||f.ropeOn&&!f.tied)return;
   hs1(50,60,"紙人的手",function(){
     if(S.selected==="rope"){goBack();S.selected="rope";tapFigure2();return}
     if(S.selected==="contract"&&f.tied&&!f.tried){tryContract2();return}
     if(S.selected){nope2();return}
-    if(f.tried)return;
     say(w2(f.tied?"三樣都有了。騙不騙得過，試了才知道。":"袖子捲三折。連這個都學了。"));                       /* 前者 [增] */
   },70,50);
 }
@@ -966,6 +969,7 @@ function hsMaster2(f){
 function hsCourt2(f){
   var road=f.roadOn&&!f.roadDone;
   hs1(43,42,"內房門",function(){
+    if(road&&roadSet2("door")){dropSel1();go2("bride");return}   /* 鎖掛好了，點門就是進去 */
     if(road&&(S.selected||roadList2("door").length)){put2("door");return}
     dropSel1();
     if(!f.touDone){say([n2("門開著一條縫，看得見一角紅。")].concat(w2("喜床都鋪好了。……師傅就在後面，先別進去。")));return}
@@ -981,7 +985,7 @@ function hsCourt2(f){
     if(!f.photoSeen){f.photoSeen=true;say(w2("替身的照片。他連照片都照好了。",n2("照片背面有師傅的字。",paperSnd),n2("「顧長生頭七，紙人替身已備好。」")))}
   },30,32);
   hs1(22,83.4,"水井",function(){if(road&&(S.selected||roadList2("well").length)){put2("well");return}dropSel1();if(!f.roadDone)say(w2("我歪頭，井裡的我慢了半拍才歪。","……這院子裡的東西，都學得慢。"))},40,14);
-  hs1(70,66,"香爐",function(){if(road&&needThread2(f)&&(!S.selected||S.selected==="smallScissors"||S.selected==="copperKey")){enterCloseup("c2wrist");return}if(road&&(S.selected||roadList2("incense").length)){put2("incense");return}dropSel1();if(!f.roadDone)say(w2("底座是空的。長長一格，放得下一把鑰匙。"))},22,15);
+  hs1(70,66,"香爐",function(){if(road&&needThread2(f)){if(S.selected!=="smallScissors")dropSel1();enterCloseup("c2wrist");return}if(road&&(S.selected||roadList2("incense").length)){put2("incense");return}dropSel1();if(!f.roadDone)say(w2("底座是空的。長長一格，放得下一把鑰匙。"))},22,15);
   hs1(55,85,"活板門",function(){if(road&&(S.selected||roadList2("trap").length)){put2("trap");return}dropSel1();if(!f.roadDone)say(w2("三個錢槽。三文錢，開一扇門。"))},20,9);
   hs1(87,74,"竹籃",function(){
     if(road){
