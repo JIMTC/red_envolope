@@ -8,6 +8,7 @@ function brideItems2(f){
   var h="",k=brideStage2(f),bed=(f.put||{}).bed||[];
   if(k)h+=it2('<div class="fig2" style="background-image:url('+art(k)+')"></div>',21,41,30,34,"lite2");
   if(f.letterDone&&!f.boxed)h+=it2(PAPER2,59,43,9,3.2,"take");
+  if(!f.boxed)h+=it2(artImg("item_moon_box"),49,43,13,6.2,f.wipeDone?"take":"");
   if(bed.length)h+=it2(itemIcon(bed[0]),62,76,15,6.6);
   return h;
 }
@@ -28,14 +29,17 @@ function hsBride2(f){
     }
     enterCloseup("c2bench");
   },42,18);
-  if(f.benchDone){
-    if(f.letterDone&&!f.boxed)hs1(59,43,"寫好的信",boxLetter2,14,7);
-    hs1(61,31,"銅鏡",mirrorTap2,18,20);
-  }else hs1(61,31,"銅鏡",mirrorTap2,18,20);
+  /* 喜床先放，信和木盒才會在它上面 */
   hs1(77,58,"喜床",function(){
     if(road&&(S.selected||roadList2("bed").length)){put2("bed");return}
     dropSel1();say(w2("紅被子，新的。摸起來像紙。"));
   },42,28);
+  hs1(61,29.5,"銅鏡",mirrorTap2,18,17);
+  if(f.benchDone&&f.letterDone&&!f.boxed)hs1(60,43,"寫好的信",boxLetter2,11,7);
+  if(!f.boxed)hs1(48,43,"月亮木盒",function(){
+    if(f.wipeDone){boxLetter2();return}
+    dropSel1();say(w2("我的木盒。放過糖，放過針線。","……他連這個都先搬進來了。"));                                   /* 第二句 [增] */
+  },13,8);
 }
 function mirrorTap2(){
   var f=S.flags;dropSel1();
@@ -268,18 +272,15 @@ function writeLetter2(){
 }
 function wipeSolve2(){
   var f=S.flags;f.wipeDone=true;successSnd();renderProgress();renderCloseupItems();
-  say(w2("八年都沒學會。","這次，你得學會。"),function(){goBack();boxLetter2()});
+  say(w2("八年都沒學會。","這次，你得學會。"),goBack);
 }
 function boxLetter2(){
   var f=S.flags;dropSel1();
   if(!f.wipeDone){openDoc("letter");return}
-  if(!has("moonBox")){
-    if(f.noBox)openDoc("letter",function(){say(w2("要有個盒子裝。家裡抽屜那個。"))});
-    else{f.noBox=true;say(w2("要有個盒子裝。家裡抽屜那個。"))}
-    return;
-  }
   f.boxed=true;cupSnd();renderHotspots();
-  say([n2("信放進月亮木盒。")].concat(w2("把路鋪好。讓他來，但別讓他太快。")),updateObjective);
+  say([n2("信放進月亮木盒。")],function(){
+    pick2("moonBox",1,49,43,function(){say(w2("把路鋪好。讓他來，但別讓他太快。"),function(){updateObjective();startRoad2(f)})});
+  });
 }
 
 /* ================= 題 10：佈下生路 =================
@@ -307,7 +308,11 @@ function startRoad2(f){
   if(!f.boxed||f.roadOn||S.view)return;
   f.roadOn=true;renderHotspots();
   say(w2("契上說，堂上要有兩個人。他不來，被救的那八個人就沒命了。","他得來。可是不能太早來。","頭七夜，子時正才收帳。在那以前，名字還換得了。","他要是早到，一定會搶著替我。","我要他走到這裡的時候，已經來不及換了。",
-    n2("她看了一眼內房。"),"要是替身成了，明天我就把這些都收回來。","要是不成……他總要有路走。"),updateObjective);
+    n2("她看了一眼紙人新娘。"),"要是替身成了，明天我就把這些都收回來。","要是不成……他總要有路走。",
+    n2("她解下腰間那半個同心結。")),function(){   /* 末句 [增] */
+    if(has("halfKnot")||roadAt2("halfKnot")){updateObjective();return}
+    pick2("halfKnot",1,50,70,function(){renderHotspots();updateObjective()});
+  });
 }
 var PUT2_SAY={
   "shrineKey@trap":["三文錢，買得到。"],/* copperKey@incense 的話，等紅線壓好才說 */
@@ -323,6 +328,7 @@ function put2(loc){
   wellMore2=false;
   if(!k){
     if(!a.length)return;
+    if(!has(a[a.length-1])&&handFull2())return;
     var back=a.pop();give(back);if(loc==="well")dropSnd();else paperSnd();renderInv();renderHotspots();return;
   }
   if(ROAD_KEYS2.indexOf(k)<0){nope2();return}
@@ -330,6 +336,7 @@ function put2(loc){
     if(k!=="coin"){dropSel1();say([[K,"不要。不要。"]]);return}                              /* 沿用第一章 */
     if(a.length){dropSel1();say([n2("它把多的推回來。"),[K,"一個就好。一個。"]]);return}
   }
+  if(loc!=="well"&&a.length&&S.inv[k]>1&&!has(a[a.length-1])&&handFull2())return;
   take(k);if(loc!=="well"&&a.length)give(a.pop());
   a.push(k);if(loc==="well"&&has(k))S.selected=k;renderInv();   /* take() 會取消選取；井底要兩枚，手上還有就繼續拿著 */
   if(loc==="well")dropSnd();else if(loc==="door"||loc==="incense"||loc==="trap")clickSnd();else paperSnd();
@@ -368,6 +375,7 @@ function wristUse2(p,t){
   if(p==="snip"){f.redThread=true;take("smallScissors");threadSnd();successSnd();renderHotspots();say(w2("他認得這個。"),goBack);return}
   if(k){nope2();return}
   if(f.threadCut)return;
+  if(!has("copperKey")&&handFull2())return;
   give(S.flags.put.incense.pop());goBack();
 }
 /* 走一遍會碰到的第一個問題；都沒有就回傳 null */
@@ -740,7 +748,7 @@ CHAPTERS[2]={
   done:function(f){return ["sealDone","knotDone","ledgerDone","tried","touDone","dateDone","kidDone","benchDone","wipeDone","roadDone","insideDone","called"].map(function(k){return !!f[k]})},
   current:current2,goal:goal2,itemHints:itemHints2,
   bg:bg2,tint:tint2,entered:entered2,rise:rise2,sceneItems:items2,hotspots:hotspots2,detail:detail2,
-  resume:function(f){if(f.epi&&!f.nodDone)startLook();else clearLook()},
+  resume:function(f){slim2(f);if(f.epi&&!f.nodDone)startLook();else clearLook()},
   viewAlias:function(v,f){
     if(v==="c2bench"){var s=f.bs||1;return s===1?"b1":s===2?"b2":s===3?"b3":s===4?"b4":s<7?"b5":"b7"}
     if(v==="c2double")return f.figIn?"dblA":"dblA";
@@ -770,7 +778,7 @@ CHAPTERS[2]={
     c2bride:{art:"cu_bride",html:brideView2,mount:brideMount2}
   },
   start:function(skip){
-    S.pov="wanyue";S.flags.r4=true;
+    S.pov="wanyue";S.flags.r4=S.flags.slim=true;
     if(skip){S.flags.yardIn=true;go2("yard");return}
     S.flags.yardIn=true;go2("yard");S.flags.yardIn=false;
     blackSay([[N,"三個月前。","dusk"],[N,"蘇挽月還沒有失蹤。","dusk"],[N,"陸景行還不知道，他的日子是借來的。","dusk"],
@@ -786,23 +794,23 @@ CHAPTERS[2]={
 function jumpCh2(n,scene,inv,extra){
   startChapter(2,true);
   var f=S.flags;
-  [["sealDone","sealSeen","sheetSeen"],["knotDone","knotMap","mapSeen","drawerSeen","scissorsTaken","moonTaken"],["ferryIn","shopWay","shopIn","shopFloor","ledgerDone","ledgerSeen","blotSeen","contractTaken","doc_d2contract"],["atticIn","figIn","ropeTaken","ropeOn","wrapL","tied","tried","figSeen"],
-    ["badFaceTaken","brazierSeen","ashOff","brazierDone","doc_d2drafts","rosterTaken","yardSeen","waitSeen","nameHers","stamped","touDone"],["dateSeen","dateDone"],["sugarTaken","kidMeet","kidSugar","kidOpen","kidDone","coinsTaken","newLockTaken"],["benchSeen","stripsTaken","stripsOut","blouseTaken","hairCut","selfSeen","benchDone","brideIn"],["mirSeen","mirDone","letterDone","wipeDone","boxed"],["roadOn","ghostSeen","poleTaken","roadDone"]].slice(0,n).forEach(function(a){a.forEach(function(k){f[k]=true})});
+  [["sealDone","sealSeen","sheetSeen"],["knotDone","knotMap","mapSeen","drawerSeen","scissorsTaken"],["ferryIn","shopWay","shopIn","shopFloor","ledgerDone","ledgerSeen","blotSeen","contractTaken","doc_d2contract"],["atticIn","figIn","ropeTaken","ropeOn","wrapL","tied","tried","figSeen"],
+    ["badFaceTaken","brazierSeen","ashOff","brazierDone","doc_d2drafts","rosterTaken","rosterOut","yardSeen","waitSeen","nameHers","stamped","touDone"],["dateSeen","dateDone"],["sugarTaken","kidMeet","kidSugar","kidOpen","kidDone"],["benchSeen","stripsTaken","stripsOut","blouseTaken","hairCut","selfSeen","benchDone","brideIn"],["mirSeen","mirDone","letterDone","wipeDone","boxed"],["roadOn","ghostSeen","coinsTaken","newLockTaken","poleTaken","roadDone"]].slice(0,n).forEach(function(a){a.forEach(function(k){f[k]=true})});
   if(n>7)f.bs=7;
   S.inv=inv||{};if(extra)extra(f);renderInv();renderProgress();go2(scene);
 }
 var CH2_JUMPS=[
   ["第二章・開頭",function(){startChapter(2)}],
   ["題1 火漆辨印",function(){jumpCh2(0,"home")}],
-  ["題2 半個同心結",function(){jumpCh2(1,"home",{letter2:1,sealSheet:1,sealFlower:1})}],
-  ["題3 帳本夾層",function(){jumpCh2(2,"front",{letter2:1,sealSheet:1,sealFlower:1,halfKnot:1,smallScissors:1,moonBox:1})}],
-  ["題4 會走的紙人",function(){jumpCh2(3,"attic",{letter2:1,sealSheet:1,sealFlower:1,halfKnot:1,smallScissors:1,moonBox:1,contract:1,rope:1},function(f){f.ropeTaken=true})}],
-  ["題5 對質",function(){jumpCh2(5,"workshop",{letter2:1,sealSheet:1,sealFlower:1,halfKnot:1,smallScissors:1,moonBox:1,contract:1,badFace:1,roster2:1},function(f){f.waitSeen=f.nameHers=f.stamped=f.touDone=false})}],
-  ["題6 日子鎖",function(){jumpCh2(5,"courtyard",{halfKnot:1,smallScissors:1,moonBox:1,contract:1})}],
-  ["題7 紙人小孩",function(){jumpCh2(6,"courtyard",{halfKnot:1,smallScissors:1,moonBox:1,contract:1,sugarBag:1})}],
-  ["題8 扎一個自己",function(){jumpCh2(7,"bride",{halfKnot:1,smallScissors:1,moonBox:1,contract:1,strips:1,blouse:1,shrineKey:1,coin:3,newLock:1,copperKey:2},function(f){f.brideIn=f.stripsTaken=f.blouseTaken=true})}],
-  ["題9 鏡中字與信",function(){jumpCh2(8,"bride",{halfKnot:1,smallScissors:1,moonBox:1,contract:1,shrineKey:1,coin:3,newLock:1,copperKey:2})}],
-  ["題10 佈下生路",function(){jumpCh2(9,"courtyard",{halfKnot:1,smallScissors:1,moonBox:1,contract:1,shrineKey:1,coin:3,newLock:1,copperKey:2})}],
+  ["題2 半個同心結",function(){jumpCh2(1,"home",{letter2:1})}],
+  ["題3 帳本夾層",function(){jumpCh2(2,"front",{letter2:1,smallScissors:1})}],
+  ["題4 會走的紙人",function(){jumpCh2(3,"attic",{letter2:1,smallScissors:1,contract:1,rope:1},function(f){f.ropeTaken=true})}],
+  ["題5 對質",function(){jumpCh2(5,"workshop",{letter2:1,smallScissors:1,contract:1,badFace:1},function(f){f.rosterOut=f.waitSeen=f.nameHers=f.stamped=f.touDone=false})}],
+  ["題6 日子鎖",function(){jumpCh2(5,"courtyard",{smallScissors:1,contract:1})}],
+  ["題7 紙人小孩",function(){jumpCh2(6,"courtyard",{smallScissors:1,contract:1,sugarBag:1},function(f){f.sugarTaken=true})}],
+  ["題8 扎一個自己",function(){jumpCh2(7,"bride",{smallScissors:1,contract:1,strips:1,blouse:1,shrineKey:1},function(f){f.brideIn=f.stripsTaken=f.blouseTaken=true})}],
+  ["題9 鏡中字與信",function(){jumpCh2(8,"bride",{smallScissors:1,contract:1,shrineKey:1})}],
+  ["題10 佈下生路",function(){jumpCh2(9,"courtyard",{smallScissors:1,moonBox:1,contract:1,shrineKey:1})}],
   ["轉折 紅線",function(){jumpCh2(10,"bride")}],
   ["題11 紙裡三個月",function(){jumpCh2(10,"bride",{},function(f){f.threadSeen=true});S.view=null;S.history=[];S.flags.inside=true;S.flags.day=0;setPov("bride");goScene("inside");S.view="c2inside";showCloseup("c2inside");renderHotspots()}],
   ["尾聲 題12",function(){jumpCh2(10,"courtyard");startEpilogue2()}]
