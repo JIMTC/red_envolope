@@ -19,12 +19,12 @@ function hsBride2(f){
     if(!f.roadDone)return;   /* 題 8 解完就結束，佈完路才接轉折 */
     if(f.threadSeen){enterCloseup("c2thread");return}
     f.threadSeen=true;
-    say([n2("紙人新娘站在喜床邊，蘇挽月站在它對面。兩個人一樣高，一樣歪著頭。")].concat(w2("衣有了，髮有了，臉有了。","缺的那一樣，我用紅線牽給你。")),function(){enterCloseup("c2thread")});
+    say(tale2("red"),function(){enterCloseup("c2thread")});
   },28,40);
   else hs1(20,59,"材料桌",function(){
     f.benchSeen=true;
     if(!f.bs){
-      if(S.selected==="strips"||has("strips")){dropSel1();take("strips");f.stripsOut=true;f.bs=1;noiseBurst(.1,.2,1800);renderHotspots();enterCloseup("c2bench");return}
+      if(S.selected==="strips"||has("strips")){dropSel1();take("strips");f.stripsOut=true;f.bs=1;noiseBurst(.1,.2,1800);renderHotspots();enterCloseup("c2bench");say(tale2("bench"));return}
       dropSel1();say(w2("先要有骨。竹篾要乾透的，新的不行。"));return;
     }
     enterCloseup("c2bench");
@@ -32,7 +32,7 @@ function hsBride2(f){
   /* 喜床先放，信和木盒才會在它上面 */
   function bed(){
     if(road&&(S.selected||roadList2("bed").length)){put2("bed");return}
-    dropSel1();if(!f.roadDone)say(w2("紅被子，新的。摸起來像紙。"));
+    dropSel1();if(!f.roadDone)say(seen2x("wedBed"));
   }
   hs1(77,58,"喜床",bed,42,28);
   if(road)hs1(72,76.5,"床底",bed,52,10);   /* 放下去的東西畫在床腳前，要點得到 */
@@ -40,19 +40,19 @@ function hsBride2(f){
   if(f.benchDone&&f.letterDone&&!f.boxed)hs1(60,43,"寫好的信",boxLetter2,11,7);
   if(!f.boxed)hs1(48,43,"月亮木盒",function(){
     if(f.wipeDone){boxLetter2();return}
-    dropSel1();say(w2("我的木盒。放過糖，放過針線。","……他連這個都先搬進來了。"));                                   /* 第二句 [增] */
+    dropSel1();say(seen2x("moonBox"));
   },13,8);
 }
 function mirrorTap2(){
   var f=S.flags;dropSel1();
   if(!f.benchDone){
     enterCloseup("c2self");
-    if((f.bs||0)>=6&&!f.selfSeen){f.selfSeen=true;say(w2("別笑。笑了就描不準。"))}
+    if((f.bs||0)>=6&&!f.selfSeen){f.selfSeen=true;say(tale2("self"))}
     return;
   }
   if(f.wipeDone){enterCloseup("c2mirror");return}
   enterCloseup("c2mirror");
-  if(!f.mirSeen){f.mirSeen=true;say(w2("寫在鏡子上。他一定會來照。"))}
+  if(!f.mirSeen){f.mirSeen=true;say(tale2("glass"))}
   else if(f.mirDone&&!f.letterDone)writeLetter2();
 }
 
@@ -149,7 +149,7 @@ function benchUse2(p,t){
   if(s===4){
     if(sel==="blouse"){
       take("blouse");f.blouseOn=true;paperSnd();renderHotspots();
-      say(w2("穿了三年的，捨不得也得捨。",n2("她在外面再糊一層白紙嫁衣，一筆一筆描上牡丹。",paperSnd)),function(){f.bs=5;showCloseup("c2bench");renderHotspots()});return;
+      say(tale2("cloth",{"她在外面又糊上一層白紙":paperSnd}),function(){f.bs=5;showCloseup("c2bench");renderHotspots()});return;
     }
     if(sel){dropSel1();say(miss2("cloth",w2("用不上。"),w2("要穿過的。")));return}
     say(w2("要有衣。"));return;
@@ -158,7 +158,7 @@ function benchUse2(p,t){
     if(t==="hair"){
       if(sel!=="smallScissors"){dropSel1();say(w2("要有剪刀。"));return}
       dropSel1();f.hairCut=true;noiseBurst(.06,.25,3600);setTimeout(function(){noiseBurst(.05,.2,3200)},160);renderHotspots();
-      say([n2("一束頭髮落進手心。")].concat(w2("剪短一點，看不出來。")));return;
+      say(tale2("hair"));return;
     }
     if(p==="lock"){f.hairOn=true;f.bs=6;threadSnd();showCloseup("c2bench");renderHotspots();return}
     if(sel)nope2();return;
@@ -170,11 +170,11 @@ function benchUse2(p,t){
   f[p==="ink"?"faceOn":"rougeOn"]=true;noiseBurst(.14,.06,3000);tone(560,.2,"triangle",.06);
   if(!(f.faceOn&&f.rougeOn)){renderHotspots();return}
   f.bs=7;showCloseup("c2bench");renderCloseupItems();
-  say(w2("一邊高，一邊低。算了，像我。"),function(){
+  say(tale2("face"),function(){
     S.busy=true;$("closeupBg").classList.add("tilt2x");creakSnd();
     setTimeout(function(){
       S.busy=false;f.benchDone=true;successSnd();renderProgress();
-      say([n2("紙人的頭，慢慢歪向她。")].concat(w2("……別學我。",[N,"她還不知道，這具紙身，是給誰住的。"],"留話給景行。只有他看得懂的那種。")),function(){
+      say(tale2("benchDone"),function(){
         $("closeupBg").classList.remove("tilt2x");goBack();setSceneBg();setTint();renderHotspots();updateObjective();
       });
     },1700);
@@ -185,7 +185,7 @@ function benchMount2(box,f){
   onAct(box,"tie",function(){
     if(!f.pinkyR||(f.cuffL||0)<=(f.cuffR||0)){noiseBurst(.1,.2,1600);say(miss2("bone",w2("不像。"),w2("量過我自己嗎？")));return}
     f.bs=3;f.flour=f.water=0;threadSnd();successSnd();
-    say(w2("四尺八，一尺六。","小指不接。手記上說，疤在哪一指，哪一指就空著。"),function(){showCloseup("c2bench");renderHotspots()});
+    say(tale2("bone"),function(){showCloseup("c2bench");renderHotspots()});
   });
   onAct(box,"dump",function(){if(!f.flour&&!f.water)return;f.flour=f.water=0;dropSnd();renderHotspots()});
   onAct(box,"mix",function(){
@@ -193,7 +193,7 @@ function benchMount2(box,f){
     noiseBurst(.5,.1,900);
     if(a*5===b*2){
       f.bs=4;successSnd();
-      say(w2("一碗粉，兩碗半水。","景行每次都忘了夏至，難怪他的茶也像漿糊。"),function(){showCloseup("c2bench");renderHotspots()});return;
+      say(tale2("paste"),function(){showCloseup("c2bench");renderHotspots()});return;
     }
     say(miss2("paste",w2(b*2<a*5?"這是餅。":"這是湯。"),w2("今天是什麼日子？")));
   });
@@ -238,7 +238,7 @@ function mirrorMount2(box,f){
           return;
         }
         setTimeout(function(){S.busy=false;f.mirDone=true;successSnd();renderHotspots();
-          say([[N,"「結從心起，線從手來。先鬆左，後放右，紅線引路，門自開。」"]].concat(w2("反著寫，他才照得正。")),writeLetter2)},700);
+          say(tale2("glassDone"),writeLetter2)},700);
       });
     });
     var g=box.querySelector('[data-target="glass"]');
@@ -266,22 +266,22 @@ function mirrorMount2(box,f){
   });
 }
 function writeLetter2(){
-  say([n2("她在梳妝台前坐下。寫了一張，撕掉。又寫一張，又撕掉。",function(){paperSnd();setTimeout(crackSnd,700)})].concat(w2("太像哭了。",n2("第三張寫完。",paperSnd))),function(){
+  say(tale2("write",{"把紙揉成一團":paperSnd,"也撕掉了":crackSnd}),function(){
     openDoc("letter",function(){
-      say(w2("……就這樣吧。別的話，他會自己懂。","鏡子誰都能照。收帳的也能。","要留兩個字，只有他才補得出來。"),function(){S.flags.letterDone=true;renderHotspots()});
+      say(tale2("wrote").concat(tale2("wipe")),function(){S.flags.letterDone=true;renderHotspots()});
     });
   });
 }
 function wipeSolve2(){
   var f=S.flags;f.wipeDone=true;successSnd();renderProgress();renderCloseupItems();
-  say(w2("八年都沒學會。","這次，你得學會。"),goBack);
+  say(tale2("wiped"),goBack);
 }
 function boxLetter2(){
   var f=S.flags;dropSel1();
   if(!f.wipeDone){openDoc("letter");return}
-  f.boxed=true;cupSnd();renderHotspots();
-  say([n2("信放進月亮木盒。")],function(){
-    pick2("moonBox",1,49,43,function(){say(w2("把路鋪好。讓他來，但別讓他太快。"),function(){updateObjective();startRoad2(f)})});
+  f.boxed=true;renderHotspots();
+  say(tale2("boxed",{"喀答一聲":cupSnd},0,2),function(){
+    pick2("moonBox",1,49,43,function(){say(tale2("boxed",null,2),function(){updateObjective();startRoad2(f)})});
   });
 }
 
@@ -311,18 +311,16 @@ function roadHint2(){
 function startRoad2(f){
   if(!f.boxed||f.roadOn||S.view)return;
   f.roadOn=true;renderHotspots();
-  say(w2("契上說，堂上要有兩個人。他不來，被救的那八個人就沒命了。","他得來。可是不能太早來。","頭七夜，子時正才收帳。在那以前，名字還換得了。","他要是早到，一定會搶著替我。","我要他走到這裡的時候，已經來不及換了。",
-    n2("她看了一眼紙人新娘。"),"要是替身成了，明天我就把這些都收回來。","要是不成……他總要有路走。",
-    n2("她解下腰間那半個同心結。")),function(){   /* 末句 [增] */
+  say(tale2("road"),function(){
     if(has("halfKnot")||roadAt2("halfKnot")){updateObjective();return}
     pick2("halfKnot",1,50,70,function(){renderHotspots();updateObjective()});
   });
 }
 var PUT2_SAY={
-  "shrineKey@trap":["三文錢，買得到。"],/* copperKey@incense 的話，等紅線壓好才說 */
-  "coin@child":[[K,"一個。一個。"],"等他拿甜的來換。"],"coin@well":["他撈過比這更小的東西。我的耳環。"],"poleCut2@basket":["讓他自己接。接東西，他會。"],
-  "contract@photo":["最後才看得到。"],"halfKnot@knot":["繫緊一點。……不要緊到他哭。"],"moonBox@bed":["他會掃床底。別人不會。"],
-  "newLock@door":["日子鎖他算得出來。這把，他算不出來。"],"ladderRope@clock":["先看完樓下，再上去看你自己。"]};
+  "shrineKey@trap":"putTrap",/* copperKey@incense 的話，等紅線壓好才說 */
+  "coin@child":"putKid","coin@well":"putWell","poleCut2@basket":"putPole",
+  "contract@photo":"putPact","halfKnot@knot":"putKnot","moonBox@bed":"putBox",
+  "newLock@door":"putLock","ladderRope@clock":"putLadder"};
 var ROAD_KEYS2=["shrineKey","copperKey","coin","poleCut2","pole2","contract","halfKnot","moonBox","newLock","ladderRope"];
 function put2(loc){
   var f=S.flags,k=S.selected,p=f.put=f.put||{},a=p[loc]=p[loc]||[],want=ROAD2.filter(function(r){return r.loc===loc})[0].k,i;
@@ -346,7 +344,7 @@ function put2(loc){
   if(loc==="incense"&&needThread2(f)){dropSel1();enterCloseup("c2wrist");return}
   var key=k+"@"+loc,line=PUT2_SAY[key];f.ps=f.ps||{};
   if(loc==="well"&&count2(a,"coin")<2)line=null;
-  if(line&&!f.ps[key]){f.ps[key]=true;dropSel1();say(w2.apply(null,line))}
+  if(line&&!f.ps[key]){f.ps[key]=true;dropSel1();say(tale2(line))}
 }
 /* 井水：一圈一圈往外 */
 function splash2(){
@@ -373,7 +371,7 @@ function wristUse2(p,t){
     if(k!=="smallScissors"){if(k){nope2();return}say(w2("要有剪刀。"));return}
     dropSel1();f.threadCut=true;noiseBurst(.05,.22,3600);threadSnd();renderHotspots();return;
   }
-  if(p==="snip"){f.redThread=true;take("smallScissors");threadSnd();successSnd();renderHotspots();say(w2("他認得這個。"),goBack);return}
+  if(p==="snip"){f.redThread=true;take("smallScissors");threadSnd();successSnd();renderHotspots();say(tale2("putThread"),goBack);return}
   if(k)nope2();
 }
 /* 走一遍會碰到的第一個問題；都沒有就回傳 null */
@@ -449,12 +447,11 @@ function walkRoad2(){
     });
   }
   S.busy=false;
-  if(f.ghostSeen)go();else{f.ghostSeen=true;say([n2("一個淡淡的影子從店門走進來。")].concat(w2("我是陸景行。我捲了袖子，走進來了。")),go)}
+  if(f.ghostSeen)go();else{f.ghostSeen=true;say(tale2("ghost"),go)}
 }
 function roadPass2(){
   var f=S.flags;successSnd();
-  say([n2("影子走到神龕前，抬起頭，慢慢散掉。")].concat(w2("……走通了。",n2("她把照片翻過來，在師傅的字底下寫字。",paperSnd),[N,"「它騙不過，我試過了。所以換我。」"],[N,"「別找我。先活下去。　☾」"],n2("神龕關上。暗格一個一個合起來。",mechanismSnd),"景行，走慢一點。",
-    n2("她把另一把銅鑰匙放回師傅桌上。",cupSnd),"他要是還肯進來，就用這把。")),function(){
+  say(tale2("pass",{"她把照片翻過來":paperSnd,"神龕的門關上了":mechanismSnd,"還剩一把銅鑰匙":cupSnd}),function(){
     f.roadDone=true;S.inv={};S.selected=null;renderInv();renderProgress();renderHotspots();updateObjective();
   });
 }
@@ -482,13 +479,8 @@ function threadView2(){
 }
 function threadUse2(){
   var f=S.flags;dropSel1();threadSnd();S.view=null;S.history=[];hideCloseup();
-  blackSay([["","一頭繫上紙人的左手，一頭繫上她的左腕。油燈矮了一截。所有紙人的影子，同時轉向她。","thread",{lock:900}],
-    [W,"……好冷。","thread"],[W,"手好輕。輕得像紙。","thread"],[N,"她低頭。左手小指的皮膚變成紙的白，邊緣起了一點毛邊。","thread"],
-    [W,"原來替身認的不是它。","thread"],[W,"是我。","thread",{lock:900}],[N,"她以為她在扎替身。","thread"],[N,"契以為，她在報名。","thread"],
-    ["","……",null,{snd:gong,auto:3000,lock:1600}],
-    [N,"六月廿三。天亮。","inside2"],[J+"（門外）","師傅，桂花糕我買了兩塊。我先給挽月送去。","inside2"],[G+"（門外）","……先放著吧。","inside2"],["","她張口，沒有聲音。","inside2"],
-    ["","內房門開了一條縫。顧長生看見喜床邊的紙人。左手少一根小指，頭歪著。他站了很久。","insideDoor2",{snd:doorOpenSnd}],[G,"……","insideDoor2"],
-    ["","他退出去，把銅鎖扣上。","inside2",{snd:lockSnd2}],[J+"（門外）","內房怎麼鎖了？","inside2"],[G+"（門外）","……鑰匙丟了。","inside2"]],function(){
+  blackSay(black2("redTie","thread",{"油燈矮了一截":{lock:700},"同時轉過頭來":{lock:900},"是我。":{lock:900},"景——":{lock:900}}).concat([["","……",null,{snd:gong,auto:3000,lock:1600}]],
+    black2("june","inside2",{"前鋪的門響了":{snd:doorOpenSnd},"鑰匙插進鎖孔":{bg:"insideDoor2",snd:openSnd2},"他退了出去":{bg:"inside2",snd:lockSnd2}})),function(){
     f.inside=true;f.day=0;f.heard=false;f.moved=0;S.inv={};S.history=[];setPov("bride");goScene("inside");S.view="c2inside";showCloseup("c2inside");renderInv();renderHotspots();playDay2();
   });
 }
@@ -503,9 +495,9 @@ function stepsSnd2(){[0,520,1080,1700].forEach(function(t,i){setTimeout(function
 var SO2=["開鎖聲，門外",openSnd2],SP2=["拍被子聲，很近",patSnd2],SW2=["擦拭聲，很近",wipeSnd2],SC2=["關門聲",shutSnd2],SL2=["鎖聲，門外",lockSnd2];
 var DAY2=[
   {d:"六月底",s:[SO2,SP2,SW2,SC2,SL2],auto:true},
-  {d:"七月",s:[[J+"（門外）","挽月？……杯子我洗好了。茶沒泡，妳自己回來泡。"],SO2,SP2,SW2,SC2,SL2]},
+  {d:"七月",s:[[J+"（門外）","挽月？……妳不在這裡，我知道。我就是說說。"],[J+"（門外）","杯子我洗好了。茶沒泡，妳自己回來泡。"],SO2,SP2,SW2,SC2,SL2]},
   {d:"八月",s:[["雨聲",rainSnd],SO2,SP2,SW2,SC2]},
-  {d:"九月初",s:[[J+"（門外）","兩個多月了。鎮上的人都說她不會回來了。我不信。"],SO2,SP2,SW2,SC2,SL2,["咳嗽聲，很近",coughSnd]]},
+  {d:"九月初",s:[[J+"（門外）","兩個多月了。鎮上的人都說，她不會回來了。"],[J+"（門外）","……我不信。"],SO2,SP2,SW2,SC2,SL2,["咳嗽聲，很近",coughSnd]]},
   {d:"九月十五，夜裡",s:[SO2,SP2,SW2,[G+"（聲音）","景行，店可以關。人，要活。"],SC2,SL2,["腳步聲，很慢，走遠",stepsSnd2]],auto:true},
   {d:"九月十六",s:[["一整天，沒有開鎖聲",function(){}],["喪鑼聲，外面",funeralSnd],["壓著的哭聲",function(){tone(300,1.1,"sine",.05,240);setTimeout(function(){tone(280,1.2,"sine",.04,220)},900)}]]}
 ];
@@ -538,48 +530,47 @@ function playDay2(){
 function nextDay2(f){f.day++;f.heard=false;showCloseup("c2inside");renderHotspots();playDay2()}
 function autoDay2(f){
   if(f.day===0){
-    say([[CS,"他在的時候，我一根手指都動不了。"],n2("鎖聲之後，她的手指動了一下。",paperSnd),[CS,"……走了，就能動。"]],function(){nextDay2(f)});return;
+    say(tale2("day0",{"她的手指，輕輕動了一下":paperSnd}),function(){nextDay2(f)});return;
   }
-  S.busy=true;setTimeout(function(){S.busy=false;nextDay2(f)},1500);
+  S.busy=true;setTimeout(function(){S.busy=false;say(tale2("day4"),function(){nextDay2(f)})},1500);
 }
 function insideArt2(k){$("closeupBg").style.backgroundImage="url('"+art(k)+"')"}
 function answerDay2(mv){
   var f=S.flags,stiff=mv?[n2("她僵住。")]:[];
   if(f.day===1){
     if(!mv){say([[CS,"再聽一次。"]],playDay2);return}
-    f.moved=1;paperSnd();renderHotspots();say([n2("她的右手慢慢抬起來。"),[CS,"一寸。再一寸。"]],function(){nextDay2(f)});return;
+    f.moved=1;paperSnd();renderHotspots();say(tale2("day1"),function(){nextDay2(f)});return;
   }
   if(f.day===2){
     $("caps2").innerHTML="";insideArt2("bg_inside_door");
-    say(stiff.concat([n2("門邊的陰影裡，站著一個人。"),[G,"妳要罵，就罵吧。"]]),function(){
-      blackSay([[N,"九月一日，閣樓。","doubleA2"],["","只有閣樓的燭光。顧長生站在紙人前面。麻繩還綁著。","doubleA2"],[G,"……像。","doubleA2"],["","他伸出手，慢慢揭下紙人的臉。","doubleB2",{snd:paperSnd}],[G,"像也沒用。","doubleB2"],
-        ["","他用白布蓋住紙人。下樓的腳步聲。",null,{snd:stepsSnd2}],["","包布，開櫃，轉輪轉了三次，上鎖。",null,{snd:function(){mechanismSnd();setTimeout(lockSnd2,1500)}}]],function(){nextDay2(f)});
+    say(stiff.concat(tale2("day2")),function(){
+      blackSay(black2("sept1","doubleA2",{"慢慢揭下來":{bg:"doubleB2",snd:paperSnd},"他用白布蓋住紙人":{bg:null,snd:stepsSnd2},"轉輪轉了三次":{snd:function(){mechanismSnd();setTimeout(lockSnd2,1500)}}}),function(){nextDay2(f)});
     });return;
   }
   if(f.day===3){
     $("caps2").innerHTML="";$("closeupItems").insertAdjacentHTML("afterbegin",ci1('<div class="sit2" style="background-image:url('+art("bg_workshop")+')"></div>',55,60,40,38));
-    say(stiff.concat([n2("他坐在床沿，背對著她。"),[G,"我以為妳會怕。"],[G,"……妳怎麼就不怕。"]]),function(){nextDay2(f)});return;
+    say(stiff.concat(tale2("day3")),function(){nextDay2(f)});return;
   }
   if(!mv){say([[CS,"沒有人會來了。"]],playDay2);return}
-  f.moved=3;renderHotspots();S.busy=true;setTimeout(function(){S.busy=false;crackSnd();
-    say([n2("她走到窗邊，用指尖戳破窗紙。")],insideEnd2)},1200);
+  f.moved=3;renderHotspots();S.busy=true;setTimeout(function(){S.busy=false;
+    say(tale2("day5",{"破了一個小洞":crackSnd}),insideEnd2)},1200);
 }
 function insideEnd2(){
   $("closeupBg").style.transformOrigin="";
-  blackSay([["","窗洞看出去，天井搭起白幡。景行一個人跪著。","hole2",{lock:900}],[CS,"師傅。","hole2"],[J+"（聲音）","師傅，店我守著。帳也對完了。","hole2"],[J+"（聲音）","挽月那杯……我還是擺著。","hole2"],
-    ["","頭七夜。契從神龕的縫裡滲出一張紅喜帖。","shrine2",{snd:gong}],[N,"新娘，蘇挽月。新郎，還是陸景行。","shrine2"],
-    ["","內房。門還鎖著。她的左手自己抬起來，伸進床邊的暗處。手腕以下，不見了。","inside2"],[CS,"我的手……在哪裡？","inside2"],
-    ["","店門外。濃霧裡伸出一隻紙手，沒有小指，指節碰上門板。","hand2"],["","叩。叩。叩。","hand2",{snd:function(){knock(3)},lock:2300}],[CS,"不是我要敲的。","hand2"],["","門板上留下三個濕印。","hand2"],
-    ["","前鋪。火苗倒向門口。一封濕透的紅喜帖，從門縫慢慢塞進來。","front2",{snd:paperSnd}],[J,"不許應。我沒應。","front2"],
-    ["","內房。她的手回來了，垂在袖子裡，指尖是濕的。","inside2"],[CS,"……聽話。別應。","inside2"],["","過了很久。鎖從外面打開。燭光照進來，又走遠。","inside2",{snd:openSnd2}],
-    [N,"線鬆了。這一夜，她能走。只有在沒人看著的時候。",null],[N,"她等了三個月。",null,{auto:3400,lock:2600}],[N,"他叫了她三個月。",null,{auto:3400,lock:2600}],[N,"頭七夜，到了。",null,{auto:3400,lock:2600}]],startEpilogue2);
+  blackSay([].concat(
+    black2("hole","hole2",{"天井裡掛滿了白的":{lock:900}}),
+    black2("seventh","shrine2",{"滲出一點紅":{snd:gong}}),
+    black2("myHand","inside2"),
+    black2("outHand","hand2"),[["","叩。叩。叩。","hand2",{snd:function(){knock(3)},lock:2300}]],black2("outHand2","hand2"),
+    black2("card","front2",{"塞了進來":{snd:paperSnd}}),
+    black2("open","inside2",{"鎖，從外面打開了":{snd:openSnd2},"線鬆了":{bg:null},"她等了三個月":{auto:3400,lock:2600},"他叫了她三個月":{auto:3400,lock:2600},"頭七夜，到了":{auto:3400,lock:2600}})),startEpilogue2);
 }
 
 /* ================= 尾聲：頭七夜 ================= */
 function startEpilogue2(){
   var f=S.flags;f.inside=false;f.insideDone=true;f.epi=true;
   S.inv={};S.selected=null;S.history=[];S.view=null;setPov("bride");goScene("courtyard");renderInv();renderProgress();startAmbient();
-  say([[J,"她替我擋了。"],[J,"三個月。我貼了三個月的尋人啟事，貼在她出事的門口。"],[J,"那她現在在哪裡——"],[CS,"我在這裡。"],[CS,"他看著，我就不能動。"],[CS,"門框就在手邊。敲三下，他會記得。"]],startLook);
+  say(tale2("epi"),startLook);
 }
 /* 他會來回張望：看著時她不能動。敲門框前左右轉頭，敲過以後低頭、抬頭 */
 var lookTimer=null,looking=true;
@@ -600,8 +591,7 @@ function knockFrame(){
   if(looking){tone(120,.3,"sine",.06);say([[CS,"……他在看。動不了。"]]);return}
   f.knockDone=true;clearLook();softKnock();S.busy=true;
   setTimeout(function(){S.busy=false;
-    say([[J,"……誰？"],[J,"敲三下。不許應。師傅說的。"],[N,"他盯著紙人新娘。她一動不動。他慢慢放下照片，走近一步。"],[J,"左邊袖口收得比右邊緊。左手少一根小指，位置和她的疤一模一樣。"],[J,"挽月的手法。我認得。"],[J,"……是妳嗎？"],
-      n2("紙人沒有動。他等了很久。"),[J,"……我又在跟紙人說話了。"],n2("他低下頭，看自己空著的手。",function(){looking=false;paintLook()})],function(){renderHotspots();updateObjective();startLook()});
+    say(tale2("knocked",{"看著自己空空的兩隻手":function(){looking=false;paintLook()}}),function(){renderHotspots();updateObjective();startLook()});
   },1900);
 }
 function nodHead2(){
@@ -610,9 +600,9 @@ function nodHead2(){
   f.nodDone=true;clearLook();paperSnd();S.busy=true;
   var fr=$("fringe2");if(fr)fr.classList.add("nod2");
   setTimeout(function(){S.busy=false;var e=$("lookFigure");if(e)e.classList.remove("down2");
-    say([n2("他抬起頭。紙人的頭，已經低下去了。"),[J,"……"],[J,"是妳。"]],function(){
+    say(tale2("nod",{"很輕的一聲":paperSnd}),function(){
       setPov("jingxing");S.inv={halfKnotJ:1};go2("courtyard");renderInv();renderProgress();
-      say(j2("先點眼睛，才能叫她。"),updateObjective);
+      say(tale2("rules"),updateObjective);
     });
   },1500);
 }
@@ -637,15 +627,15 @@ function epiHotspots2(f){
     hotspot(27,76,"顏料桌",function(){
       dropSel1();if(f.eyesOpen)return;
       enterCloseup("c2brush");
-      if(!f.brushSeen){f.brushSeen=true;say(j2("兩枝紅筆，都乾了。看不出哪枝是哪枝。","字條還在。……她說我拿錯，做鬼也要笑我。","她不會笑的。她等我這麼久。"))}
+      if(!f.brushSeen){f.brushSeen=true;say(tale2("brush"))}
     },46,22);return;
   }
   if(!f.knockDone){hotspot(47,42,"天井門框",knockFrame,24,46);return}
   if(!f.nodDone){hotspot(50,18,"紙人的頭",nodHead2,96,20);hotspot(28,64,"陸景行",nodHead2,50,44);return}
   hs1(60,50,f.debtPaid?"蘇挽月":"紙人新娘",function(){
-    if(f.debtPaid){dropSel1();say([[W,"看什麼。你那半個結呢？"]]);return}
+    if(f.debtPaid){dropSel1();say(seen2x("half"));return}
     var first=!f.brideNear;f.brideNear=true;
-    enterCloseup("c2bride");if(first&&!S.selected)say(j2("她站在這裡，等了一整夜。……不只一夜。"));
+    enterCloseup("c2bride");if(first&&!S.selected)say(tale2("brideNear"));
   },17,34);
   hs1(80,46,"神龕",shrineEpi2,20,32);
   hs1(22,83.4,"水井",j2("井裡只剩我的臉。"),40,14);
@@ -668,7 +658,7 @@ function dip2(sink,line){
 function brushMount2(box,f){
   wirePieces(box,function(p,t){
     var k=S.selected;
-    if(t==="drawer"){dropSel1();f.packs=true;drawerSnd();renderHotspots();say([n2("兩包紅粉，紙包上是師傅的字：「點眼」「點腮」。")].concat(j2("師傅自己分裝的。他也怕拿錯。")));return}
+    if(t==="drawer"){dropSel1();f.packs=true;drawerSnd();renderHotspots();say(tale2("packs"));return}
     if(t==="brushes"){dropSel1();f.gotBrush=true;renderHotspots();takeIntoInventory("brushL2",1,78,40,function(){takeIntoInventory("brushR2",1,86,40,function(){renderHotspots()})});return}
     if(p==="eye"){dip2(true,"沉了。");return}
     if(p==="cheek"){dip2(false,"浮著。");return}
@@ -693,34 +683,34 @@ function brideMount2(box,f){
     if(k==="brushL2"){say([n2("紅色在紙上暈開，自己褪掉。")].concat(miss2("eyes",j2("不是這枝。"),j2("硃砂是石頭磨的。重的。"))));return}
     if(k!=="brushR2"){if(k){dropSel1();say(j2("用不上。"))}else say(j2("先點眼睛，才能叫她。"));return}
     if(f[t])return;
+    if(!f.eyeSaid){f.eyeSaid=true;say(tale2("eyes",null,0,2),function(){dotEye2(t)});return}
+    dotEye2(t);
+  });
+  function dotEye2(t){
     f[t]=true;tone(660,1.2,"sine",.08,520);
     if(!(f.eye0&&f.eye1)){renderCloseupItems();return}
     f.eyesOpen=true;["brushL2","brushR2"].forEach(function(b){if(has(b))take(b)});dropSel1();renderHotspots();S.busy=true;
-    setTimeout(function(){S.busy=false;say([[N,"筆尖落下，兩個黑點變成眼睛。紙人新娘的眼珠，慢慢轉向他。"],[N,"紙的臉上，滲出一點水痕。"]])},1300);
-  });
+    setTimeout(function(){S.busy=false;say(tale2("eyes",null,2))},1300);
+  }
   onAct(box,"call",callName2);
 }
 function callName2(){
   var f=S.flags;dropSel1();
   if(!f.eyesOpen){
-    say([[J,"挽——"],n2("鑼聲一響。三炷香同時矮了一截。",function(){gong();var p=$("phone");p.classList.remove("knock-shake");void p.offsetWidth;p.classList.add("knock-shake")}),[N,"紙人沒點眼睛，不許叫名字。"],[J,"……我記著。師傅，我記著。"]]);
+    say(tale2("called0",{"鑼聲一響":function(){gong();var p=$("phone");p.classList.remove("knock-shake");void p.offsetWidth;p.classList.add("knock-shake")}}));
     return;
   }
-  say([[J,"蘇挽月。"],[N,"紙人新娘張口。聲音像紙被風吹動，慢慢變成她的聲音。"],[W,"……景行。"],[W,"你叫得太慢了。我等了三個月。"],[J,"對不起。"],[J,"這次換我叫妳。妳聽見了，就回來。"]],function(){
+  say(tale2("called"),function(){
     f.called=true;renderProgress();S.view=null;S.history=[];hideCloseup();
     function bell(n){return function(){for(var i=0;i<n;i++)setTimeout(function(){tone(262,1.4,"triangle",.12,258)},i*420)}}
-    blackSay([["","遠處，街口的鐘響了。十一點三刻。","court2",{snd:bell(3),lock:900}],[W,"……三刻？還沒到子時正？","court2"],["","她看著他。","court2"],[W,"我把路鋪得那麼長。","court2"],[W,"你怎麼還是趕上了。","court2"],[J,"妳的字，妳的結。","court2"],[J,"我哪一樣認不出來。","court2"],
-      ["","還命契自己浮起來。「蘇挽月」慢慢變淡，「陸景行」浮出來。","shrine2",{snd:gong}],[N,"契認的是自願拜堂的人。","shrine2"],[N,"現在，有兩個。","shrine2"],
-      [W,"景行，退後。路是我鋪的，局是我進的。","court2"],[J,"不退。命是我欠師傅的。","court2"],[W,"你聽話一次行不行？先活下去——","court2"],[J,"妳先活下去。這句話，我還給妳。","court2"],
-      ["","契上的兩個名字來回變，越變越快。","shrine2",{snd:paperSnd}],["","街口的鐘敲響十二下。","shrine2",{snd:bell(12),lock:2200}],[N,"子時正。","shrine2"],[N,"兩個人同時跪向神龕，誰也不肯先起身。","shrine2"],[N,"契上的兩個名字，忽然都不動了。","shrine2",{lock:900}],
-      ["","樓梯響了一聲。一步，再一步。很慢，像紙踩在木頭上。",null,{snd:function(){creakSnd();stepsSnd2()},lock:1400}],[J,"……閣樓。",null],[J,"繩子是我解開的。",null],
-      ["","閣樓的紙人走進天井。長衫是景行的，臉也是景行的。它從兩個人中間走過去，站到神龕前。","walkin2",{lock:900}],[W,"它不會說願意。我試過。","walkin2"],
-      ["","紙人抬起手，從下巴開始，把景行的臉慢慢撕下來。底下是另一張臉。左手拇指上，戴著銅扳指。","face2",{snd:crackSnd,lock:900}],[J,"師傅。","face2"],[G,"都起來。","face2"],[G,"借的是我。我來還。","face2"],
-      ["","契角被裁掉一半的字，慢慢補全：借者親還，須有身。","face2",{snd:gong}],[W,"師傅……","face2"],[G,"挽月。那杯茶，不算。","face2"],[W,"算的。","face2"],["","他看了她很久，沒有再說。","face2"],
-      [J,"師傅，臉為什麼要做三十幾張？","face2"],[G,"……都不像。","face2"],[G,"你小時候愛笑。我扎不出來。","face2",{lock:900}],["","他轉向還命契，慢慢拜下去。","shrine2"],
-      [G,"借壽二十年，救人無數。","shrine2"],[G,"今日還命，一拜了清。","shrine2"],[G,"店可以關。人，要活。","shrine2",{lock:900}],
-      ["","鑼聲最後一響。契和喜帖一起化成紙灰，往上飄。衣服空了，慢慢塌下去。地上只剩一件長衫和一張撕下來的臉。","court2",{snd:gong,lock:1200}],
-      [N,"蘇挽月身上的紙一點一點褪去。","court2"],[N,"左手小指停在紙的白，沒有再變回來。","court2"],["","陸景行撿起長衫，照師傅的樣子摺好。","court2"],[J,"師傅。這件，沒有被風吹走。","court2",{lock:900}]],function(){
+    blackSay([].concat(
+      black2("three","court2",{"十一點三刻":{snd:bell(3),lock:900}}),
+      black2("two","shrine2",{"自己浮了起來":{snd:gong},"不行。景行":{bg:"court2"},"來來回回地變":{bg:"shrine2",snd:paperSnd},"一直敲到十二下":{snd:bell(12),lock:2200},"都不動了":{lock:900}}),
+      black2("stairs",null,{"樓梯響了一聲":{snd:function(){creakSnd();stepsSnd2()},lock:1400}}),
+      black2("walkin","walkin2",{"一步一步走進了天井":{lock:900},"紙人抬起手":{bg:"face2",snd:crackSnd,lock:900}}),
+      black2("gu","face2",{"那個被裁掉一半的字":{snd:gong},"我扎不出來":{lock:900}}),
+      black2("bow","shrine2",{"人，要活":{lock:900}}),
+      black2("ash","court2",{"最後響了一聲":{snd:gong,lock:1200},"沒有被風吹走":{lock:900}})),function(){
       f.debtPaid=true;go2("courtyard");renderInv();updateObjective();
     });
   });
@@ -730,10 +720,9 @@ function shrineEpi2(){
   if(!f.debtPaid){dropSel1();say(j2("鎖孔邊還留著一點紅。是她那半個結。"));return}
   if(!useSel("halfKnotJ")){dropSel1();say(j2("鎖孔邊還留著一點紅。是她那半個結。"));return}
   take("halfKnotJ");f.knotJoined=true;threadSnd();successSnd();renderProgress();renderHotspots();
-  say([n2("兩個半結接在一起。"),[J,"拜堂那天再繫。今天，就是那天。"],[N,"兩個人面對面，拜了一拜。拜的不是神龕，是彼此。"],[W,"我回來了。左手小指是紙的，沾水會軟，近火會捲。"],[W,"你要是嫌棄，現在說還來得及。"],[J,"不嫌棄。杯子我還擺著，茶妳自己泡。"],[W,"笨蛋。泡茶像熬漿糊的人，還敢提茶。"]],function(){
-    blackSay([[N,"頭七夜過了。生記紙舖，還開著。","dawn"],[N,"顧長生的魂散在店裡，守著紙人，入不了輪迴。","dawn"],[N,"蘇挽月回來了。代價留在她左手上。","dawn"],[J,"桂花糕早就壞了。我明天再去買。","dawn"],[W,"兩塊。","dawn"],
-      ["","帳本自己翻到最後一頁。","dawn",{snd:paperSnd}],[N,"陸景行的名字後面，慢慢浮出新名字的第一筆。","dawn"],["","叩。叩。叩。","dawn",{snd:function(){knock(3)},lock:2400}],
-      [W,"景行。先問是誰。","dawn"],[J,"誰？","dawn"],[N,"門外無人應答。","dawn"],[N,"兩個人對看一眼，同時笑了，又同時收住笑。","dawn"],[N,"〈還命〉完。",null],[N,"下一封喜帖，寫的是誰的名字？",null]],endChapter);
+  say(tale2("joined"),function(){
+    blackSay([].concat(black2("dawn","dawn"),black2("page","dawn",{"沒有風":{snd:paperSnd}}),
+      [["","叩。叩。叩。","dawn",{snd:function(){knock(3)},lock:2400}]],black2("last","dawn",{"〈還命〉完":{bg:null}})),endChapter);
   });
 }
 
@@ -779,12 +768,7 @@ CHAPTERS[2]={
     S.pov="wanyue";S.flags.r4=S.flags.slim=true;
     if(skip){S.flags.yardIn=true;go2("yard");return}
     S.flags.yardIn=true;go2("yard");S.flags.yardIn=false;
-    blackSay([[N,"三個月前。","dusk"],[N,"蘇挽月還沒有失蹤。","dusk"],[N,"陸景行還不知道，他的日子是借來的。","dusk"],
-      [W,"同心結一人一半。我的先給你，你的那半，拜堂那天再繫。","dusk"],[J,"還沒定日子。","dusk"],[W,"日子可以等。景行，你先答應我——不管聽見什麼，先活下去。","dusk"],[J,"妳今天說話，怎麼一句比一句怪？","dusk"],[W,"怪嗎？那我說句不怪的。紅糖在顏料桌上，別跟硃砂放一起，聽見沒？","dusk"],
-      ["","陸景行低頭繼續扎紙馬。她的笑慢慢收起來。","dusk"],[W,"你扎紙人比跟我說話還認真。","dusk"],[W,"下次我站到紙人架上，你是不是也要先看我的袖口？","dusk"],[J,"什麼？","dusk"],[W,"沒什麼。走了，別送。","dusk"],
-      ["","門外。她從袖子裡拿出一封信。封口寫著「挽月親啟」，火漆還沒拆。",null],[N,"信是今早到的。沒有署名。",null],
-      ["","前一晚，生記門外。門縫裡漏出燈光。她手裡提著給景行的宵夜，停住腳步。","enter"],[G+"（門裡）","……不能是景行。","enter"],[G+"（門裡）","再給我一點時間。","enter"],["","沒有人回答他。","enter"],
-      ["","黃昏。她低頭看著手裡的信。",null],[N,"她笑了一整天。現在，她笑不出來了。",null]],function(){renderHotspots();entered2()});
+    blackSay([].concat(black2("op1","dusk"),black2("op2",null,{"門在身後關上":{snd:doorOpenSnd}}),black2("op3","enter"),black2("op4",null)),function(){renderHotspots();entered2()});
   }
 };
 
