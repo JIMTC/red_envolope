@@ -17,7 +17,7 @@ function openDoc(id,onClose){
   var was=docRead(id),first=false,timer=null,t0=Date.now(),need=Math.min(5000,DOCS[id].body.join("").length*45);
   paperSnd();
   openModal('<div class="doc doc-'+DOCS[id].style+(was?" inked":"")+'" id="docPaper">'+docHtml(id)+'<i id="docEnd"></i></div>'+
-    '<button class="card-x" id="mClose" aria-label="放回去">✕</button>',true);
+    (DOCS[id].flip?'<button class="choice-btn paper-strip doc-flip" id="docFlip">翻面</button>':"")+'<button class="card-x" id="mClose" aria-label="放回去">✕</button>',true);
   var card=$("modalCard"),paper=$("docPaper"),flags=S.flags;
   card.classList.add("doc-card");   /* 紙自己捲，關閉鈕留在紙的下面，不壓字 */
   function mark(){if(!was&&!first){first=true;flags["doc_"+id]=true}}
@@ -30,8 +30,8 @@ function openDoc(id,onClose){
     },Math.max(900,need-(Date.now()-t0)));
   }
   paper.onscroll=check;requestAnimationFrame(check);
-  $("mClose").addEventListener("click",function(){
-    clickSnd();check();if(timer)mark();clearTimeout(timer);   /* 已經捲到最後才關，也算讀完 */
-    closeModal();renderProgress();if(onClose)onClose(first);
-  });
+  function leave(){clickSnd();check();if(timer)mark();clearTimeout(timer);closeModal();renderProgress()}   /* 已經捲到最後才關，也算讀完 */
+  $("mClose").addEventListener("click",function(){leave();if(onClose)onClose(first)});
+  /* 有背面的紙：翻面不算放下，看完哪一面放下都接同一段 */
+  if($("docFlip"))$("docFlip").addEventListener("click",function(){leave();openDoc(DOCS[id].flip,onClose)});
 }

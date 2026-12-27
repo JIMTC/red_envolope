@@ -11,7 +11,9 @@ var SAVE=(function(){
       /* 第一章改版，舊版進度接不上：清掉，已解鎖的章節保留 */
       if(d.point&&d.point.chapter===1&&!(d.point.flags||{}).r3)d.point=null;
       /* 第二章改版（2026-12-26），同上 */
-      if(d.point&&d.point.chapter===2&&!(d.point.flags||{}).r4)d.point=null}
+      if(d.point&&d.point.chapter===2&&!(d.point.flags||{}).r4)d.point=null;
+      /* 第三章改版（2026-12-27），同上 */
+      if(d.point&&d.point.chapter===3&&!(d.point.flags||{}).r5)d.point=null}
     localStorage.setItem(SAVE_KEY+"_probe","1");localStorage.removeItem(SAVE_KEY+"_probe");
   }catch(e){saveOk=false}
   return d;
@@ -22,8 +24,9 @@ function isIdle(){
   return !!(S&&S.scene&&!S.busy&&!S.ended)&&["dialogue","modal","blackScreen","shopScreen","adScreen","scare","titleScreen","endScreen"].every(function(id){return $(id).hidden});
 }
 var lastSaved="";
-function autosave(){
-  if(!isIdle())return;
+/* now：演出途中也要記住（章節的 resume 要能從這裡接回去） */
+function autosave(now){
+  if(now!==true&&!isIdle())return;   /* 也掛在 pagehide 等事件上，會收到事件物件 */
   var p={};SAVE_FIELDS.forEach(function(k){p[k]=S[k]});
   var j=JSON.stringify(p);if(j===lastSaved)return;
   lastSaved=j;p=JSON.parse(j);p.elapsed=S.elapsed+Date.now()-S.startTime;
@@ -243,6 +246,8 @@ function nextBlack(){
     blackBg=null;$("storyBg").style.backgroundImage="";
   }
   $("petals").hidden=!bg;
+  /* 畫面上浮出來的字：[[html, x, y, 寬, 高]]，圖上座標 */
+  $("storyBg").innerHTML=bg&&o.over?o.over.map(function(q){var a=picPos(q[1]-q[3]/2,q[2]-q[4]/2),b=picPos(q[1]+q[3]/2,q[2]+q[4]/2);return '<div style="position:absolute;left:'+a.x+"%;top:"+a.y+"%;width:"+(b.x-a.x)+"%;height:"+(b.y-a.y)+'%">'+q[0]+"</div>"}).join(""):"";
   if(o.snd)o.snd();
   if(o.lock){blackLock=true;setTimeout(function(){blackLock=false},o.lock)}
   if(o.auto)blackTimer=setTimeout(nextBlack,o.auto);
@@ -449,7 +454,7 @@ function showCloseup(viewId){
   var v=(chap().views||{})[viewId],cfg=v||CLOSEUPS[viewId],bg=$("closeupBg"),src=cfg.art?art(cfg.art):cfg.img;
   bg.style.backgroundImage="url('"+src+"')";
   bg.style.backgroundSize=cfg.size||"cover";
-  bg.style.backgroundPosition=cfg.pos||"center";bg.style.transform="";bg.classList.remove("lean");
+  bg.style.backgroundPosition=cfg.pos||"center";bg.style.transform="";bg.classList.remove("lean","flip3");$("closeupItems").style.transform="";
   if(cfg.art&&!artReady(cfg.art)&&cfg.crop){
     /* 暫代圖：把既有大圖的一小塊放大到畫面指定位置 */
     var W=$("phone").clientWidth,H=$("phone").clientHeight,w=cfg.crop.k*W,h=w*16/9;
@@ -662,6 +667,7 @@ function takeIntoInventory(item,count,fromX,fromY,cb){
   flyToInventory(item,fromX,fromY,function(){
     give(item,count);
     openItemDetail(item,{pickup:true,count:count,onClose:cb});
+    if(ITEMS[item].keep)autosave(true);   /* 道具卡開著就重新整理，也不會掉 */
   });
 }
 /* 矮螢幕：章節有 rise 時，大場景連同物件、熱區、動畫一起上移，讓底部的機關露在物品欄上面。
