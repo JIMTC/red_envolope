@@ -47,43 +47,50 @@ function nightItems3(f){
   h+=si3(artImg(f.tCouple&&turned?"scene_couple_back":"scene_couple"),86,79,26,30.3,"figure");
   h+=si3(artImg(f.tJing&&turned?"scene_jingxing_back":"scene_jingxing"),65.5,79,17.5,30.3,"figure");
   h+=si3(artImg(f.tChild&&turned?"scene_child_cover":"scene_child"),48.5,80,10.5,15.6,"figure");
-  if(f.knotOut&&!f.tJing)h+=si3(artImg("item_full_knot"),61,80,7,4.4,"take");
+  if(f.knotOut&&!f.tJing)h+=si3(artImg("item_full_knot"),58.8,80,7,4.4,"take");
   return h;
 }
 
 /* ---------------- 進場 ---------------- */
 function entered3b(f,s,once){
-  if(s==="back"&&!f.freed&&once("backIn",c3("小——").concat([n2("蘇挽月一把按住他的手臂。")],w3("（很輕）別叫。"),[n2("三件嫁衣的領口，同時停了一下。又開始起伏。")])))return;
+  if(s==="back"&&!f.freed&&once("backIn",tale3("back",{"領口，停住了":function(){hush3(true)},"又開始起伏":function(){hush3(false)}})))return;
   if(s==="lane"&&!f.laneDone&&!f.laneIn){
     f.laneIn=true;
-    say(j3("裡面沒有人。").concat(x3("它在催。"),[n2("蘇挽月回頭看小滿。再轉回來，轎子近了一步。",function(){f.laneNear=true;knockHit();renderSceneItems()})],w3("……剛才有這麼近嗎？")),renderHotspots);return;
+    say(tale3("lane",{"轎子近了一步":function(){f.laneNear=true;knockHit();renderSceneItems()}}),renderHotspots);return;
   }
   if(!f.night)return;
   if(s==="shop"&&f.homeIn&&!f.shopNight){
     f.shopNight=true;
-    say(x3("它先到了。").concat([n2("蘇挽月在門邊把鞋脫了，放在椅子旁邊。",function(){f.shoesOff=true;renderSceneItems()})],w3("這雙鞋，我現在不想穿。"),[n2("紙人小孩從後面跟出來，站在櫃檯邊看她。")]),renderHotspots);return;
+    say(tale3("home",{"把鞋脫了":function(){f.shoesOff=true;renderSceneItems()},"開了一條縫":creakSnd}),renderHotspots);return;
   }
-  if(s==="hall"&&f.noSeen&&once("hallIn3",j3("師傅。您在的話，答一聲。").concat([n2("香的煙停在半空。一對筊杯，自己翻了一面。",cupSnd)],w3("……在。"))))return;
+  if(s==="hall"&&f.noSeen&&once("hallIn3",tale3("hall",{"翻了一面":cupSnd})))return;
   if(s==="shop"&&f.ringDone&&!f.retOn){
     f.retOn=true;f.rs=0;
-    say([n2("街鐘響了。七點三刻。",function(){tone(330,1.6,"sine",.16,326)}),n2("鑼聲從很遠的地方過來。",gong),n2("空轎的簾子從裡面鼓了一下，又垂回去。")].concat(x3("它在等我上去。"),j3("帖要怎麼退？"),c3("……沒有人教過。","媒人只教過，怎麼成親。")),updateObjective);
+    say(tale3("ret",{"七點三刻":function(){tone(330,1.6,"sine",.16,326)},"鑼聲從很遠":gong,"從裡面鼓了一下":function(){noiseBurst(.4,.08,500)}}),updateObjective);
   }
 }
+
+/* 嫁衣一起停下呼吸，再一起開始 */
+function hush3(on){Array.prototype.forEach.call(document.querySelectorAll(".breath3,.breath3 img"),function(e){e.style.animationPlayState=on?"paused":""})}
+/* 先讓畫面演完，再說話，才不會被人物擋住 */
+function after3(ms,fn){var f=S.flags;S.busy=true;setTimeout(function(){if(!S||S.flags!==f)return;S.busy=false;fn()},ms)}
+/* 整張近照動一下 */
+function shot3(cls){var c=$("closeup");c.classList.remove(cls);void c.offsetWidth;c.classList.add(cls)}
 
 /* ---------------- 熱區 ---------------- */
 function hs3b(f,s){({emb:hsEmb3,back:hsBack3,lane:hsLane3,hall:hsHall3,courtyard:hsYard3})[s](f)}
 function hsEmb3(f){
-  hs3(42,66,"派工簿",doc3("d3work",function(){say(w3("別人的寫主顧。她自己的，寫「自用」。"))}),17,7);
+  hs3(42,66,"派工簿",doc3("d3work",function(){say(tale3("work"))}),17,7);
   if(!f.scisGot)hs3(23,68,"櫃檯上的繡剪",function(){
-    dropSel1();if(!f.hoopBackSeen){say(w3("繡剪。柄上纏著青線。別亂動人家的。"));return}
-    f.scisGot=true;renderHotspots();pick3("embScissors",1,23,68,function(){say(c3("她的剪刀，從不借人。").concat(w3("這次是救她。")))});
+    dropSel1();if(!f.hoopBackSeen){say(seenT3("scis"));return}
+    f.scisGot=true;renderHotspots();pick3("embScissors",1,23,68,function(){say(tale3("scisGet"))});
   },17,8.4);
-  hs3(24,33,"繡線櫃",function(){dropSel1();if(!f.msgRead){say(w3("光是紅色，就有十九種。"));return}enterCloseup("c3threads")},40,38);
+  hs3(24,33,"繡線櫃",function(){dropSel1();if(!f.msgRead){say(seenT3("threads"));return}enterCloseup("c3threads")},40,38);
   hs3(53,30,"紅紙",[n2("明日喜事，歇業三日。")],12,13);
   hs3(68,38,"後間的門",function(){
     if(f.backOpen){dropSel1();go3("back");return}
     if(useSel("backKey")){take("backKey");f.backOpen=true;noiseBurst(.08,.3,1900);setTimeout(doorOpenSnd,260);renderProgress();go3("back");return}
-    dropSel1();say([n2("門裡有很輕的聲音，像很多件衣服互相摩擦。",function(){noiseBurst(.5,.05,1400)})].concat(j3("鎖著。")));
+    dropSel1();say(seenT3("backDoor",{"沙沙的":function(){noiseBurst(.5,.05,1400)}}));
   },21,38);
 }
 var SPX3=[18,40.5,62,83],SPY3=[18,34.5,50.5,67,83];
@@ -101,7 +108,7 @@ function threadsMount3(box,f){
     dropSel1();
     if(t==="key"){if(f.keyGot)return;f.keyGot=true;renderCloseupItems();pick3("backKey",1,40.5,83,renderHotspots);return}
     if(f.keyGot)return;
-    if(t==="s41"){f.spool=true;drawerSnd();renderCloseupItems();say([n2("青色線軸往裡一推，後面露出一把鑰匙。")]);return}
+    if(t==="s41"){f.spool=true;drawerSnd();renderCloseupItems();say(tale3("key"));return}
     noiseBurst(.12,.1,1200);say([n2("線軸轉了半圈，後面是木板。")]);
   });
 }
@@ -119,7 +126,7 @@ function hsBack3(f){
       f.at=i;enterCloseup("c3gown");
     },24,31);
   });
-  hs3(15,f.freed?69:78,"繡架",j3("布上是空的。針還插著。"),f.freed?24:26,11);   /* 疊在嫁衣上面，窄螢幕才點得到 */
+  hs3(15,f.freed?69:78,"繡架",tell3("frame"),f.freed?24:26,11);   /* 疊在嫁衣上面，窄螢幕才點得到 */
 }
 function gownView3(f){
   var m=f.at===2,x=function(v){return m?100-v:v},h="";
@@ -134,6 +141,7 @@ function gownMount3(box,f){
     var i=f.at,q={eyes:[37,53.6,4.2],flower:[50,70,1.9],hem:[15,47,3.6],lapel:[33,31.5,3],button:[50,27,3.8]}[t];
     var dot=t==="eyes"&&i===0,roll=dot&&!f.eyeSeen;if(dot)f.eyeSeen=true;
     zoom3(zoomArt3("cu_gown_shut",q[0],q[1],q[2],i===2,dot?'<i class="eye3'+(roll?" roll3":"")+'"></i>':""),"sq","",function(){
+      if(roll){say([n2("那隻眼睛轉了一下。")]);return}
       if(i===2&&(t==="lapel"||t==="hem")&&!f.leftSeen){f.leftSeen=true;say(w3("這是給死人穿的襟。"))}
     });
   });
@@ -142,25 +150,22 @@ function cutGown3(i){
   var f=S.flags;noiseBurst(.05,.2,3000);dropSel1();
   if(i===1){
     f.found=true;successSnd();renderProgress();S.history.pop();S.view=null;setSceneBg();hideCloseup();enterCloseup("c3found");
-    say([n2("領口裡露出一雙眼睛，眨了眨。嘴被紅線封著。"),n2("程硯秋往前一步，張開口，又閉上。")].concat(w3("她看見你了。這樣就夠。"),[n2("另外兩件嫁衣慢慢轉過去，面對牆。",creakSnd)]),function(){swap3("c3untie");untieTalk3()});return;
+    say(tale3("found",{"自己轉過身去":creakSnd}),function(){swap3("c3untie");untieTalk3()});return;
   }
   var m=f.miss=f.miss||{};m.gown=(m.gown||0)+1;var n=m.gown;
   goBack();fall3=i;S.busy=true;crackSnd();noiseBurst(.6,.16,1800);renderSceneItems();
-  say([n2("盤扣鬆開，領口裡是空的。整件嫁衣塌下來，變成一地紅紙屑，中間露出紙紮的竹骨。")],function(){
-    S.busy=true;
-    setTimeout(function(){
-      if(!S||S.flags!==f)return;
-      fall3=null;S.busy=false;noiseBurst(.5,.1,1500);renderHotspots();
-      say([n2("過了一會兒，紙屑又站起來。")].concat(n===1?j3("……紙扎的。"):n%3?w3("不是她。"):i===0?c3("她說過，點了眼，牠們就飛走了。"):w3("她自己的那件，衣襟往哪邊掩？")));
-    },1700);
-  });
+  setTimeout(function(){
+    if(!S||S.flags!==f)return;
+    fall3=null;S.busy=false;noiseBurst(.5,.1,1500);renderHotspots();
+    say(n===1?j3("……紙扎的。"):n%3?w3("不是她。"):i===0?c3("她說過，點了眼，牠們就飛走了。"):w3("她自己的那件，衣襟往哪邊掩？"));
+  },2300);
 }
 
 /* ================= 題 8：解嫁衣（兩雙手） ================= */
 var KN3={L:[84,64,"左袖"],R:[16,64,"右袖"],W:[50,76,"腰"],C:[50,31.5,"領口"],M:[50,22.6,"嘴上的線"]},EDGE3=[["L","C"],["C","W"],["W","R"],["C","M"]];
 function near3(f,k){var c=f.cuts||{};return EDGE3.filter(function(e){return e.indexOf(k)>=0&&!c[e[0]]&&!c[e[1]]}).map(function(e){return e[0]===k?e[1]:e[0]})}
 function untie3(){dropSel1();enterCloseup("c3untie");untieTalk3()}
-function untieTalk3(){var f=S.flags;if(f.untieSeen)return;f.untieSeen=true;say(c3("我來剪。").concat(w3("你按著。站到她看得見的地方。")))}
+function untieTalk3(){var f=S.flags;if(f.untieSeen)return;f.untieSeen=true;say(tale3("untie"))}
 var LINE3={LC:"M84 64C80 48 62 40 50 31.5",CW:"M50 31.5C46 46 54 60 50 76",WR:"M50 76C38 84 26 78 16 64",CM:"M50 31.5C47 28 53 26 50 22.6"};
 function scis3(open){return '<div class="cuth3">'+hand2("R",false)+artImg("item_embroidery_scissors")+"</div>"}
 function untieView3(f){
@@ -187,23 +192,22 @@ function untieMount3(box,f){
 function cutKnot3(k){
   var f=S.flags,c=f.cuts=f.cuts||{};if(c[k])return;
   dropSel1();
-  if(!f.hold||c[f.hold]){threadSnd();$("closeup").classList.remove("squeeze3");void $("closeup").offsetWidth;$("closeup").classList.add("squeeze3");say([n2("嫁衣猛地收緊。")].concat(c3("等等！")));return}
-  if(k==="M"){say(w3("先鬆開衣服，最後才是她的嘴。"));return}                                      /* [增] */
+  if(!f.hold||c[f.hold]){threadSnd();shot3("squeeze3");say(miss2("nohold",c3("等等！"),w3("你按著。站到她看得見的地方。")));return}
+  if(k==="M"){shot3("squeeze3");say(miss2("mouth",w3("停。她喘不過氣了。"),w3("剛才跟著緊的，是哪一處？")));return}
   var nb=near3(f,k),ok=nb.length===1&&nb[0]===f.hold;
   if(!ok){
     var m=f.miss=f.miss||{};m.untie=(m.untie||0)+1;failSnd();
-    $("closeup").classList.remove("squeeze3");void $("closeup").offsetWidth;$("closeup").classList.add("squeeze3");
-    say(m.untie%3===0?w3(nb.length>1?"一剪，跟它連著的就會緊。先挑只連著一處的。":"剛才跟著緊的，是哪一處？"):m.untie%3===1?[n2("嫁衣收緊，她的呼吸變急。剛才那個結又打了回去。")].concat(w3("停。")):w3("不對。"));return;
+    shot3("squeeze3");
+    say(m.untie%3===0?w3(nb.length>1?"一剪，跟它連著的就會緊。先挑只連著一處的。":"剛才跟著緊的，是哪一處？"):k==="C"?w3("停。她喘不過氣了。"):m.untie%3===1?w3("停。"):w3("不對。"));return;
   }
   c[k]=true;noiseBurst(.05,.2,3000);threadSnd();
   var n=Object.keys(c).length;
-  if(n<4){renderCloseupItems();say([n2(["袖子鬆開。她的手指動了一下。","布料沙沙地響，慢慢鬆下來。","她吸了一大口氣。"][n-1])]);return}
+  if(n<4){renderCloseupItems();say([n2(["袖子鬆開。裡面的手指動了一下，去找他的手。","布料沙沙地響，一寸一寸鬆下來。","她吸了一大口氣，像從水裡抬起頭。"][n-1])]);return}
   successSnd();renderCloseupItems();
   say([n2("程硯秋按住她嘴邊的線。剪刀一合，紅線自己散開，落了一地。")],function(){
     take("embScissors");f.freed=true;f.at=null;renderProgress();
     S.view=null;S.history=[];go3("back");
-    say([n2("白小滿跌出嫁衣，程硯秋接住她。")].concat(x3("硯秋……你沒叫我名字。"),c3("我這輩子，沒忍過這麼難的事。"),x3("我以為我先進轎子，你就不用去了。"),c3("我剛才也想簽名換妳。"),x3("我才寫到最後一筆，紅線就動了。","我念了一聲自己的名字，它就勒緊。","我怕你回來，看見那件衣裳。就把它帶回繡坊了。"),w3("……你們倆，真該成親。"),
-      [n2("白小滿笑了一下，眼淚掉下來。"),n2("程硯秋從懷裡拿出紅蓋頭，放回她手裡。繡剪也還給了她。"),n2("窗外的光變成橘紅色。後面的巷子裡，有人敲木頭。叩。叩。叩。",function(){knock(3)})],x3("別應。它敲了一個下午了。")),updateObjective);
+    say(tale3("free").concat(tale3("knock",{"有人在敲木頭":function(){knock(3)}})),updateObjective);
   });
 }
 
@@ -228,7 +232,7 @@ function hsLane3(f){
 function lane3(){
   var f=S.flags;if(S.selected&&S.selected!=="drawings"&&S.selected!=="tassel")dropSel1();
   enterCloseup("c3lane");
-  if(!f.laneSeen){f.laneSeen=true;if(!f.tasselTied)say(j3("轎簾少了一根穗子。"))}
+  if(!f.laneSeen){f.laneSeen=true;if(!f.tasselTied)say(seenT3("curtain"))}
 }
 var SLOT3=[[80,64],[20,64],[72,39],[28,39]];
 function laneView3(f){
@@ -252,7 +256,7 @@ function laneMount3(box,f){
       if(t==="curtain"){
         if(f.tasselTied){dropSel1();return}
         if(useSel("tassel")){take("tassel");f.tasselTied=true;threadSnd();renderHotspots();return}
-        if(S.selected)nope2();else say(j3("轎簾少了一根穗子。"));return;
+        if(S.selected)nope2();else say(seenT3("curtain"));return;
       }
       return;
     }
@@ -265,19 +269,20 @@ function laneMount3(box,f){
     if(!f.pinned){say(w3("不知道它平常怎麼站，換了也不知道對不對。"));return}
     var o=f.bear.join("");knockHit();
     if(o!=="0123"){
-      shakeEl("#sedan3");var swap=o==="1032";
-      say(miss2("lane",swap?[n2("轎子往一邊偏過去。")].concat(j3("歪了。")):[n2("轎子晃一下，卡在牆上，又滑回原地。")].concat(j3("卡住了。")),
-        !docRead("d3manual")?j3("師傅的手記裡，寫過轎子。"):swap?j3("手記寫的是斜著換，不是前後兩排。"):w3("先照孩子的畫擺一次，再換。")));return;
+      var swap=o==="1032";if(swap)move3("tilt3");else shakeEl("#sedan3");
+      after3(900,function(){say(miss2("lane",j3(swap?"歪了。":"卡住了。"),
+        !docRead("d3manual")?j3("師傅的手記裡，寫過轎子。"):swap?j3("手記寫的是斜著換，不是前後兩排。"):w3("先照孩子的畫擺一次，再換。")))});return;
     }
-    if(!f.tasselTied){shakeEl("#sedan3");say([n2("轎子往後挪了一點，又滑回來。")].concat(x3("它還缺一樣。")));return}
-    say([n2("轎子沒有動。")].concat(c3("不對嗎？"),w3("對的。是我們在看。")),laneTurn3);
+    if(!f.tasselTied){move3("slide3");after3(1100,function(){say(x3("它還缺一樣。"))});return}
+    say(tale3("laneOk",{"沒有動":knockHit},0,8),laneTurn3);
   });
 }
+function move3(cls){var e=$("sedan3");if(!e)return;e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);noiseBurst(.4,.14,600)}
 function laneTurn3(){
   var f=S.flags;f.laneDone=true;autosave(true);function st(n){return function(){for(var i=0;i<n;i++)setTimeout(function(){noiseBurst(.16,.16,700)},i*620)}}
-  blackSay([["","四個人轉過身，畫面也跟著轉向巷口。","lane3"],["","背後響起腳步聲。一步。","lane3",{snd:st(1),lock:700}],["","一步。紙摩擦石頭的聲音，慢慢遠了。","lane3",{snd:st(4),lock:2200}]],function(){
+  blackSay(black3("laneOk","lane3",{"背後響起了腳步聲":{snd:st(1),lock:700},"一步。一步。":{snd:st(4),lock:1800}},8,11),function(){
     renderProgress();S.view=null;S.history=[];go3("lane");
-    say([n2("再回頭，巷子是空的。")].concat(j3("……它認得回去的路。")),walkHome3);
+    say(tale3("laneOk",null,11),walkHome3);
   });
 }
 
@@ -287,25 +292,24 @@ function walkHome3(){
   if(f.homeIn){go3("shop");return}
   autosave(true);
   if(f.walk===0){
-    blackSay([["","天黑了。霧裡的街，家家戶戶掛著燈籠，沒有人出來賞月。","cross3"],["","前面一直有腳步聲。走快它就快，看過去什麼也沒有。","cross3",{snd:function(){[0,500,1000].forEach(function(t){setTimeout(function(){noiseBurst(.1,.14,300)},t)})}}]],function(){
+    blackSay(black3("night","cross3",{"一直有腳步聲":{snd:function(){[0,500,1000].forEach(function(t){setTimeout(function(){noiseBurst(.1,.14,300)},t)})}}},0,2),function(){
       go3("cross");
-      say([n2("豆腐攤前，阿桃把一盞提燈塞給蘇挽月。燈光往下照，照亮她的鞋。"),[A3,"晚上看不清路。拿著。"]].concat(f.ataoMet?[]:[[A3,"昨夜兩點，我叫妳兩聲，妳怎麼都不理我？"]]),function(){pick3("lantern3",1,24,60,function(){f.walk=1;walkHome3()})});
+      say(tale3("night",null,2).concat(f.ataoMet?[]:tale3("ataoNew")),function(){pick3("lantern3",1,24,60,function(){f.walk=1;walkHome3()})});
     });return;
   }
   if(f.walk===1){
-    blackSay([["","白小滿停下腳步。","shoes3"],[X,"蘇姑娘。昨夜送帖來的人……","shoes3"],[X,"我只從窗縫看見一雙鞋，一截很白的小指。","shoes3"],["","提燈照著鞋面。小滿第一次看清那雙鞋。","shoes3",{lock:700}],[X,"是妳。","shoes3",{lock:700}],
-      ["","程硯秋把小滿拉到身後。陸景行往前站了一步，擋在挽月前面。","cross3"],[W,"景行。讓開。","cross3"],["","他沒有動。","cross3",{lock:900}],[W,"……站旁邊就好。","cross3"],["","陸景行慢慢退了一步，站到她旁邊。","cross3"],["","沒有人再說話。","cross3"]],function(){f.walk=2;walkHome3()});return;
+    blackSay(black3("you","shoes3",{"是妳。":{lock:700},"街上靜得":{bg:"cross3"},"他沒有動。":{lock:700}}).concat([[W,f.ataoMet?"阿桃說看見我，我說她看錯了。":"阿桃叫了我兩聲。我連一聲都不記得。","cross3"]],black3("you2","cross3")),function(){f.walk=2;walkHome3()});return;
   }
   if(S.scene!=="cross")go3("cross");
-  say([n2("走過茶攤，桂花把包好的糕塞到陸景行手裡。"),[H3,"兩塊。替你留的。"]],function(){pick3("cake3",2,78,56,function(){f.walk=3;f.homeIn=true;autosave(true);doorOpenSnd();go3("shop");updateObjective()})});
+  say(tale3("cake"),function(){pick3("cake3",2,78,56,function(){f.walk=3;f.homeIn=true;autosave(true);doorOpenSnd();go3("shop");updateObjective()})});
 }
 
 /* ================= 夜裡的前鋪、櫃檯、街口 ================= */
 function nightHs3(f,s){
   if(s==="cross"){
     if(!f.homeIn){hs3(50,60,"回店裡的路",walkHome3,70,50);return}
-    hs3(54,24,"街鐘",w3("拜堂是今晚。").concat(j3("來得及。")),16,17);
-    hs3(23,64,"豆腐攤",[n2("攤子收了。街上只剩燈籠。")],36,22);hs3(78,55,"茶攤",[n2("攤子收了。街上只剩燈籠。")],34,20);
+    hs3(54,24,"街鐘",function(){dropSel1();say(clockLate3())},16,17);
+    hs3(23,64,"豆腐攤",[n2("街上只剩燈籠。")],36,22);hs3(78,55,"茶攤",[n2("街上只剩燈籠。")],34,20);
     crossRoads3(f);return;
   }
   if(s==="front"){
@@ -318,57 +322,58 @@ function nightHs3(f,s){
   hs3(53,31,"往後面的門",function(){dropSel1();go3("hall")},26,24);
   hs3(31,33,"月份牌",doc3("d3cal"),12,8);
   hs3(82,28,"紙人架",rack3,28,32);
-  if(!f.retDone)hs3(51,54,"空轎",function(){if(f.retOn){ret3();return}dropSel1();say(j3("先別碰。"))},30,16);
+  if(!f.retDone)hs3(51,54,"空轎",function(){if(f.retOn){ret3();return}dropSel1();say(seenT3("sedan"))},30,16);
   if(!f.selfKnown)hs3(64,60.8,f.paperOff?"地上的腳印":"地上的油紙",floor3,20,7);
   if(f.shoesOff&&!f.shoeGot&&!f.selfKnown)hs3(80.5,60.8,"椅邊的繡鞋",function(){
     dropSel1();if(!f.backSeen){say(w3("這雙鞋，我現在不想穿。"));return}
-    f.shoeGot=true;renderHotspots();pick3("shoe3",1,80,61,renderHotspots);
+    f.shoeGot=true;renderHotspots();pick3("shoe3",1,80,61,function(){renderHotspots();say(tale3("shoe"))});
   },12,6.8);
   hs3(87,77.5,"程硯秋和白小滿",couple3,24,24);
   hs3(66,77.5,"陸景行",jing3,14,24);
   hs3(48.5,80,"紙人小孩",child3,12,16);
-  if(f.knotOut&&!f.tJing)hs3(61,80,"同心結",knotTie3,11,7);
+  if(f.knotOut&&!f.tJing)hs3(58.8,80,"同心結",knotTie3,9,7);
   hs3(25,78,"顏料桌",function(){dropSel1();if(f.writeOn&&!f.noSeen)enterCloseup(f.wrote?"c3done":"c3write")},36,18);
 }
 function turning3(f){return f.writeOn&&!f.wrote}
 function rack3(){
   var f=S.flags;dropSel1();
-  if(turning3(f)&&!f.tRack){f.tRack=true;creakSnd();setSceneBg();turned3([n2("陸景行把架子推過去，一整排紙人面對牆。")]);return}
+  if(turning3(f)&&!f.tRack){f.tRack=true;creakSnd();setSceneBg();turned3(f.tJing?[n2("陸景行沒有回頭，伸手抵住身旁的架子，把一整排紙人推得面對著牆。")]:tale3("rackTurn"));return}
   if(!f.writeOn)say(j3("全都看著櫃檯。"));                                                       /* [增] */
 }
 function couple3(){
   var f=S.flags;dropSel1();
-  if(turning3(f)){if(f.tCouple)return;f.tCouple=true;turned3(x3("我們不看。").concat([n2("兩個人轉過去，手牽著手。")]));return}
-  if(!f.wrote)tk3("couple",x3("蘇姑娘。妳救我的時候，手很穩。","我不信那是妳想做的。"))();
+  if(turning3(f)){if(f.tCouple)return;f.tCouple=true;turned3(tale3("coupleTurn"));return}
+  if(!f.wrote)say(seenT3("couple"));
 }
 function child3(){
   var f=S.flags;
-  if(turning3(f)&&!f.tChild&&useSel("cake3")){take("cake3");f.tChild=true;turned3([n2("它接過一塊糕，另一隻手把眼睛蒙起來。"),[K,"甜。不看。"]]);return}
+  if(turning3(f)&&!f.tChild&&useSel("cake3")){take("cake3");f.tChild=true;turned3(tale3("childTurn"));return}
   dropSel1();if(f.tChild)return;
   if(turning3(f)&&!f.childNo){f.childNo=true;say([[K,"不走。"]]);return}
   say([[K,"給糖。"]]);
 }
 function jing3(){
   var f=S.flags;dropSel1();
-  if(turning3(f)&&!f.tJing){var first=!f.knotOut;f.knotOut=true;renderHotspots();say(j3("我不轉。").concat(first?[n2("他握住她的手腕。袖口露出同心結。")]:[]));return}
+  if(turning3(f)&&!f.tJing){f.knotOut=true;renderHotspots();say(seenT3("jing"));return}
   if(!f.writeOn)say(j3("……我在。"));                                                            /* [增] */
 }
 function knotTie3(){
   var f=S.flags;dropSel1();if(f.tJing)return;f.tJing=true;threadSnd();
-  turned3([n2(f.tBlind?"陸景行把同心結的兩頭，各套在兩人的手腕上。":"她把同心結的兩頭，各套在兩人的手腕上。")].concat(w3("你摸得到我。"),j3("……拉一下，我就回頭。"),[n2("他轉過去。")]));
+  turned3((f.tBlind?[n2("陸景行把同心結解下來，一頭套在她的手腕上，一頭套在自己手腕上。")]:tale3("knotTie")).concat(tale3("knotEnd")));
 }
 function allTurned3(f){return !!(f.tRack&&f.tChild&&f.tCouple&&f.tJing&&f.tBlind)}
 function turned3(ls){
   var f=S.flags;renderHotspots();
-  if(!allTurned3(f)){say(ls.concat([n2("筆尖抖了一下。",function(){noiseBurst(.05,.1,2600)})]));return}
-  say(ls.concat([n2("筆尖抖了一下，又停住。店裡沒有一雙眼睛對著她。",function(){noiseBurst(.05,.1,2600)})],w3("……還有誰在看我？")),function(){if(S.view!=="c3write")enterCloseup("c3write");else renderHotspots()});
+  function shiver(){noiseBurst(.05,.1,2600)}
+  if(!allTurned3(f)){say(ls,function(){shiver();nib3("dip3");setTimeout(function(){nib3("")},400)});return}
+  say(ls.concat(tale3("allTurned",{"筆尖抖了一下":shiver})),function(){if(S.view!=="c3write")enterCloseup("c3write");else renderHotspots()});
 }
 
 /* ---------------- 題 10 前半：回來的腳印 ---------------- */
 var BACK3=[[48,29.5],[57,37],[53,46.5],[66,54],[62,63.5],[76,71.5]];   /* 朝玩家走來；奇數是左腳 */
 function floor3(){
   var f=S.flags;
-  if(!f.paperOff){dropSel1();f.paperOff=true;paperSnd();renderHotspots();enterCloseup("c3floor");say(j3("早上看過了。只有出去的。").concat(w3("阿桃看見我，小滿也看見我。","出去了，總要回來。")));return}
+  if(!f.paperOff){dropSel1();f.paperOff=true;paperSnd();renderHotspots();enterCloseup("c3floor");say(tale3("floor"));return}
   if(S.selected&&S.selected!=="lantern3"&&S.selected!=="shoe3")dropSel1();
   enterCloseup("c3floor");
 }
@@ -395,7 +400,7 @@ function lampAt3(x,y){
 }
 function backSeen3(){
   var f=S.flags;if(f.backSeen)return;f.backSeen=true;successSnd();renderHotspots();
-  say([n2("斜斜的光裡，浮出另一排腳印。沒有水，只有細細的紙粉。從門檻，走到她的椅子前。")].concat(j3("……回來的。")));
+  say(tale3("backStep"));
 }
 function toPic3(cx,cy){   /* 螢幕上的點 → 圖上座標 */
   var r=$("phone").getBoundingClientRect(),a=picPos(0,0),b=picPos(100,100);
@@ -407,7 +412,7 @@ function floorMount3(box,f){
     var i=t.charAt(0)==="b"?+t.slice(1):-1;
     if(p==="lamp"){if(lamp3[2]&&i>=0){if(lampAt3(BACK3[i][0],BACK3[i][1]))backSeen3();renderCloseupItems()}return}
     if(S.selected==="lantern3"&&!f.backSeen){
-      if(!lamp3){lamp3=[50,22,0];renderCloseupItems();say([n2("燈還高。只看得到早上那六個乾掉的印子。")]);return}
+      if(!lamp3){lamp3=[50,22,0];renderCloseupItems();say([n2("只看得到早上那六個乾掉的印子。")]);return}
       if(lamp3[2]&&i>=0){if(lampAt3(BACK3[i][0],BACK3[i][1]))backSeen3();renderCloseupItems()}
       return;
     }
@@ -433,9 +438,9 @@ function floorMount3(box,f){
 }
 function self3(){
   var f=S.flags;dropSel1();successSnd();f.selfKnown=true;renderCloseupItems();
-  say([n2("少的那一針，和腳印上的缺口疊在一起。")].concat(w3("……這塊補丁，是我自己縫的。"),[n2("她坐到那張椅子上。最後一個腳印，就在她腳邊。")],w3("我睡著以後，自己走出去的。","我摘掉護指套。讓它寫。"),j3("不行。"),w3("不知道它寫什麼，怎麼退？"),[n2("陸景行沒有回答。他把白紙鋪好，磨了墨，用白布把筆擦乾淨，布留在筆旁。")]),function(){
+  say(tale3("self").concat(tale3("guardOff",{"磨了墨":paperSnd})),function(){
     lamp3=null;f.writeOn=true;S.view=null;S.history=[];hideCloseup();go3("shop");enterCloseup("c3write");
-    say([n2("帳頁上，慢慢浮出一個墨字：替。所有人都看著。",function(){f.tiSeen=true;renderCloseupItems();noiseBurst(.3,.06,2400)})].concat(x3("它自己寫的。"),[n2("白紙還是空的。蘇挽月手裡的筆沒有動。"),n2("她轉頭去看小滿。筆尖往下沉了一點，懸在紙上。",function(){nib3("dip3")}),n2("陸景行看過來。筆尖又抬起來。",function(){nib3("")})],j3("……剛才它動了。")),updateObjective);
+    say(tale3("write",{"浮出一個墨字":function(){f.tiSeen=true;renderCloseupItems();noiseBurst(.3,.06,2400)},"筆尖往下沉了一點":function(){nib3("dip3")},"筆尖又抬了起來":function(){nib3("")}}),updateObjective);
   });
 }
 
@@ -471,10 +476,11 @@ function writeMount3(box,f){
   },wall3,function(){nib3("dip3");noiseBurst(.14,.1,2600)});
   wirePieces(box,function(p,t){
     dropSel1();if(t!=="cloth"||f.tBlind||!f.tiSeen)return;
-    f.tBlind=true;paperSnd();turned3([n2("蘇挽月用右手拿起白布，矇住自己的眼睛。")]);
+    f.tBlind=true;paperSnd();turned3(tale3("cloth"));
   });
   /* 都轉開了還停著：筆尖朝畫面外面抬一下 */
-  if(allTurned3(f))idle3=setTimeout(function(){if(S&&S.flags===f&&S.view==="c3write"&&!S.busy){nib3("up3");say([n2("筆尖朝著畫面外面，微微抬了一下。")])}},7000);
+  function up(){if(!S||S.flags!==f||S.view!=="c3write"||f.wrote)return;if(!S.busy){nib3("up3");noiseBurst(.05,.08,2600);setTimeout(function(){nib3("")},1300)}idle3=setTimeout(up,5000)}
+  if(allTurned3(f))idle3=setTimeout(up,5000);
 }
 var wallT3=[],wall3s={caps:[],ok:false};
 function wall3(){
@@ -497,9 +503,9 @@ function wallMount3(box){$("closeupItems").style.transform="";pushLayer3(box,fun
 function backEarly3(f){
   if(!f.wallOn||S.view==="c3wall")return false;
   f.wallOn=false;wallT3.forEach(clearTimeout);
-  if(!wall3s.ok){f.half=true;renderHotspots();say([n2("紙上只有半個字。筆停在那裡。")].concat(miss2("early",w3("再一次。"),w3("剛才停了一下，後來又寫了。"))));return true}
+  if(!wall3s.ok){f.half=true;renderHotspots();say(miss2("early",w3("再一次。"),w3("剛才停了一下，後來又寫了。")));return true}
   f.wrote=true;setSceneBg();swap3("c3done");successSnd();
-  say([n2("滿滿一張。全部都是同一個字。替。替。替。"),n2("每一筆，都和帳本上那個字一樣。")].concat(x3("它想讓我寫的，就是這個。"),[n2("筆已經擱下，手也收回來了。大家都看著。紙上卻還有很輕的聲音。",function(){scratch3(2)})],w3("景行。筆擱下了，怎麼還在寫？")),updateObjective);
+  say(tale3("wrote").concat(tale3("last",{"紙上卻還有聲音":function(){scratch3(2)}})),updateObjective);
   return true;
 }
 function doneView3(f){
@@ -511,8 +517,7 @@ function doneMount3(box,f){
     if(f.noSeen||f.noShow)return;
     if(!useSel("lantern3")){dropSel1();scratch3(1);say([n2("紙上還有很輕的聲音。")]);return}                 /* [增] */
     f.noShow=true;successSnd();renderCloseupItems();
-    say([n2("每個「替」的前面，慢慢壓出一個沒有墨的字：不。",function(){scratch3(3)})].concat(j3("我們看著，它也寫。","跟剛才的，不是同一個。","是誰？"),[n2("蘇挽月用右手的指尖，摸過那個「不」。收筆往上挑。")],w3("……我不敢猜。","可是它在幫我們。"),
-      [n2("提燈留在桌上。她把鞋穿回腳上，同心結解下來繫回去。陸景行替她把護指套重新戴好。")]),function(){
+    say(tale3("no",{"壓出了一個沒有墨的字":function(){scratch3(3)}}).concat(tale3("tidy")),function(){
       take("lantern3");if(has("shoe3"))take("shoe3");f.shoeGot=true;f.noSeen=true;renderProgress();goBack();updateObjective();
     });
   });
@@ -525,11 +530,11 @@ function wrong3(base){
   say(base);
 }
 function hsYard3(f){
-  hs3(77.5,46,"神龕",function(){if(f.noSeen&&!f.ringDone)wrong3(j3("先問清楚。"));else{dropSel1();say(j3("昨夜我們在這裡拜了一拜。"))}},33,34);
+  hs3(77.5,46,"神龕",function(){if(f.noSeen&&!f.ringDone)wrong3(j3("先問清楚。"));else{dropSel1();say(seenT3("shrine"))}},33,34);
   hs3(22,83.4,"水井",function(){
     if(S.selected!=="newCard")dropSel1();
     enterCloseup("c3well");
-    if(!f.wellAsk&&!f.retOn&&has("newCard")){f.wellAsk=true;say(c3("能不能把名字洗掉？"))}
+    if(!f.wellSeen&&!f.retOn&&has("newCard"))say(seenT3("well"));
   },41,14);
 }
 var wellFx3=0;
@@ -541,7 +546,7 @@ function wellMount3(box,f){
     var off=f.writeOn&&!f.noSeen;
     if(S.selected==="newCard"&&!f.wellSeen&&!off){
       dropSel1();wellFx3=1;noiseBurst(.4,.14,800);renderCloseupItems();
-      say([n2("墨沒有化開。它順著水紋往上爬，爬到蘇挽月的護指套上，寫成半個「掌」字。"),n2("水面上，白小滿的倒影慢慢換成蘇挽月的臉。",function(){var e=box.querySelector(".refl3");if(e)e.classList.add("to3")})].concat(w3("洗不掉。它認得我。"),j3("帖子拿起來。")),function(){
+      say(tale3("wellCard",{"眉毛先變了":function(){var e=box.querySelector(".refl3");if(e)e.classList.add("to3")}}),function(){
         wellFx3=0;f.wellSeen=true;swap3("c3hand");setTimeout(function(){if(S&&S.flags===f&&S.view==="c3hand"&&!S.busy)goBack()},2600);
       });return;
     }
@@ -553,17 +558,17 @@ function wellMount3(box,f){
 function hsHall3(f){
   hs3(9,50,"師傅的房門",function(){wrong3(j3("先問清楚。"))},18,42);
   hs3(90,50,"天井的門",function(){dropSel1();go3("courtyard")},17,42);
-  hs3(50,45,"棺木",function(){if(f.askBody&&f.askCoffin&&!f.ringDone)wrong3([]);else tk3("coffin",j3("不行。","……師傅不在裡面。"))()},46,9);
-  hs3(50,69,"香爐",j3("三炷香。昨夜點的，還沒燒完。"),17,13);
+  hs3(50,45,"棺木",function(){dropSel1();if(f.askBody&&f.askCoffin&&!f.ringDone)wrong3([]);else say(seenT3("coffin"))},46,9);
+  hs3(50,69,"香爐",f.ringDone?function(){dropSel1()}:tell3("censer"),17,13);
   hs3(34,74.8,"摺好的長衫",function(){dropSel1();altar3("robe")},20,8);
   hs3(66,77,"筊杯",function(){dropSel1();altar3("bue")},16,7);
 }
 function altar3(w){
   var f=S.flags;if(f.ringDone)return;
-  if(!f.noSeen){say(w==="robe"?j3("我的長衫。師傅最後穿的。"):j3("先弄清楚昨夜的事，再來問師傅。"));return}          /* 後者 [增] */
+  if(!f.noSeen){say(w==="robe"?seenT3("gown"):j3("先弄清楚昨夜的事，再來問師傅。"));return}          /* 後者 [增] */
   enterCloseup("c3altar");
 }
-var Q3=[["burn","帖子燒得掉嗎","rr"],["wash","帖子洗得掉嗎","rr"],["back","帖退得回去嗎","fr",[[W,"退得回去。"]]],["seal","要用印嗎","fr",[[J,"師傅的印。……在哪裡？"]]],["body","印在您身上嗎","fr",[[N,"兩個人看向棺木。"]]],["coffin","印在棺木裡嗎","rr",[[W,"不在棺木裡。"]]],["harm","用印的人，會不會有事","ff",[[W,"他不想說。"]]]];
+var Q3=[["burn","帖子燒得掉嗎","rr"],["wash","帖子洗得掉嗎","rr"],["back","帖退得回去嗎","fr",[[W,"退得回去。"]]],["seal","要用印嗎","fr",[[J,"師傅的印。……在哪裡？"]]],["body","印在您身上嗎","fr",[[N,"兩個人同時看向棺木。"]]],["coffin","印在棺木裡嗎","rr",[[W,"不在棺木裡。"]]],["harm","用印的人，會不會有事","ff",[[W,"他不想說。"]]]];
 var RES3={fr:"一平一凸。",rr:"兩凸。",ff:"兩平。"};
 function altarView3(f){
   var r=f.bue||"fr",h=tg1("robe",48,54,84,30,"摺好的長衫");
@@ -581,10 +586,10 @@ function altarMount3(box,f){
     if(t==="ring"){ring3();return}
     if(f.robeN===2)return;
     if(t==="bue"){askList3();return}
-    if(!(f.askBody&&f.askCoffin)){say(j3("我的長衫。師傅最後穿的。"));return}
+    if(!(f.askBody&&f.askCoffin)){say(seenT3("gown"));return}
     f.robeN=(f.robeN||0)+1;paperSnd();
-    if(f.robeN===1){renderCloseupItems();return}
-    showCloseup("c3altar");renderHotspots();dropSnd();say([n2("左邊袖子裡，有東西滾出來，在供桌上轉了兩圈，停住。")]);
+    if(f.robeN===1){renderCloseupItems();say(tale3("ring",null,0,1));return}
+    showCloseup("c3altar");renderHotspots();dropSnd();say(tale3("ring",null,1,2));
   });
 }
 function askList3(){
@@ -605,13 +610,13 @@ function toss3(x){
   },1100);
 }
 function ring3(){
-  var f=S.flags;if(f.ringGot)return;f.ringGot=true;renderCloseupItems();
-  pick3("ring",1,70,69,ringTalk3);
+  var f=S.flags;if(f.ringGot)return;
+  say(tale3("ring",null,2),function(){f.ringGot=true;renderCloseupItems();pick3("ring",1,70,69,ringTalk3)});
 }
 function ringTalk3(){
   var f=S.flags;
-  blackSay([["","昨夜的天井一閃而過。師傅慢慢拜下去。","court3",{lock:900}]],function(){
-    say([n2("扳指裡，傳出師傅的聲音。"),[G+"（扳指裡）","莫簽名。退帖。"],[G+"（扳指裡）","帳，別接。"],n2("陸景行自己拿起筊杯。")].concat(j3("師傅。用這個印的人，會不會有事？"),[n2("兩平。",function(){f.bue="ff";cupSnd();renderCloseupItems()}),n2("他撿起來，再擲。還是兩平。",cupSnd)],j3("他不答。"),w3("他答了。"),[n2("香斷了。",crackSnd)]),function(){
+  blackSay(black3("ringMem","court3",{"閃了一下":{lock:900}},0,1),function(){
+    say(tale3("ringMem",null,1).concat(tale3("ask",{"兩面都平":function(){f.bue="ff";cupSnd();renderCloseupItems()},"還是兩平":cupSnd,"同時斷了":crackSnd})),function(){
       f.ringDone=true;renderProgress();if(S.view)goBack();updateObjective();
     });
   });
@@ -643,9 +648,9 @@ function retView3(f){
 }
 function wrongRet3(type,who,pre){
   var f=S.flags,m=f.miss=f.miss||{};m.ret=(m.ret||0)+1;gong();
-  var ls=pre||[];
-  if((f.adv||0)<3){f.adv=(f.adv||0)+1;ls=ls.concat([n2("鑼聲近一點。所有紙人往前一步。")])}
-  ls=ls.concat(m.ret%3?(type==="who"?[[who,"不成。"]]:pre&&type!=="side"&&type!=="word"?[]:w3("不成。")):{order:w3("接人，是一步一步來的。退呢？"),who:j3("紅紙上寫了，哪一步是誰做的。"),two:x3("各寫各的。"),side:c3("紅紙上，新娘是站哪一邊？"),word:w3("剛才那張白紙上，不只一個字。"),seal:w3("誰出的帖，誰收回去。")}[type]);
+  var ls=m.ret%3&&pre||[];   /* 第三次只說方向 */
+  if((f.adv||0)<3)f.adv=(f.adv||0)+1;   /* 紙人往前一步，只看畫面 */
+  ls=ls.concat(m.ret%3?(pre?[]:type==="order"?w3("不成。"):[[who,"不成。"]]):{order:w3("接人，是一步一步來的。退呢？"),who:c3("紅紙上寫了，哪一步是誰做的。"),two:x3("各寫各的。"),side:c3("紅紙上，新娘是站哪一邊？"),word:w3("剛才那張白紙上，不只一個字。"),seal:w3("誰出的帖，誰收回去。")}[type]);
   renderCloseupItems();say(ls);
 }
 function retMount3(box,f){
@@ -667,36 +672,32 @@ function judgeRet3(k,who,t){
   if(k<r)return;
   if(k>r){wrongRet3("order",who);return}
   if(k!==6||who!==J){if(WHO3[k].indexOf(who)<0){wrongRet3(k===6?"seal":"who",who);return}}
-  if(k===0){f.rs=1;paperSnd();showCloseup("c3ret");renderHotspots();say([n2("轎裡沒有人。坐墊上有一個凹下去的印子，慢慢彈回來。")].concat(x3("空的。","就讓它空著。")));return}
-  if(k===1){f.rs=2;paperSnd();renderHotspots();say([n2("她把紅蓋頭摺好，放在坐墊上。")].concat(c3("妳繡了半年。"),x3("再繡就有了。")));return}
+  if(k===0){f.rs=1;paperSnd();showCloseup("c3ret");renderHotspots();say(tale3("ret1"));return}
+  if(k===1){f.rs=2;paperSnd();renderHotspots();say(tale3("ret2"));return}
   if(k===2){f.signer=who;enterCloseup("c3sign");return}
-  if(k===3){take("newCard");f.rs=4;paperSnd();renderHotspots();say([n2("帖子放在蓋頭上面。")].concat(c3("這門親事，我們自己定。")));return}
+  if(k===3){take("newCard");f.rs=4;paperSnd();renderHotspots();say(tale3("ret4"));return}
   if(k===4){
-    say([n2("鑼聲停了。")],function(){
-      S.busy=true;knock(3);
-      setTimeout(function(){
-        if(!S||S.flags!==f)return;S.busy=false;f.rs=5;renderHotspots();
-        say([n2("叩。叩。叩。"),n2("轎裡很安靜。"),n2("過了一會兒，裡面也敲了一下。叩。",function(){setTimeout(knockHit,350)}),n2("白小滿抓住程硯秋的袖子。")].concat(j3("（很輕）不許應。")));
-      },2600);
-    });return;
+    f.rs=5;renderHotspots();
+    say(tale3("ret5",{"敲了三下":function(){knock(3)},"也敲了一下":knockHit}));return;
   }
   if(k===5){
     var q=f.pole=f.pole||{},s=t==="poleL"?"L":"R",o=s==="L"?"R":"L";
-    if(q[o]===who){say([n2("轎子原地轉了半圈，又轉回來。",creakSnd)].concat(j3("一個人推不動。")));return}
+    if(q[o]===who){creakSnd();shot3("turn3");after3(950,function(){say(j3("一個人推不動。"))});return}
     q[s]=who;clickSnd();renderCloseupItems();if(!q.L||!q.R)return;
     f.rs=6;creakSnd();
-    say(w3("一起。").concat(j3("一起。"),[n2("轎子一寸一寸往後退，停在櫃檯前。轎門正對著攤開的帳本。",creakSnd),n2("鑼聲又響起來，就在門外。",gong)]),renderHotspots);return;
+    say(tale3("ret6",{"一寸一寸往後退":creakSnd,"鑼聲又響了":gong}),renderHotspots);return;
   }
   if(who===J){wrongRet3("seal",who,[n2("陸景行剛伸手，帳頁上的墨就縮了一下。")]);return}                  /* [增] */
   dropSel1();
-  say([n2("陸景行先伸手，拿走了扳指。")].concat(j3("我也是徒弟。我來蓋。"),w3("你又在替我。"),[n2("他的手停住。")],j3("師傅叫妳別接帳。"),w3("我沒有要接。","我只是把我送出去的東西，收回來。"),j3("蓋下去，它會怎麼算？"),w3("不知道。")),function(){
-    blackSay([["","很久。","seal3",{lock:1200}],["","他把扳指放進她手心，握住她的左手。","seal3"],[J,"妳的手，我來護。","seal3"],[J,"妳的名字，我不替妳簽。","seal3"],[J,"我站旁邊。","seal3"]],function(){f.ringHand=true;S.selected=null;renderInv();swap3("c3seal")});
+  say(tale3("ret7",{"門外的鑼聲又響了":gong},0,14),function(){
+    blackSay(black3("ret7","seal3",{"放進她右手":{lock:900}},14),function(){f.ringHand=true;S.selected=null;renderInv();swap3("c3seal")});
   });
 }
 /* 帖背：左右各一塊空白 */
+var inkFx3=null;   /* 剛寫下去、馬上褪掉的字：[左右, 字]，只在演出時有值 */
 function signView3(f){
   var g=f.sg=f.sg||{};
-  function side(k){var w=k==="R"?X:C;return g[w]?'<b class="redword3">'+(k==="R"?"不":"替")+"</b>":'<span class="blank3"></span>'}
+  function side(k){var w=k==="R"?X:C;return g[w]?'<b class="redword3">'+(k==="R"?"不":"替")+"</b>":'<span class="blank3">'+(inkFx3&&inkFx3[0]===k?'<b class="redword3 fadeink3">'+inkFx3[1]+"</b>":"")+"</span>"}
   return ci1('<div class="back3"></div>',50,39,78,36)+tg1("L",32,39,29,28,"帖背左邊",side("L"))+tg1("R",68,39,29,28,"帖背右邊",side("R"))+
     [["no","不"],["ti","替"],["name","自己的名字"]].map(function(a,i){return pc1(a[0],'<div class="slipw3 pick3w"><b'+(i===2?' class="sm3"':"")+">"+a[1]+"</b></div>",23+i*27,66.5,22,9,a[1],"glow")}).join("")+
     FACE3.map(function(a,i){return tg1("f"+i,20+i*20,81.5,17,10.6,a[0],face3(a[0],f.signer===a[0]?"on3":""))}).join("");
@@ -708,15 +709,16 @@ function signMount3(box,f){
     if(!p)return;
     var g=f.sg,who=f.signer,sideW=t==="R"?X:C;
     if(who!==X&&who!==C){wrongRet3("who",who);return}
-    if(p==="name"){wrongRet3("word",who,[n2("名字寫到第一筆，墨就往下滲。")].concat(j3("停。"),[n2("那一筆自己褪掉。")]));return}
-    if(g[who]){if(g[X]&&g[C])return;wrongRet3("two",who,[n2("第二個字寫下去，變成名字的第一筆，又褪掉。")].concat(x3("……不成。")));return}
+    function fade(txt,type,pre){inkFx3=[t,txt];noiseBurst(.25,.08,2400);renderCloseupItems();inkFx3=null;after3(1500,function(){wrongRet3(type,who,pre)})}
+    if(p==="name"){fade("丿","word",j3("停。"));return}
+    if(g[who]){if(g[X]&&g[C])return;fade("丿","two",x3("……不成。"));return}
     if(g[sideW])return;
-    if(who!==sideW){wrongRet3("side",who,[n2("字褪掉了。")]);return}
-    if(p!==(who===X?"no":"ti")){wrongRet3("word",who,[n2("字褪掉了。")]);return}
+    if(who!==sideW){fade(p==="no"?"不":"替","side",[n2("字褪掉了。")]);return}
+    if(p!==(who===X?"no":"ti")){fade(p==="no"?"不":"替","word",[n2("字褪掉了。")]);return}
     g[who]=true;successSnd();noiseBurst(.25,.08,2400);renderCloseupItems();
-    var ls=who===X?x3("我昨夜填的，不算。"):c3("我今早想簽的，也不算。");
+    var ls=tale3(who===X?"signX":"signC");
     if(!(g[X]&&g[C])){say(ls);return}
-    say(ls.concat([n2("兩個字並在一起。墨乾了，沒有褪。")],c3("我一直以為，肯替她死，才算對得起她。"),w3("替死聽起來深情。活下來陪她，才難。"),[n2("陸景行看了她一眼。")],c3("……我學。")),function(){f.rs=3;goBack()});
+    say(ls.concat(tale3("signOk")),function(){f.rs=3;goBack()});
   });
 }
 function sealView3(f){
@@ -725,25 +727,28 @@ function sealView3(f){
 }
 function sealMount3(box,f){
   wirePieces(box,function(p,t){
-    if(f.sealed)return;dropSel1();f.sealed=true;autosave(true);knockHit();successSnd();renderCloseupItems();
-    say([n2("她把扳指按下去。"),n2("一枚圓印。中間一個「生」字。")],function(){
-      blackSay([["","轎裡的帖子，字一個一個褪掉。空轎縮小，縮成一張薄薄的紅紙，飄進帳頁裡。","fold3",{snd:paperSnd,lock:900}],["","帳本合上了。","fold3"],["","鑼聲沒有了。紙人都退回架子邊。","fold3"],[N,"兩個人，都活著。","fold3",{lock:700}]],function(){
+    if(f.sealed)return;dropSel1();f.sealed=true;autosave(true);knockHit();successSnd();renderCloseupItems();sealTalk3();
+  });
+}
+function sealTalk3(){
+    var f=S.flags;
+    say(tale3("sealed",null,0,2),function(){
+      blackSay(black3("sealed","fold3",{"空轎往裡縮":{snd:paperSnd,lock:900},"都退回了原來的位置":{bg:"night3"},"都活著":{lock:700}},2),function(){
         if(has("ring"))take("ring");f.retDone=true;f.adv=0;renderProgress();farewell3();
       });
     });
-  });
 }
 
 /* ================= 尾聲與結尾 ================= */
 function farewell3(){
   var f=S.flags;S.view=null;S.history=[];hideCloseup();go3("shop");
-  say([n2("程硯秋和白小滿站在門口。")].concat(c3("明日成親，請你們來喝喜酒。"),x3("蓋頭沒了，我拿紅布先頂著。日子不改。"),w3("日子不改，就對了。"),j3("喜酒我們去。茶，我不泡。"),c3("顧師傅那一桌，我還是留著。"),[n2("陸景行點了點頭。"),n2("門關上。霧散了，中秋的月亮這時才出來。",doorOpenSnd)]),function(){
+  say(tale3("bye",{"門打開了":doorOpenSnd}),function(){
     f.bye=true;S.history=[];if(has("cake3"))take("cake3",S.inv.cake3);renderHotspots();updateObjective();
   });
 }
 function cake3(){
   dropSel1();
-  blackSay([["","櫃檯上剩一塊桂花糕，已經涼了。","cake3"],[J,"……只剩一塊。","cake3"],[W,"我吃不下。","cake3"],["","陸景行把糕掰成兩半，大的那一半推給她。","cake3"],[J,"我看過妳的信了。","cake3"],["","她低下頭笑，沒有說話。","cake3"],["","兩個人坐在櫃檯邊，慢慢吃完。","cake3",{lock:900}]],ending3);
+  blackSay(black3("cakeEat","cake3",{"吃了很久":{lock:700}}),ending3);
 }
 /* 結尾時帳頁上寫到哪裡：0 只有那一橫、1 蘇、2 蘇挽月、3 加上掌櫃 */
 function ledInk3(n){
@@ -762,11 +767,14 @@ function WIT3(n){
 }
 function ending3(){
   var f=S.flags;
-  blackSay([["","帳本自己翻開，翻到最後一頁。那一橫，慢慢寫下去。","led3",{snd:paperSnd,over:ledInk3(0)}],["","蘇。","led3",{lock:900,over:ledInk3(1)}],["","蘇挽月。","led3",{lock:900,over:ledInk3(2)}],["","下面一行小字：生記紙舖，掌櫃。","led3",{over:ledInk3(3)}],
-    ["",f.wellSeen?"護指套上，半個「掌」字補全，旁邊再浮出一個「櫃」。":"護指套上，也浮出兩個字：掌櫃。","guard3",{over:GUARDINK3}],[W,"……出帖的是掌櫃，收帖的也是掌櫃。","guard3",{over:GUARDINK3}],[J,"師傅不肯答的，就是這個。","guard3",{over:GUARDINK3}],[J,"寫了不算。妳沒答應。","guard3",{over:GUARDINK3}],
-    ["","所有紙人轉向她，慢慢低下頭。","bow",{lock:1500,snd:function(){windGust(2)}}],[K,"掌櫃。","bow"],[K,"給糖，不給命。","bow"],[J,"店可以關。師傅說的。","bow"],[W,"店可以關。帳，關不掉。","bow"],["","她看著自己的名字，沒有伸手去碰。","led3",{over:ledInk3(3)}],[W,"景行。那張契，裁掉的是誰的名字？","led3",{over:ledInk3(3)}],
-    ["","帳本往前翻。一頁，一頁，越翻越快，停在第一頁。","led3",{over:[],snd:function(){[0,260,480,660,800].forEach(function(t){setTimeout(paperSnd,t)})},lock:1200}],["","頁邊有一行褪色的字，工整，收筆往上挑。","led3",{over:WIT3(0)}],["","見證人，沈青蘅。","led3",{lock:900,over:WIT3(0)}],["","名冊。藥方。喜帖。三樣東西的字，一樣一樣疊上去。","led3",{over:WIT3(3)}],[W,"……娘。","led3",{over:WIT3(4)}],
-    [N,"沈青蘅。蘇挽月的母親。",null],[N,"二十年前，她先簽了名。",null],["","鑼聲一聲，很遠。沈青蘅的名字旁，墨慢慢暈開，像一滴淚。","led3",{snd:gong,lock:1600,over:WIT3(5)}],[N,"〈新帖〉完。",null]],endChapter);
+  function on(n){return {over:ledInk3(n)}}
+  function guard(a){return a.map(function(l){l[3]={over:GUARDINK3};return l})}
+  blackSay([].concat(
+    black3("end1","cake3",{"紙翻動的聲音":{snd:paperSnd},"自己打開了":{bg:"led3",over:ledInk3(0)},"然後，它往下寫了":{lock:900,over:ledInk3(1)},"伸手去蓋":{lock:900,over:ledInk3(2)},"還有一行小字":on(3)}),
+    guard([["旁白",f.wellSeen?"護指套上，那半個「掌」字補全了，旁邊再浮出一個「櫃」。":"護指套上，也浮出了兩個字。掌櫃。","guard3"]].concat(black3("end2","guard3",null,0,4))),
+    black3("end2","bow",{"同時響了一聲":{snd:function(){windGust(2)}},"低下了頭":{lock:1200}},4,10),
+    black3("end2","led3",{"沒有伸手去碰":on(3),"那張契":on(3),"還沒有開口":on(3),"它往前翻":{over:[],snd:function(){[0,260,480,660,800].forEach(function(t){setTimeout(paperSnd,t)})},lock:1200},"一行褪色的字":{over:WIT3(0)},"名冊。藥方。":{over:WIT3(3),lock:1200},"三處往上挑":{over:WIT3(4)},"……娘。":{over:WIT3(4)},
+      "蘇挽月的母親":{bg:null},"鑼響了一聲":{bg:"led3",snd:gong,lock:1600,over:WIT3(5)},"〈新帖〉完":{bg:null}},10)),endChapter);
 }
 
 /* ================= 登記 ================= */
@@ -788,9 +796,11 @@ CHAPTERS[3]={
   resume:function(f){
     if(S.view==="c3wall")startWall3();
     else if(f.footOk&&f.tasselGot&&!f.paperOn){f.paperOn=true;if(S.view)goBack();renderHotspots();renderProgress()}
+    else if(f.laneDone&&!f.night)laneTurn3();
     else if(f.laneDone&&!f.shopNight)walkHome3();
     else if(f.ringGot&&!f.ringDone){if(!has("ring"))give("ring",1);ringTalk3()}
-    else if(f.sealed&&!f.bye){if(has("ring"))take("ring");f.retDone=true;farewell3()}
+    else if(f.sealed&&!f.retDone)sealTalk3();
+    else if(f.sealed&&!f.bye)farewell3();
   },
   views:{
     hoopB:{art:"cu_hoop_back"},altarB:{art:"cu_robe_open"},retB:{art:"cu_sedan_open"},
@@ -819,10 +829,9 @@ CHAPTERS[3]={
     c3seal:{art:"cu_ledger",html:sealView3,mount:sealMount3}
   },
   start:function(skip){
-    S.pov="wanyue";S.flags.r5=true;fall3=lamp3=null;wellFx3=0;go3("shop");
+    S.pov="wanyue";S.flags.r5=true;fall3=lamp3=inkFx3=null;wellFx3=0;mirWait3=false;go3("shop");
     if(skip)return;
-    blackSay([[N,"民國二十三年，九月廿三。","dawn"],[N,"頭七夜過了。門外，剛剛有人敲了三下。","dawn"],[W,"景行。我的手，什麼時候沾的墨？","dawn"],["","她攤開左手。紙做的小指尖，黑了一小點。","dawn"],[J,"妳剛才沒碰帳本。","dawn"],[W,"我知道。我一直捧著杯子。","dawn"],
-      ["","陸景行放下杯子，走過去，拉開門。","dawn",{snd:doorOpenSnd}],["","門外只有霧。",null],[N,"門外沒有人。",null],[N,"腳印，卻在門裡。",null]],renderHotspots);
+    blackSay(black3("op","dawn3",{"捧起杯子":{bg:"dawn"},"把門拉開":{snd:doorOpenSnd},"霧從街上漫進來":{bg:null}}),renderHotspots);
   }
 };
 /* ---------------- 測試捷徑（網址加 #test） ---------------- */

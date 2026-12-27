@@ -900,6 +900,9 @@ canvas.glass-fog:focus-visible{outline:2px solid rgba(220,238,255,.85);border-ra
 .slipw3 b{font-size:28px}.slipw3 b.sm3{font-size:14px;white-space:nowrap}
 .bigseal3{display:grid;place-items:center;width:min(30vw,120px);aspect-ratio:1;margin:18% auto 0;border-radius:50%;border:5px solid #9c1d1a;color:#9c1d1a;font-size:min(15vw,60px);font-weight:900;animation:over3 .4s both}
 .phone.t-early3 .scene{filter:brightness(1.12) saturate(.85) hue-rotate(-4deg)}.phone.t-dusk3 .scene{filter:sepia(.35) saturate(1.25) brightness(.92) hue-rotate(-10deg)}.phone.t-late3 .scene{filter:brightness(.62) saturate(.8)}
+.turn3 .closeup-bg{animation:turn3 1s}@keyframes turn3{45%{transform:scaleX(.7) skewY(2deg)}}
+#sedan3.tilt3{animation:tilt3 1s}@keyframes tilt3{40%{transform:rotate(-8deg)}}#sedan3.slide3{animation:slide3 1.2s}@keyframes slide3{45%{transform:translateY(-6%) scale(.9)}}
+.blank3 .fadeink3{animation:fadeink3 1.8s both}@keyframes fadeink3{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.breath3,.breath3 img,.creep3 path,.squeeze3 .closeup-bg{animation:none!important}.rollin3,.bue3.toss3 img,.eye3.roll3{animation-duration:.01s}}
 /* 第一章結尾：照片後面露出的還命契一角（只看得到「徒弟」那一格） */
 .pact1{height:100%;display:flex;align-items:stretch;transform:rotate(-4deg);background:linear-gradient(175deg,#b79c62,#9c8049 60%,#876c3a);border:1px solid #54401d;box-shadow:0 5px 14px rgba(0,0,0,.6),inset 0 7px 9px -7px rgba(40,25,5,.7);color:#1c120a;font-weight:900}
