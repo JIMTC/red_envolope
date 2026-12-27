@@ -496,7 +496,8 @@ function goBack(){
   if(chap().entered)chap().entered();
 }
 $("backBtn").addEventListener("click",function(){
-  if(!S||S.busy)return;audio();clickSnd();goBack();
+  if(!isIdle())return;   /* 旁白和演出播放時不換場景 */
+  audio();clickSnd();goBack();
 });
 function goScene(id,push){
   if(push&&S.scene&&S.scene!==id)pushHistory();

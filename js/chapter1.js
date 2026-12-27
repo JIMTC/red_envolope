@@ -257,7 +257,7 @@ function hsFront(f){
   },f.clockDone?20:28,f.clockDone?50:22);
   hs1(14,73.5,"帳本",tell1("ledger"),28,12);
   hs1(51,75,"扎紙手記",read1("manual",function(){say(tale1("manual"))},function(){
-    if(docRead("bill")&&!f.manualAgain){f.manualAgain=true;say(tale1("manual2"))}
+    if(docRead("manual")&&docRead("bill")&&!f.manualAgain){f.manualAgain=true;say(tale1("manual2"))}
   }),42,11);
   hs1(76.5,72.5,"茶杯",tell1("cup"),12,8);
   hs1(36.5,87.4,"抽屜",function(){dropSel1();drawerSnd();enterCloseup("drawer")},37,8.8);
@@ -266,10 +266,15 @@ function hsFront(f){
   hs1(12,86,"油燈",tell1("lamp"),18,12);                       /* [增] */
   if(f.invitationDropped&&!f.invitationTaken)hs1(50,58.6,"地上的喜帖",pickInvitation,28,9);
 }
+/* 還沒讀剪報就先看到帳單：只說帳單上寫的事 */
+function billTalk(){
+  var a=tale1("bill");if(docRead("news"))return a;
+  return a.slice(0,3).concat([["旁白","他往下看。逾期不還，所救八人，照數收回。"],["陸景行","他借了二十年的命，去換八個人。"],["陸景行","八個人，二十年。這筆帳，是怎麼算的？"]],a.slice(7));
+}
 function hsStreet(f){
   hs1(64,45,"店門",function(){dropSel1();go1("front")},29,34);
   hs1(38.5,40,"尋人啟事",read1("notice",function(){say(tale1("notice",{"有人收了一把傘":umbrellaSnd}))}),17,16);
-  hs1(69.5,48,"門板上的濕印",tell1("marks"),16,8);
+  hs1(69.7,48.8,"門板上的濕印",tell1("marks"),12.8,5.2);
   hs1(91,46,"對街的店",tell1("tofu"),18,40);
   hs1(72,29,"白燈籠",function(){dropSel1();enterCloseup("lantern")},20,17);
 }
@@ -375,12 +380,12 @@ function detailCh1(v,f){
   if(v==="window")hs1(50,46,"窗紙上的破洞",tell1("hole"),44,30);
   if(v==="cabInside"){
     hs1(50,40,"壓在上層的單子",read1("bill",function(){
-      say(tale1("bill"));
+      say(billTalk());
     }),50,20);
     if(!f.faceTaken)hs1(50,78,"布包",takeFace,44,24);
   }
   if(v==="double")detailDouble(f);
-  if(v==="mirrorBig"&&!f.mirrorWiped)hs1(24,82,"小手鏡",talk1(function(){return j1("挽月的小手鏡。這面倒是乾淨的。")}),24,16);      /* [增] */
+  if(v==="mirrorBig"&&!f.mirrorWiped)hs1(24,76,"小手鏡",talk1(function(){return j1("挽月的小手鏡。這面倒是乾淨的。")}),24,16);      /* [增] */
 }
 var DARK_HOLE='<svg viewBox="0 0 200 120" aria-hidden="true"><defs><radialGradient id="dhG" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#1c1108"/><stop offset=".55" stop-color="#0d0704"/><stop offset="1" stop-color="#050302" stop-opacity=".92"/></radialGradient></defs><ellipse cx="100" cy="60" rx="96" ry="54" fill="url(#dhG)"/></svg>';
 /* 神龕鎖：左邊是喜帖形插槽，右邊是鑰匙孔，放進哪一樣就看得到哪一樣 */
@@ -905,8 +910,8 @@ function childPuzzle(){
     say(tale1("kid"));
     return;
   }
-  say([["紙人小孩","不給。不給命。"],
-       ["陸景行","它不要錢，它要甜的。規矩倒是守得很死。"]]);
+  say([["紙人小孩","不給。不給命。"],["陸景行","它不要錢，它要甜的。規矩倒是守得很死。"]].slice(f.kidNo?1:0));
+  f.kidNo=true;
 }
 function wellPuzzle(){
   var f=S.flags;
@@ -1070,10 +1075,10 @@ function mirrorView(){
   say(tale1("mirror"));   /* 末句 [增]：事前線索 */
 }
 function mirrorHtml(f){
-  if(!f.mirrorWiped)return ci1('<canvas class="glass-fog" role="button" tabindex="0" aria-label="銅鏡鏡面"></canvas>',56,37.3,47,44)+ci1(artImg("item_hand_mirror"),24,82,25,17);
+  if(!f.mirrorWiped)return ci1('<canvas class="glass-fog" role="button" tabindex="0" aria-label="銅鏡鏡面"></canvas>',56,37.3,47,44)+ci1(artImg("item_hand_mirror"),24,76,25,17);
   var h=ci1('<div class="bride-crop"></div>',69,41,22,27,"glass-bride");
   if(!f.mirrorDone)return h+ci1('<div class="flip">'+mirrorCols()+"</div>",53,37,38,30)+
-    (function(){var p=fr1(56,37.3,47,44),q=fr1(24,82,25,17);return target("glass",p[0],p[1],p[2],p[3],"銅鏡鏡面")+piece("hand",artImg("item_hand_mirror"),q[0],q[1],q[2],q[3],"小手鏡","glow")})();
+    (function(){var p=fr1(56,37.3,47,44),q=fr1(24,76,25,17);return target("glass",p[0],p[1],p[2],p[3],"銅鏡鏡面")+piece("hand",artImg("item_hand_mirror"),q[0],q[1],q[2],q[3],"小手鏡","glow")})();
   return h+ci1('<div class="hand-glass">'+mirrorCols()+"</div>",54,40,56,34);
 }
 /* 用喜帖一塊一塊擦。擦過的點記在 fogPts，離開再回來仍是乾淨的 */
@@ -1223,7 +1228,7 @@ function shrinePuzzle(){
       anim.innerHTML="";S.busy=false;
       take("invitation");f.invitationIn=true;renderHotspots();
       if(f.shrineKeyIn){openShrine();return}
-      say(tale1("lockCard"));
+      say(f.trapDone?tale1("lockCard"):tale1("lockCard",null,0,1).concat(j1("還要一把鑰匙。得先找出來。")));
     },1300);
     return;
   }
@@ -1264,10 +1269,10 @@ function openShrine(){
   });
 }
 /* 照片後面露出的還命契：只看得到「徒弟」那一格。第二章挽月貼上去的 */
-var PACT1=[['<div class="pact1"><b>徒弟</b><i>蘇挽月</i></div>',52.5,54,40,11]];
+function pact1(name){return [['<div class="pact1"><b>徒弟</b><i>'+(name?"蘇挽月":"")+"</i></div>",52.5,54,40,11]]}
 function turnPhoto(){
   dropSel1();paperSnd();
-  blackSay(black1("back","photo_back").concat(black1("pact","photo_back",{over:PACT1})),function(){
+  blackSay(black1("back","photo_back").concat(black1("pact","photo_back").map(function(l,i){l[3]={over:pact1(i>1)};return l})),function(){
     say(tale1("end"),function(){
       jumpscareThen(function(){blackSay(black1("fin","town1"),endChapter)},true);
     });
