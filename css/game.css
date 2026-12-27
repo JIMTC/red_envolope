@@ -900,3 +900,7 @@ canvas.glass-fog:focus-visible{outline:2px solid rgba(220,238,255,.85);border-ra
 .bigseal3{display:grid;place-items:center;width:min(30vw,120px);aspect-ratio:1;margin:18% auto 0;border-radius:50%;border:5px solid #9c1d1a;color:#9c1d1a;font-size:min(15vw,60px);font-weight:900;animation:over3 .4s both}
 .phone.t-early3 .scene{filter:brightness(1.12) saturate(.85) hue-rotate(-4deg)}.phone.t-dusk3 .scene{filter:sepia(.35) saturate(1.25) brightness(.92) hue-rotate(-10deg)}.phone.t-late3 .scene{filter:brightness(.62) saturate(.8)}
 @media(prefers-reduced-motion:reduce){.breath3,.breath3 img,.creep3 path,.squeeze3 .closeup-bg{animation:none!important}.rollin3,.bue3.toss3 img,.eye3.roll3{animation-duration:.01s}}
+/* 第一章結尾：照片後面露出的還命契一角（只看得到「徒弟」那一格） */
+.pact1{height:100%;display:flex;align-items:stretch;transform:rotate(-4deg);background:linear-gradient(175deg,#b79c62,#9c8049 60%,#876c3a);border:1px solid #54401d;box-shadow:0 5px 14px rgba(0,0,0,.6),inset 0 7px 9px -7px rgba(40,25,5,.7);color:#1c120a;font-weight:900}
+.pact1 b{flex:0 0 32%;display:grid;place-items:center;border-right:1px solid #54401d;font-size:17px;letter-spacing:.12em}
+.pact1 i{flex:1;margin:9% 6%;display:grid;place-items:center;font-style:normal;font-size:21px;letter-spacing:.16em;color:#8c1c18;background:linear-gradient(90deg,rgba(23,16,11,.42),rgba(23,16,11,.24) 45%,rgba(23,16,11,.46));border-radius:2px}
