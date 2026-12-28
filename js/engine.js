@@ -222,7 +222,7 @@ function makePetals(){
 var STORY_BG={town:B+"story_town.webp",dusk:"story_shop_dusk",thread:"story_thread",dawn:"story_shop_dawn",release:"story_release",sedan:"story_sedan_leave",bow:"story_bow",twenty:"story_twenty",bedside:"story_bedside",sign:"story_sign",lamps:"story_lamps",leave:"story_leave",ringman:"story_ringman",mother:"story_mother",disciples:"story_disciples",inner:B+"bg_inner_room.webp"};
 Object.keys(STORY_BG1).forEach(function(k){STORY_BG[k]=STORY_BG1[k]});
 /* opts：snd 顯示時的聲音、auto 幾毫秒後自動往下、lock 播完前不可點掉 */
-var blackTimer=null,blackLock=false;
+var blackTimer=null,blackLock=false,blackOver="";
 function blackSay(lines,onEnd){
   blackQueue=lines.slice();blackCb=onEnd||null;blackBg=null;
   $("storyBg").style.backgroundImage="";$("petals").hidden=false;
@@ -251,7 +251,8 @@ function nextBlack(){
   }
   $("petals").hidden=!bg;
   /* 畫面上浮出來的字：[[html, x, y, 寬, 高]]，圖上座標 */
-  $("storyBg").innerHTML=bg&&o.over?o.over.map(function(q){var a=picPos(q[1]-q[3]/2,q[2]-q[4]/2),b=picPos(q[1]+q[3]/2,q[2]+q[4]/2);return '<div style="position:absolute;left:'+a.x+"%;top:"+a.y+"%;width:"+(b.x-a.x)+"%;height:"+(b.y-a.y)+'%">'+q[0]+"</div>"}).join(""):"";
+  var ov=bg&&o.over?o.over.map(function(q){var a=picPos(q[1]-q[3]/2,q[2]-q[4]/2),b=picPos(q[1]+q[3]/2,q[2]+q[4]/2);return '<div style="position:absolute;left:'+a.x+"%;top:"+a.y+"%;width:"+(b.x-a.x)+"%;height:"+(b.y-a.y)+'%">'+q[0]+"</div>"}).join(""):"";
+  if(ov!==blackOver||!$("storyBg").firstChild){blackOver=ov;$("storyBg").innerHTML=ov}   /* 字沒變就不重畫，免得又淡入一次 */
   if(o.snd)o.snd();
   if(o.lock){blackLock=true;setTimeout(function(){blackLock=false},o.lock)}
   if(o.auto)blackTimer=setTimeout(nextBlack,o.auto);

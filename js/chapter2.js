@@ -10,7 +10,7 @@ var W="蘇挽月",J="陸景行",N="旁白",K="紙人小孩",G="顧長生",CS="�
 function lines(who,arr){return arr.map(function(t){return Array.isArray(t)?t:[who,t]})}
 function w2(){return lines(W,Array.prototype.slice.call(arguments))}
 function j2(){return lines(J,Array.prototype.slice.call(arguments))}
-function n2(t,fn){return [S&&S.chapter===2?"":N,t,fn]}   /* 第三、四章還沒改成心聲版 */
+function n2(t,fn){return [S&&S.chapter===4?N:"",t,fn]}   /* 第四章還沒改成心聲版 */
 /* 第三、四章也用 */
 function hs(x,y,label,ls,w,h){hotspot(x,y,label,function(){say(typeof ls==="function"?ls():ls)},w,h)}
 function cord(d,c){return '<path d="'+d+'" fill="none" stroke="#1a0605" stroke-width="17" stroke-linecap="round" opacity=".5" transform="translate(4 7)"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="13" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#e08e74" stroke-width="2" stroke-dasharray="5 9" opacity=".7"/>'}
