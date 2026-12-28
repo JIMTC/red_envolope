@@ -693,17 +693,18 @@ function doorView4(k){return function(f){
   var put=(f.put||{})[k],last=(f.lastPut||{})[k],a=put?packAt4(k,put):[50,80],h=tg1("door",50,34,56,40,"敲門","");
   h+=tg1("gap",50,53,22,15,"門縫，交到手裡",put?"":'<i class="dash4"></i>')+(k==="rice"?tg1("hole",33,58,14,9,"門板下的洞，交到手裡",""):"")+tg1("sill",50,71,58,8,"門檻，放在上面",put?"":'<i class="dash4"></i>');
   if(last&&!put){var b=packAt4(k,last);h+=ci1(artImg("item_medicine"),b[0],b[1],15,8.5,"ghost4")}
-  return h+pc1("pk",artImg("item_medicine"),a[0],a[1],17,9.6,"藥包");
+  return h+(put?tg1("got",a[0],a[1],17,9.6,"門上的藥包，拿回來",artImg("item_medicine")):pc1("pk",artImg("item_medicine"),a[0],a[1],17,9.6,"藥包"));
 }}
 function doorMount4(k){return function(box,f){
   wirePieces(box,function(p,t){
     dropSel1();var put=f.put=f.put||{},hd=f.heard4=f.heard4||{};
+    if(t==="got"){delete put[k];give("medicine",1);paperSnd();renderCloseupItems();return}      /* 點一下，拿回手上 */
     if(!p){var n=hd[k]||0;hd[k]=n+1;doorSay4(DOOR4[k].v,DOOR4[k].l[n%2]);return}
     if(t==="door")t="gap";
     if(!hd[k]){say(g4("先聽。"));return}
     if(!put[k]&&S.inv.medicine>1)take("medicine");
     put[k]=t==="sill"?"sill":"hand";paperSnd();renderCloseupItems();
-  },{onMiss:function(){var put=f.put||{};if(!put[k])return;delete put[k];give("medicine",1);renderCloseupItems()}});   /* 拖到空白處：拿回手上 */
+  });
 }}
 function deepGo4(){
   var f=S.flags,put=f.put||{},hd=f.heard4||{};dropSel1();

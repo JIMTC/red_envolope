@@ -498,8 +498,8 @@ function houseMount4(box,f){
 /* ================= 題 12：退婚書與三下 ================= */
 var BYE4=["見字，勿來。","因我作了見證。","我不喜歡你了。","沈青蘅，退顧長生婚約。","聘禮奉還。","等孩子大了，再說。"];
 function byeView4(f){
-  var bs=f.bs||[],h=tg1("sheet",42,30,62,36,"退婚書",paper4("","sheet4"+(f.byeOk?"":"")));
-  bs.forEach(function(i,n){h+=tg1("p"+i,42,19+n*11,54,8.6,"紙上的「"+BYE4[i]+"」，拿下來",'<div class="stp4 on4">'+hw3("q",BYE4[i])+"</div>")});
+  var bs=f.bs||[],h=tg1("sheet",42,35,62,35,"退婚書",paper4("","sheet4"+(f.byeOk?"":"")));
+  bs.forEach(function(i,n){h+=tg1("p"+i,42,24+n*11,54,8.6,"紙上的「"+BYE4[i]+"」，拿下來",'<div class="stp4 on4">'+hw3("q",BYE4[i])+"</div>")});
   BYE4.forEach(function(t,i){if(bs.indexOf(i)<0)h+=pc1("s"+i,'<div class="stp4">'+t+"</div>",i%2?70.3:29.7,57+(i>>1)*10,40,8,"紙條，"+t)});
   return h+tg1("pen",83,40,17,20,"沾墨的筆，寫上去",BRUSH4);
 }
