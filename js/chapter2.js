@@ -6,11 +6,11 @@
    地點：小院 yard、閨房 home、渡口 ferry、前鋪 shop、櫃檯後面 front、工房 workshop、
    閣樓 attic、師傅的房間 master、天井 courtyard、內房 bride、紙裡 inside；尾聲另用 hall。
    這個檔案：共用、文件、提示、場景、題 1～7。題 8～12 與結尾在 chapter2b.js。 */
-var W="蘇挽月",J="陸景行",N="旁白",K="紙人小孩",G="顧長生",CS="蘇挽月（心聲）";
+var W="蘇挽月",J="陸景行",K="紙人小孩",G="顧長生",CS="蘇挽月（心聲）";
 function lines(who,arr){return arr.map(function(t){return Array.isArray(t)?t:[who,t]})}
 function w2(){return lines(W,Array.prototype.slice.call(arguments))}
 function j2(){return lines(J,Array.prototype.slice.call(arguments))}
-function n2(t,fn){return [S&&S.chapter===4?N:"",t,fn]}   /* 第四章還沒改成心聲版 */
+function n2(t,fn){return ["",t,fn]}   /* 短敘述，沒有名牌 */
 /* 第三、四章也用 */
 function hs(x,y,label,ls,w,h){hotspot(x,y,label,function(){say(typeof ls==="function"?ls():ls)},w,h)}
 function cord(d,c){return '<path d="'+d+'" fill="none" stroke="#1a0605" stroke-width="17" stroke-linecap="round" opacity=".5" transform="translate(4 7)"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="13" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#e08e74" stroke-width="2" stroke-dasharray="5 9" opacity=".7"/>'}

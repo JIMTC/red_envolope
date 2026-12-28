@@ -13,7 +13,8 @@ var SAVE=(function(){
       /* 第二章改版（2026-12-26），同上 */
       if(d.point&&d.point.chapter===2&&!(d.point.flags||{}).r4)d.point=null;
       /* 第三章改版（2026-12-27），同上 */
-      if(d.point&&d.point.chapter===3&&!(d.point.flags||{}).r5)d.point=null}
+      if(d.point&&d.point.chapter===3&&!(d.point.flags||{}).r5)d.point=null;
+      if(d.point&&d.point.chapter===4&&!(d.point.flags||{}).r6)d.point=null}
     localStorage.setItem(SAVE_KEY+"_probe","1");localStorage.removeItem(SAVE_KEY+"_probe");
   }catch(e){saveOk=false}
   return d;
@@ -181,7 +182,7 @@ function nextLine(){
   var line=S.dialogueQueue.shift();
   spkEl.textContent=line[0];spkEl.hidden=!line[0];   /* 沒有名字的是短敘述 */
   dlgEl.className="dialogue"+voice(line[0]);
-  spkEl.className="speaker"+(line[0]==="旁白"?" narr":(line[0]==="紙人小孩"?" ghost":/^(程硯秋|白小滿)/.test(line[0])?" guest":""));
+  spkEl.className="speaker"+(line[0]==="紙人小孩"?" ghost":/^(程硯秋|白小滿)/.test(line[0])?" guest":"");
   var who=line[0].split("（")[0],portraitSrc=art((chap().portraits||{})[who]||PORTRAITS[who]);if(line[0].indexOf("門外")>=0||line[0].indexOf("聲音")>=0)portraitSrc="";
   if(portraitSrc){
     var img=$("portraitImg");
@@ -233,10 +234,10 @@ function nextBlack(){
   clearTimeout(blackTimer);blackLock=false;
   if(!blackQueue.length){if($("blackScreen").hidden)return;$("blackScreen").hidden=true;var cb=blackCb;blackCb=null;if(cb)cb();return}
   var line=blackQueue.shift(),o;
-  if(typeof line==="string")line=["旁白",line,null];
+  if(typeof line==="string")line=["",line,null];
   o=line[3]||{};
   $("storySpeaker").textContent=line[0];
-  $("storySpeaker").className="speaker"+(line[0]==="旁白"?" narr":"");
+  $("storySpeaker").className="speaker";
   $("storySpeaker").hidden=!line[0];
   $("blackLine").className="black-line"+voice(line[0]);
   $("blackLine").textContent=line[1];
@@ -501,7 +502,7 @@ function goBack(){
   if(chap().entered)chap().entered();
 }
 $("backBtn").addEventListener("click",function(){
-  if(!isIdle())return;   /* 旁白和演出播放時不換場景 */
+  if(!isIdle())return;   /* 對話和演出播放時不換場景 */
   audio();clickSnd();goBack();
 });
 function goScene(id,push){
