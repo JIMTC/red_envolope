@@ -797,8 +797,12 @@ canvas.glass-fog:focus-visible{outline:2px solid rgba(220,238,255,.85);border-ra
 .rope2{display:block;width:52%;height:52%;margin:30% auto 0}
 .slit2{width:100%;height:100%;background:radial-gradient(ellipse 96% 42% at 50% 45%,transparent 50%,rgba(6,4,3,.96) 94%)}
 .day2{display:block;text-align:center;font-size:21px;letter-spacing:.2em;color:#eadcbc;text-shadow:0 1px 6px #000,0 0 12px #000}
-.caps2{height:100%;display:flex;flex-direction:column;justify-content:flex-start;gap:7px;color:#e6d9b8;font-size:16.5px;text-align:center}.caps2 p{margin:0;padding:4px 8px;background:rgba(8,5,3,.6);animation:over3 .4s both}.caps2 p b{display:block;font-size:13px;color:#c9a76a}
+.caps2{height:100%;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:5px;color:#e6d9b8;font-size:16px;text-align:center}.caps2 p{width:100%;margin:0;padding:4px 8px;background:rgba(8,5,3,.6);animation:over3 .4s both}.caps2 p b{display:block;font-size:13px;color:#c9a76a}
 .sit2{width:100%;height:100%;background-size:333% auto;background-position:47% 74%;-webkit-mask-image:radial-gradient(ellipse 40% 47% at 48% 48%,#000 56%,transparent);mask-image:radial-gradient(ellipse 40% 47% at 48% 48%,#000 56%,transparent);filter:brightness(.6)}
+.caps2 .snd2{width:auto;font-size:15px}
+.story-bg[style*="bg_inside_"]::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 96% 42% at 50% 45%,transparent 50%,rgba(6,4,3,.96) 94%)}
+.slip2{width:100%;height:100%;overflow:hidden}.slip2 img{display:block;width:100%;height:100%;object-fit:contain;animation:slip2 2.4s ease-out both}
+@keyframes slip2{from{transform:translateY(-100%)}to{transform:none}}
 .phone:has(.slit2) .paper-veil{display:none}
 .pad2{display:block;width:100%;height:100%;padding:6%;border-radius:4px;background:linear-gradient(165deg,#b5a478,#8d7a4d);box-shadow:inset 0 0 12px rgba(50,28,10,.5)}
 .look-figure.down2 img{transform:translateY(9%) rotate(7deg)}.look-figure.down2{filter:brightness(.6)}

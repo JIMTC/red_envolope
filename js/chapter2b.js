@@ -149,7 +149,7 @@ function benchUse2(p,t){
   if(s===4){
     if(sel==="blouse"){
       take("blouse");f.blouseOn=true;paperSnd();renderHotspots();
-      say(tale2("cloth",{"她在外面又糊上一層白紙":paperSnd}),function(){f.bs=5;showCloseup("c2bench");renderHotspots()});return;
+      say(tale2("cloth",{"外面再糊一層白紙":paperSnd}),function(){f.bs=5;showCloseup("c2bench");renderHotspots()});return;
     }
     if(sel){dropSel1();say(miss2("cloth",w2("用不上。"),w2("要穿過的。")));return}
     say(w2("要有衣。"));return;
@@ -266,7 +266,7 @@ function mirrorMount2(box,f){
   });
 }
 function writeLetter2(){
-  say(tale2("write",{"把紙揉成一團":paperSnd,"也撕掉了":crackSnd}),function(){
+  say(tale2("write",{"揉成一團":paperSnd,"這一張，也撕了":crackSnd}),function(){
     openDoc("letter",function(){
       say(tale2("wrote").concat(tale2("wipe")),function(){S.flags.letterDone=true;renderHotspots()});
     });
@@ -451,7 +451,7 @@ function walkRoad2(){
 }
 function roadPass2(){
   var f=S.flags;successSnd();
-  say(tale2("pass",{"她把照片翻過來":paperSnd,"神龕的門關上了":mechanismSnd,"還剩一把銅鑰匙":cupSnd}),function(){
+  say(tale2("pass",{"照片翻過來":paperSnd,"神龕的門關上了":mechanismSnd,"還剩一把銅鑰匙":cupSnd}),function(){
     f.roadDone=true;S.inv={};S.selected=null;renderInv();renderProgress();renderHotspots();updateObjective();
   });
 }
@@ -501,13 +501,13 @@ var DAY2=[
   {d:"九月十五，夜裡",s:[SO2,SP2,SW2,[G+"（聲音）","景行，店可以關。人，要活。"],SC2,SL2,["腳步聲，很慢，走遠",stepsSnd2]],auto:true},
   {d:"九月十六",s:[["一整天，沒有開鎖聲",function(){}],["喪鑼聲，外面",funeralSnd],["壓著的哭聲",function(){tone(300,1.1,"sine",.05,240);setTimeout(function(){tone(280,1.2,"sine",.04,220)},900)}]]}
 ];
-function capHtml2(s){return typeof s[1]==="function"?"<p>〔"+s[0]+"〕</p>":"<p><b>"+s[0]+"</b>"+s[1]+"</p>"}
+function capHtml2(s){return typeof s[1]==="function"?'<p class="snd2">〔'+s[0]+"〕</p>":"<p><b>"+s[0]+"</b>"+s[1]+"</p>"}
 function insideView2(f){
   var d=DAY2[f.day||0],h=bx('<div class="slit2"></div>',50,50,102,102);
   if(f.day>=3)h+="";
-  h+=bx('<b class="day2">'+d.d+"</b>",50,16,70,5)+bx('<div class="caps2" id="caps2">'+(f.heard?d.s.map(capHtml2).join(""):"")+"</div>",50,40,82,36);
+  h+=bx('<b class="day2">'+d.d+"</b>",50,16,70,5)+bx('<div class="caps2" id="caps2">'+(f.heard?d.s.map(capHtml2).join(""):"")+"</div>",50,37.5,92,36);
   if(!f.heard)h+=benchBtn("play","聽",50,80);
-  else if(!d.auto)h+=benchBtn("again","再聽一次",50,68)+benchBtn("move","動",28,78)+benchBtn("still","不動",72,78);
+  else if(!d.auto)h+=benchBtn("again","再聽一次",50,69.5)+benchBtn("move","動",28,78)+benchBtn("still","不動",72,78);
   return h;
 }
 function insideMount2(box,f){
@@ -527,16 +527,16 @@ function playDay2(){
     setTimeout(next,voice?2300:1350);
   })();
 }
-function nextDay2(f){f.day++;f.heard=false;showCloseup("c2inside");renderHotspots();playDay2()}
+function nextDay2(f){f.day++;f.heard=false;showCloseup("c2inside");renderHotspots();autosave(true);playDay2()}   /* 播到一半關掉，也從這一天接 */
 function autoDay2(f){
   if(f.day===0){
-    say(tale2("day0",{"她的手指，輕輕動了一下":paperSnd}),function(){nextDay2(f)});return;
+    say(tale2("day0",{"手指，輕輕動了一下":paperSnd}),function(){nextDay2(f)});return;
   }
   S.busy=true;setTimeout(function(){S.busy=false;say(tale2("day4"),function(){nextDay2(f)})},1500);
 }
 function insideArt2(k){$("closeupBg").style.backgroundImage="url('"+art(k)+"')"}
 function answerDay2(mv){
-  var f=S.flags,stiff=mv?[n2("她僵住。")]:[];
+  var f=S.flags,stiff=mv?[n2("身子僵住了。")]:[];
   if(f.day===1){
     if(!mv){say([[CS,"再聽一次。"]],playDay2);return}
     f.moved=1;paperSnd();renderHotspots();say(tale2("day1"),function(){nextDay2(f)});return;
@@ -544,7 +544,7 @@ function answerDay2(mv){
   if(f.day===2){
     $("caps2").innerHTML="";insideArt2("bg_inside_door");
     say(stiff.concat(tale2("day2")),function(){
-      blackSay(black2("sept1","doubleA2",{"慢慢揭下來":{bg:"doubleB2",snd:paperSnd},"他用白布蓋住紙人":{bg:null,snd:stepsSnd2},"轉輪轉了三次":{snd:function(){mechanismSnd();setTimeout(lockSnd2,1500)}}}),function(){nextDay2(f)});
+      blackSay(black2("sept1","doubleA2",{"慢慢揭了下來":{bg:"doubleB2",snd:paperSnd},"白布蓋住紙人":{bg:null,snd:function(){stepsSnd2();setTimeout(mechanismSnd,2000);setTimeout(lockSnd2,3500)}}}),function(){nextDay2(f)});
     });return;
   }
   if(f.day===3){
@@ -562,8 +562,8 @@ function insideEnd2(){
     black2("seventh","shrine2",{"滲出一點紅":{snd:gong}}),
     black2("myHand","inside2"),
     black2("outHand","hand2"),[["","叩。叩。叩。","hand2",{snd:function(){knock(3)},lock:2300}]],black2("outHand2","hand2"),
-    black2("card","front2",{"塞了進來":{snd:paperSnd}}),
-    black2("open","inside2",{"鎖，從外面打開了":{snd:openSnd2},"線鬆了":{bg:null},"她等了三個月":{auto:3400,lock:2600},"他叫了她三個月":{auto:3400,lock:2600},"頭七夜，到了":{auto:3400,lock:2600}})),startEpilogue2);
+    black2("card","front2",{"塞了進來":{snd:paperSnd,over:[['<div class="slip2"><img src="'+B+'item_invitation.png" alt=""></div>',54.5,58,15,9]]}}),
+    black2("open","inside2",{"鎖，從外面打開了":{snd:openSnd2},"線鬆了":{bg:null},"我等了三個月":{auto:3400,lock:2600},"他也叫了我三個月":{auto:3400,lock:2600}})),startEpilogue2);
 }
 
 /* ================= 尾聲：頭七夜 ================= */
@@ -706,11 +706,11 @@ function callName2(){
     blackSay([].concat(
       black2("three","court2",{"十一點三刻":{snd:bell(3),lock:900}}),
       black2("two","shrine2",{"自己浮了起來":{snd:gong},"不行。景行":{bg:"court2"},"來來回回地變":{bg:"shrine2",snd:paperSnd},"一直敲到十二下":{snd:bell(12),lock:2200},"都不動了":{lock:900}}),
-      black2("stairs",null,{"樓梯響了一聲":{snd:function(){creakSnd();stepsSnd2()},lock:1400}}),
-      black2("walkin","walkin2",{"一步一步走進了天井":{lock:900},"紙人抬起手":{bg:"face2",snd:crackSnd,lock:900}}),
+      black2("stairs",null,{"店裡沒有別的人了":{snd:function(){creakSnd();stepsSnd2()},lock:1400}}),
+      black2("walkin","walkin2",{"一個人走進了天井":{lock:900},"它抬起手":{bg:"face2",snd:crackSnd,lock:900}}),
       black2("gu","face2",{"那個被裁掉一半的字":{snd:gong},"我扎不出來":{lock:900}}),
       black2("bow","shrine2",{"人，要活":{lock:900}}),
-      black2("ash","court2",{"最後響了一聲":{snd:gong,lock:1200},"沒有被風吹走":{lock:900}})),function(){
+      black2("ash","court2",{"一起化成了灰":{snd:gong,lock:1200},"沒有被風吹走":{lock:900}})),function(){
       f.debtPaid=true;go2("courtyard");renderInv();updateObjective();
     });
   });
