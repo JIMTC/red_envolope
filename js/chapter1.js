@@ -1,6 +1,6 @@
 "use strict";
 /* ================= 第一章〈喜帖〉（2026-12-25 改版） =================
-   台詞以 docs/第一章_新版劇本與謎題流程.md 為準；標 [增] 的句子是接操作時補的，
+   台詞以 docs/第一章_心聲版逐句劇本.md 為準；標 [增] 的句子是接操作時補的，
    列在 docs/劇本修正清單.md。
    2026-12-25 試玩後修訂：抽屜、白燭、閣樓、竹竿改為看得見過程的操作。
    地點：前鋪 shop、櫃檯後面 front、夜街 street、靈堂 hall、師傅的房間 master、
@@ -194,6 +194,8 @@ function turnHead(f){
 function powderPack(c){return '<svg viewBox="0 0 120 80" preserveAspectRatio="none" aria-hidden="true"><path d="M4 46L46 6L116 30L78 76Z" fill="#94835a" stroke="#1a1009" stroke-width="4"/><path d="M46 6L58 42L4 46M58 42L116 30M58 42L78 76" stroke="#4b3d22" stroke-width="2" fill="none"/><path d="M28 48Q42 22 62 26Q86 26 92 44Q64 64 28 48Z" fill="'+c+'" stroke="#1c0705" stroke-width="3"/></svg>'}
 /* 天井的守夜小孩：站在牆角的地上；cx、cy 是鬆開的那隻手 */
 var CHILD1={x:46.5,y:67.6,w:12,h:17.6,cx:51.4,cy:70.8};
+/* 額頭上的字條，字跟著圖一起縮放 */
+var KID_NOTE='<svg viewBox="0 0 50 90" preserveAspectRatio="none" aria-hidden="true" style="display:block;width:100%;height:100%;transform:rotate(3deg)"><path d="M1 1H49V89H1Z" fill="#a8935f" stroke="#4f3f20" stroke-width="2"/><g font-family="Noto Serif TC,serif" font-weight="900" font-size="16" fill="#5a120c" text-anchor="middle">'+"給糖不給命".split("").map(function(c,i){return '<text x="25" y="'+(18+i*16.5)+'">'+c+"</text>"}).join("")+"</g></svg>";
 function sceneItemsCh1(f){
   var h="",s=S.scene;
   if(has("candleLit"))h+=sceneItem('<div class="warm-glow"></div>',50,96,150,58,"glowbox");   /* 燭在身上，光跟著走 */
@@ -216,7 +218,7 @@ function sceneItemsCh1(f){
   }
   if(s==="hall")h+=it1(artImg("scene_mooncake"),40.5,73.6,14.5,4.9,"cake")+it1('<b class="couplet">一生紙上渡人</b>',72.5,26,7,28)+it1('<b class="couplet">半句口中無他</b>',28.5,26,7,28);
   if(s==="courtyard"){
-    h+=it1(artImg(f.childDone?"scene_child":"scene_child_hold"),CHILD1.x,CHILD1.y,CHILD1.w,CHILD1.h,"kid1");
+    h+=it1(artImg(f.childDone?"scene_child":"scene_child_hold"),CHILD1.x,CHILD1.y,CHILD1.w,CHILD1.h,"kid1")+it1(KID_NOTE,CHILD1.x+.1,CHILD1.y-7.85,2.2,2.2);
     if(!f.wellDone)h+=it1('<i class="well-glint"></i>',28,83.4,3.4,1.7,"glowbox");
     if(f.poleOut&&!f.bambooJoined)h+=it1(poleSet(f),70,66.6,25,3.4);
     h+=f.trapOpen?it1(SCENE_ITEM_ART.trapdoorOpen,55,84.6,15,8.1,"trapdoor-item"):it1(SCENE_ITEM_ART.trapdoor,55,85,15,6.8,"trapdoor-item");
@@ -269,11 +271,11 @@ function hsFront(f){
 /* 還沒讀剪報就先看到帳單：只說帳單上寫的事 */
 function billTalk(){
   var a=tale1("bill");if(docRead("news"))return a;
-  return a.slice(0,3).concat([["旁白","他往下看。逾期不還，所救八人，照數收回。"],["陸景行","他借了二十年的命，去換八個人。"],["陸景行","八個人，二十年。這筆帳，是怎麼算的？"]],a.slice(7));
+  return a.slice(0,3).concat(tale1("billOnly"),a.slice(7));
 }
 function hsStreet(f){
   hs1(64,45,"店門",function(){dropSel1();go1("front")},29,34);
-  hs1(38.5,40,"尋人啟事",read1("notice",function(){say(tale1("notice",{"有人收了一把傘":umbrellaSnd}))}),17,16);
+  hs1(38.5,40,"尋人啟事",read1("notice",function(){say(tale1("notice").concat(tale1("notice2",{"收傘的聲音就在耳邊":umbrellaSnd})))}),17,16);
   hs1(69.7,48.8,"門板上的濕印",tell1("marks"),12.8,5.2);
   hs1(91,46,"對街的店",tell1("tofu"),18,40);
   hs1(72,29,"白燈籠",function(){dropSel1();enterCloseup("lantern")},20,17);
@@ -300,7 +302,7 @@ function hsMaster(f){
     if(docRead("diary")&&!f.memLantern){f.memLantern=true;memLantern();return}
     say(f.memLantern?j1("被子疊得像刀切的。"):seenT1("bed"));
   },56,18);
-  hs1(19,57,"枕頭底下的紙",read1("diary",function(){say(tale1("diary",{"輕輕碰了一下桌面":cupSnd}))}),28,16);
+  hs1(19,57,"枕頭底下的紙",read1("diary",function(){say(tale1("diary").concat(tale1(docRead("bill")?"diaryBill":"diaryNew"),tale1("diary2",{"……師傅？":cupSnd})))}),28,16);
   hs1(49.5,48.5,"茶杯",talk1(function(){return seenT1(docRead("diary")?"tea2":"tea")}),10,8);
   hs1(65,49.5,"藥包",tell1("drug"),18,7);
   hs1(33,25.5,"牆上的剪報",read1("news",function(){say(tale1("news"))}),20,18);
@@ -559,7 +561,7 @@ function examinePowder(i){
       if(p.no){failSnd();say(j1.apply(null,p.no));return}
       f.sugarDone=true;f.sugarTaken=true;renderHotspots();renderProgress();
       takeIntoInventory("sugar",1,20.5,82.5,function(){
-        say(tale1("sugar"),updateObjective);
+        say(tale1("sugar").concat(tale1(f.childSeen?"sugarHeard":"sugarNew")),updateObjective);
       });
     });
   }
@@ -781,7 +783,7 @@ function doubleFace(){
     S.busy=true;showCloseup("double");renderHotspots();tone(92,2.2,"sine",.12,70);
     setTimeout(function(){
       S.busy=false;renderProgress();
-      say(tale1("putDone",{"往前傾了一點":function(){$("closeupBg").classList.add("lean");noiseBurst(.2,.1,1400)}}));
+      say(tale1("putDone",{"往前傾了一點":function(){$("closeupBg").classList.add("lean");noiseBurst(.2,.1,1400)}}).concat(j1(docRead("manual")?"三樣都到齊了。它站得住。不用再綁了。":"……它自己站得住。那這條繩子，不用再綁了。")));
     },2300);
   });
 }
@@ -881,6 +883,12 @@ function takePole(){
 function childPuzzle(){
   var f=S.flags;
   if(f.childDone){dropSel1();return}
+  /* 第一次點，不管手上選了什麼，先聽它開口；說完再做選取的反應 */
+  if(!f.childSeen){
+    f.childSeen=true;
+    say(tale1("kid").concat([["陸景行（心聲）",f.sugarDone?"只認甜的……師傅那句話，原來不是說笑。":"師傅說過，它不認人，只認甜的。我一直當他在說笑。"]],tale1("kid2")),function(){if(S.selected)childPuzzle()});
+    return;
+  }
   if(S.selected==="sugar"){
     S.selected=null;f.childDone=true;take("sugar");renderInv();renderProgress();
     var anim=$("useAnim");
@@ -898,19 +906,12 @@ function childPuzzle(){
   if(S.selected){
     var wrong=S.selected;S.selected=null;renderInv();
     if(wrong==="invitation")
-      say([["紙人小孩","紅的。不甜。"],
-           ["陸景行","紅的不等於甜的。……你倒是分得很清楚。"]]);
+      say(tale1("kidCard"));
     else
-      say([["紙人小孩","不要。不要。"],
-           ["陸景行","看都不看。它只認甜的。"]]);
+      say(tale1("kidOther"));
     return;
   }
-  if(!f.childSeen){
-    f.childSeen=true;
-    say(tale1("kid"));
-    return;
-  }
-  say([["紙人小孩","不給。不給命。"],["陸景行","它不要錢，它要甜的。規矩倒是守得很死。"]].slice(f.kidNo?1:0));
+  say(tale1("kidNo",null,f.kidNo?2:0));
   f.kidNo=true;
 }
 function wellPuzzle(){
@@ -1319,7 +1320,7 @@ function startCh1(skipIntro){
   blackSay(black1("op1","town1").concat(black1("op2","dusk"),black1("op3","enter"),black1("op4","town1")),function(){
     knockSequence(function(){
       f.invitationDropped=true;updateObjective();
-      say(tale1("knock").concat(tale1("card",{"門縫底下，露出一點紅":function(){renderHotspots()}})));
+      say(tale1("knock").concat(tale1("card",{"從門縫底下長進來":function(){renderHotspots()}})));
     });
   });
 }

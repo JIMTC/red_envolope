@@ -173,11 +173,14 @@ function say(lines,onEnd){
   $("phone").classList.add("dialogue-open");nextLine();
 }
 var PORTRAITS={"陸景行":"portrait_jingxing","蘇挽月":"portrait_wanyue","顧長生":"portrait_gu","紙人小孩":"portrait_child","紙人新娘":"portrait_bride","程硯秋":"portrait_cheng","白小滿":"portrait_bai"};
+/* 短敘述和心聲的字和說出口的話不同，一眼分得出來 */
+function voice(w){return !w?" telling":w.indexOf("心聲")>=0?" thinking":""}
 /* 台詞格式：[說話者, 文字, 顯示時執行的函式(可省略)]。「蘇挽月（心聲）」會用蘇挽月的立繪 */
 function nextLine(){
   if(!S.dialogueQueue.length){if(dlgEl.hidden)return;dlgEl.hidden=true;$("portrait").hidden=true;$("phone").classList.remove("dialogue-open");S.busy=false;var cb=S.onDialogueEnd;S.onDialogueEnd=null;if(cb)cb();return}
   var line=S.dialogueQueue.shift();
-  spkEl.textContent=line[0];
+  spkEl.textContent=line[0];spkEl.hidden=!line[0];   /* 沒有名字的是短敘述 */
+  dlgEl.className="dialogue"+voice(line[0]);
   spkEl.className="speaker"+(line[0]==="旁白"?" narr":(line[0]==="紙人小孩"?" ghost":/^(程硯秋|白小滿)/.test(line[0])?" guest":""));
   var who=line[0].split("（")[0],portraitSrc=art((chap().portraits||{})[who]||PORTRAITS[who]);if(line[0].indexOf("門外")>=0||line[0].indexOf("聲音")>=0)portraitSrc="";
   if(portraitSrc){
@@ -235,6 +238,7 @@ function nextBlack(){
   $("storySpeaker").textContent=line[0];
   $("storySpeaker").className="speaker"+(line[0]==="旁白"?" narr":"");
   $("storySpeaker").hidden=!line[0];
+  $("blackLine").className="black-line"+voice(line[0]);
   $("blackLine").textContent=line[1];
   var bg=line[2];
   if(bg&&bg!==blackBg){
