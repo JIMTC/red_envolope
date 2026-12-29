@@ -266,7 +266,6 @@ function laneMount3(box,f){
   },{swap:true});
   onAct(box,"push",function(){
     dropSel1();
-    if(!f.pinned){say(w3("不知道它平常怎麼站，換了也不知道對不對。"));return}
     var o=f.bear.join("");knockHit();
     if(o!=="0123"){
       var swap=o==="1032";if(swap)move3("tilt3");else shakeEl("#sedan3");
@@ -279,7 +278,7 @@ function laneMount3(box,f){
 }
 function move3(cls){var e=$("sedan3");if(!e)return;e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);noiseBurst(.4,.14,600)}
 function laneTurn3(){
-  var f=S.flags;f.laneDone=true;autosave(true);function st(n){return function(){for(var i=0;i<n;i++)setTimeout(function(){noiseBurst(.16,.16,700)},i*620)}}
+  var f=S.flags;f.laneDone=true;if(S.inv.drawings)take("drawings");autosave(true);function st(n){return function(){for(var i=0;i<n;i++)setTimeout(function(){noiseBurst(.16,.16,700)},i*620)}}
   blackSay(black3("laneOk","lane3",{"背後響起了腳步聲":{snd:st(1),lock:700},"一步。一步。":{snd:st(4),lock:1800}},"背後響起了腳步聲","巷子空了"),function(){
     renderProgress();S.view=null;S.history=[];go3("lane");
     say(tale3("laneOk",null,"巷子空了"),walkHome3);
