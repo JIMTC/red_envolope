@@ -19,8 +19,8 @@ var PULL5=[
 ];
 var PANS5=[1,0,0,1,1];
 function pullView5(f){
-  var n=(f.pl||[]).length,h=ci1(strands5(),50,50,42,14,"flat3")+ci1('<div class="slv5"></div>',24,60,20,9,"flat3");
-  h+=ci1('<b class="sign3">左</b>',29,40,6,3.2,"flat3")+ci1('<b class="sign3">右</b>',29,63,6,3.2,"flat3");
+  var n=(f.pl||[]).length,h=ci1(strands5(),51,51,72,14,"flat3")+ci1('<div class="slv5"></div>',13,57.5,20,9,"flat3");
+  h+=ci1('<b class="sign3">左</b>',51,41,6,3.2,"flat3")+ci1('<b class="sign3">右</b>',51,61.5,6,3.2,"flat3");
   h+=ci1('<div class="base4">第 '+Math.min(5,n+1)+" 次</div>",50,20,30,4,"flat3");
   if(f.plOld)h+=ci1('<div class="base4 old5">上一輪　'+f.plOld.map(function(v,i){return CN4[i+1]+(v?"跟":"停")}).join("　")+"</div>",50,25,90,4,"flat3");
   h+=benchBtn("letter","懷裡的信",50,30.5)+benchBtn("slow","慢慢再看一次",50,70)+benchBtn("go","跟著走",27,79)+benchBtn("stay","站著不動",73,79);
@@ -59,33 +59,33 @@ TALE5.let5=["J不用看也背得出來。……還是看一下。"];
 
 /* ================= 紙渡口、船【陸景行】 ================= */
 function riverHs5(f){
-  if(f.meOk){hs3(50,40,"河底的大路",function(){dropSel1();go5("boff")},24,34);return}
-  hs3(46,56,"竹篷船",function(){
+  if(f.meOk){hs3(62,37,"河底的大路",function(){dropSel1();go5("boff")},32,28);return}
+  hs3(54,47,"竹篷船",function(){
     dropSel1();if(f.boatIn){go5("bboat");return}
     say(tale5("river",{"我踩上船板":dropSnd,"還是撞到了":knockHit},"我踩上船板"),function(){f.boatIn=true;go5("bboat")});
-  },56,20);
-  hs3(30,84,"墨水的河",tell5("ink"),50,12);
+  },36,22);
+  hs3(82,44,"墨水的河",tell5("ink"),18,20);
 }
 function boatItems5(f){
   var h="";
-  if(!f.shirtOff)h+=si3(artImg("scene_patch_shirt"),28,56.5,19,8,"take");else h+=si3(artImg("scene_patch_shirt"),44,66,13,5.4,"flat3");
-  if(f.flip&&!f.meOk)h+=si3('<div class="crb5"><b>景行</b></div>',28,60,24,8,"flat3");
-  h+=si3('<div class="wood5">八月三日<br>上　油</div>',82,44,13,8,"flat3");
-  if(!f.coal)h+=si3(artImg("item_charcoal"),74,77.6,8,3.4,"take");
+  if(!f.shirtOff)h+=si3(artImg("scene_patch_shirt"),31,61.5,22,9,"take");else h+=si3(artImg("scene_patch_shirt"),48,76,13,5.4,"flat3");
+  if(f.flip&&!f.meOk)h+=si3('<div class="crb5"><b>景行</b></div>',31,63,28,9,"flat3");
+  h+=si3('<div class="wood5">八月三日<br>上　油</div>',84,54,12.5,10,"flat3");
+  if(!f.coal)h+=si3(artImg("item_charcoal"),74,77.6,12,6,"take coal6");
   h+=si3('<i class="rosb4 on4"></i>',50,81,16,4.6,"flat3")+sign4("寫名字",50,85.6);
   return h;
 }
 function boatHs5(f){
-  hs3(28,58,f.shirtOff?"搖籃":"搖籃和小衣服",function(){
+  hs3(31,63,f.shirtOff?"搖籃":"搖籃和小衣服",function(){
     dropSel1();
     if(f.flip){view5("c5crad");return}
     if(!f.crSeen){f.crSeen=true;say(tale5("cradle"));return}
     if(!f.shirtOff){say(tale5("shirt"),function(){f.shirtOff=true;threadSnd();renderHotspots()});return}
     f.flip=true;dropSnd();view5("c5crad");say(tale5("flip"),renderHotspots);
-  },30,16);
-  hs3(82,45,"船尾的木牌",function(){dropSel1();toast("八月三日　船板、搖籃，一起上油。");var t=f.told||{};if(!t.wood)say(seenT5("wood"));else say([n2("八月三日。船板、搖籃，一起上油。")])},18,14);
+  },44,22);
+  hs3(84,54,"船尾的木牌",function(){dropSel1();toast("八月三日　船板、搖籃，一起上油。");var t=f.told||{};if(!t.wood)say(seenT5("wood"));else say([n2("八月三日。船板、搖籃，一起上油。")])},16,16);
   if(!f.coal)hs3(74,77.6,"船板的裂縫",function(){dropSel1();say(tale5("crack"),function(){f.coal=true;renderHotspots();pick5("charcoal5",74,77,renderHotspots)})},20,7);
-  hs3(64,69.5,"船板",deck5,40,8);
+  hs3(64,69.5,"船板",deck5,40,7);
   hs3(50,82.5,"攤開的名冊，寫名字",name5,24,9);
   hs3(20,35,"篷外的河",tell5("ink"),24,20);
   if(f.rubOk)hs3(50,66,"握筆，寫名字",function(){view5("c5me")},90,40);
@@ -108,8 +108,8 @@ function try5(cb){
 function badRub5(){noiseBurst(.5,.1,2200);playUseAnimation('<div class="fade5n coal5">景行</div>',"wrap5",1500,function(){say(miss2("rub",j2("留不住。"),w2("看油。先刻字，還是先上油？")))})}
 function cradView5(f){
   var c=f.rubP||0;
-  return tg1("bd",46,44,48,44,"搖籃底板，刻著景行",'<div class="carve5'+(f.oil?" oil5":"")+'"><b>景</b><b>行</b></div>')+(f.rubOk?ci1('<div class="rubp5"><b>景</b><b>行</b></div>',46,44,44,42,"flat3"):"")+
-    (f.rubOk?"":benchBtn("oil","用提燈照",30,81)+benchBtn("rub","鋪上名冊，拓下來",68,81));
+  return tg1("bd",46,44,48,44,"搖籃底板，刻著景行",'<div class="carve5'+(f.oil?" oil5":"")+'">'+(f.rubOk?"":"<b>景</b><b>行</b>")+"</div>")+(f.rubOk?ci1('<div class="rubp5"><b>景</b><b>行</b></div>',46,44,44,42,"flat3"):"")+
+    (f.rubOk?"":benchBtn("oil","用提燈照",26,81)+benchBtn("rub","鋪上名冊，拓下來",68.5,81));
 }
 function cradMount5(box,f){
   function lamp(){f.oil=true;creakSnd();renderCloseupItems();say([n2("刻痕裡面，也有一層發亮的桐油。")])}
@@ -135,15 +135,15 @@ function cradMount5(box,f){
   onAct(box,"oil",function(){dropSel1();lamp()});onAct(box,"rub",function(){dropSel1();rub()});
 }
 /* 兩雙手：他握筆，她把手放上來 */
-var ME5={k:"me",chars:"陸景行",at:function(i){return [27,34+i*15,25]},lock:function(){
+var ME5={k:"me",chars:"陸景行",at:function(i){return [27,33.8+i*10.2,18.5]},lock:function(){
   var f=S.flags;if(!f.hold)return true;if(f.hold===2)return false;
   if(!S.busy){$("closeupBg").classList.remove("knk4");void $("closeupBg").offsetWidth;$("closeupBg").classList.add("knk4");noiseBurst(.3,.1,2600);if(!f.aloneSaid){f.aloneSaid=true;say(w2("我在旁邊。"))}}return true;
 },step:function(i,last){if(last)meDone5()}};
 function meView5(f){
-  var h=ci1('<div class="carve5 pg5"><b></b><b>景</b><b>行</b></div>',27,49,30,45,"flat3")+traceHtml5(f,ME5);
+  var h=ci1('<div class="carve5 pg5"><b></b><b>景</b><b>行</b></div>',27,44,30,30.6,"flat3")+traceHtml5(f,ME5);
   if(f.meOk)return h;
-  if(!f.hold)h+=pc1("jh",face5("portrait_jingxing","景行的手"),57,83,20,12,"陸景行的手")+pc1("wh",face5("portrait_wanyue_paper","挽月的手"),79,83,20,12,"蘇挽月的手")+tg1("pen",64,56,44,36,"筆","");
-  else if(f.hold===1)h+=tg1("pen",64,56,44,36,"他握筆的手","")+pc1("wh",face5("portrait_wanyue_paper","挽月的手"),78,83,20,12,"蘇挽月的手");
+  if(!f.hold)h+=pc1("jh",face5("portrait_jingxing","景行的手"),57,79,20,12,"陸景行的手")+pc1("wh",face5("portrait_wanyue_paper","挽月的手"),79,79,20,12,"蘇挽月的手")+tg1("pen",64,56,44,36,"筆","");
+  else if(f.hold===1)h+=tg1("pen",64,56,44,36,"他握筆的手","")+pc1("wh",face5("portrait_wanyue_paper","挽月的手"),78,79,20,12,"蘇挽月的手");
   return h;
 }
 function meMount5(box,f){
@@ -178,15 +178,15 @@ function offItems5(f){
   var h="";
   if((f.fmOn||f.offIn)&&!f.pinOk)h+=si3(artImg("scene_false_mother"),46,58,24,40,"");
   if(f.pinOk)h+=si3(fig4("portrait_qing_book","50% 12%"),70,50,34,50,"lite2");
-  if(f.pinOk)h+=si3('<i class="seam5"></i>',66,24,3,28,"glowbox");
+  if(f.pinOk)h+=si3('<i class="seam5"></i>',64,32,3,30,"glowbox");
   return h;
 }
 function offHs5(f){
-  if(f.pinOk){hs3(66,22,"紙牆",function(){view5("c5wall")},22,18);hs3(70,48,QH,function(){view5("c5wall")},22,28);return}
+  if(f.pinOk){hs3(62,30,"紙牆",function(){view5("c5wall")},22,18);hs3(70,48,QH,function(){view5("c5wall")},22,28);return}
   hs3(46,58,"站著的人",stand5,18,40);
-  hs3(68,41,"坐著的人",sit5,20,22);
+  hs3(71,53,"坐著的人",sit5,20,22);
   hs3(22,74,"空著的桌子",tell5("desks"),34,16);
-  hs3(82,72,"空著的桌子",tell5("desks"),20,16);
+  hs3(84,76,"空著的桌子",tell5("desks"),20,18);
 }
 function stand5(){
   var f=S.flags,sel=S.selected;dropSel1();
@@ -213,12 +213,12 @@ function penMount5(box,f){
   onAct(box,"no",function(){f.penAsk=false;S.view=null;S.history=[];hideCloseup();renderHotspots();say([n2("她還是笑著，手一直伸著，沒有放下來。")],updateObjective)});
 }
 function pinIn5(){
-  blackSay(black5("pinIn","back5",{"我把簪子插回去":{over:[[artImg("item_hairpin"),50,34,30,13]],snd:cupSnd,lock:600}}).concat(black5("mother","mhand5",{"身後有紙落地":{bg:"off5",snd:paperSnd,lock:600}}),black5("eight","off5",{"我把名冊攤在":{over:[['<div class="ros11 r55">'+KID5.map(function(a){return "<span>"+a[0]+"</span>"}).join("")+"</div>",50,40,70,24]]},"景行站在門邊":{over:null}}),black5("wall","off5",{"聲音從她背後":{snd:two5,lock:1200},"娘。兩下，是人":{snd:two5}})),function(){
+  blackSay(black5("pinIn","back5",{"我把簪子插回去":{over:[[artImg("item_hairpin"),35,43,28,12]],snd:cupSnd,lock:600}}).concat(black5("mother","mhand5",{"身後有紙落地":{bg:"off5",snd:paperSnd,lock:600}}),black5("eight","off5",{"我把名冊攤在":{over:[['<div class="ros11 r55">'+KID5.map(function(a){return "<span>"+a[0]+"</span>"}).join("")+"</div>",50,40,70,24]]},"景行站在門邊":{over:null}}),black5("wall","off5",{"聲音從她背後":{snd:two5,lock:1200},"娘。兩下，是人":{snd:two5}})),function(){
     var f=S.flags;take("hairpin5");f.pinOk=true;f.q9=true;S.scene="boff";S.history=[];setSceneBg();view5("c5wall");S.history=[];renderHotspots();renderProgress();updateObjective();
   });
 }
 /* 紙牆：她把手放上去，沿著紙縫往下 */
-var WALL5={k:"wl",x:50,y0:28,y1:76,w:26,h:16,label:"她的手，沿著紙縫往下",cls:"seaml5",tick:crackSnd,html:'<i class="dot5"></i>',done:function(){wallOpen5()}};
+var WALL5={k:"wl",x:49,y0:28,y1:76,w:26,h:16,label:"她的手，沿著紙縫往下",cls:"seaml5",tick:crackSnd,html:'<i class="dot5"></i>',done:function(){wallOpen5()}};
 function wallView5(f){
   if(f.wlOn)return slideHtml5(f,WALL5);
   return tg1("wall",50,44,50,56,"紙牆",'')+pc1("qing",face5("portrait_qing_book","沈青蘅"),50,79,24,14,QH);
@@ -240,28 +240,28 @@ function wallOpen5(){
 function men5(f){return [["gu",G,"portrait_gu_flower",60,58,24,38],["qing",QH,f.q10?"portrait_qing_free":"portrait_qing_book",41,59,24,37],["jing",J,"portrait_jingxing",15,79,25,29],["wan",W,"portrait_wanyue_paper",87,79,25,29]]}
 function hallItems5(f){
   var h="";
-  if(!f.card5)h+=si3('<i class="call5"></i>',28,30,12,13,"glowbox");
+  if(!f.card5)h+=si3('<i class="call5"></i>',14.3,28,10.5,15,"glowbox");
   men5(f).forEach(function(m){h+=si3(fig4(m[2],m[0]==="jing"?"50% 4%":"50% 12%"),m[3],m[4],m[5],m[6],"lite2"+(f.who===m[0]?" who5":""));
-    if(f.q10)h+=sign4(m[1],m[3],Math.min(91,m[4]+m[6]*.4))});
-  if(f.q10)h+=si3('<div class="cal4"><b>'+(f.calOk?"十月":"九月")+"</b><i>"+(f.calOk?"六":"十六")+"</i></div>",40,30,7,8.5,"flat3");
-  if(f.eyes)h+=si3('<i class="eye5"></i><i class="eye5 b"></i>',78,40,12,3,"flat3");
-  if(f.letOk)h+=si3('<div class="torn5"><i></i><i></i><i></i></div>',50,76,14,4,"flat3");
+    if(f.q10)h+=sign4(m[1],Math.max(18,Math.min(82,m[3])),Math.min(88.6,m[4]+m[6]*.4))});
+  if(f.q10)h+=si3('<div class="cal4"><b>'+(f.calOk?"十月":"九月")+"</b><i>"+(f.calOk?"六":"十六")+"</i></div>",32,30,8,9,"flat3");
+  if(f.eyes)h+=si3('<i class="eye5"></i>'.repeat(4),77,38.2,14,4,"flat3");
+  if(f.letOk)h+=si3('<div class="torn5"><i></i><i></i><i></i></div>',67,84,14,4,"flat3");
   return h;
 }
 function hallHs5(f){
   if(!f.q10){
-    hs3(28,30,"牆上的喜帖",function(){view5("c5card");if(!f.card5)cardFirst5()},16,16);
-    hs3(40,30,"月份牌",[["","九月十六。後面還厚厚一疊，一張也沒有撕。"]],9,11);
+    hs3(14,29,"牆上的喜帖",function(){view5("c5card");if(!f.card5)cardFirst5()},16,16);
+    hs3(32,30,"月份牌",[["","九月十六。後面還厚厚一疊，一張也沒有撕。"]],9,11);
     hs3(26,64,"椅子",tell5("chairs"),14,14);hs3(76,66,"椅子",tell5("chairs"),12,10);
     hs3(80,44,"喜偶",tell5("hdoll"),22,24);
     hs3(60,52,G,has("roster5")||!f.card5?tell5("hgu"):function(){view5("c5card")},14,26);
     hs3(41,55,QH,tell5("hqing"),14,30);
     return;
   }
-  hs3(40,30,"月份牌",function(){if(f.calOk){say([n2("十月六日。")]);return}view5("c5cal")},10,12);
+  hs3(32,30,"月份牌",function(){if(f.calOk){say([n2("十月六日。")]);return}view5("c5cal")},10,12);
   hs3(54,37,"店門",guests5,12,14);
   hs3(80,43,"喜偶",dolls5,22,18);
-  men5(f).forEach(function(m){hs3(m[3],m[4],m[1]+(f.who===m[0]?"，已經請過來了":""),function(){who5(m[0])},m[0]==="jing"||m[0]==="wan"?20:15,m[0]==="jing"||m[0]==="wan"?20:28)});
+  men5(f).forEach(function(m){hs3(m[3],m[4]+(m[4]>70?4:0),m[1]+(f.who===m[0]?"，已經請過來了":""),function(){who5(m[0])},m[0]==="jing"||m[0]==="wan"?20:15,28)});
 }
 function cardFirst5(){
   var f=S.flags;f.side=1;
@@ -394,8 +394,8 @@ function dolls5(){
   if(no){say(miss2("eye",g5(no),q5("我們那天，為什麼沒有辦成？一樣一樣想。")));return}
   view5("c5eyes");S.history=[];updateBack();if(!(f.told||{}).eyeA){f.told=f.told||{};f.told.eyeA=1;say(tale5("eyes",null,0,"手，穩"))}
 }
-var EYE5=[[27.5,27],[35.5,27],[62.5,39.5],[70,39.5]];
-function eyesView5(f){var e=f.ey||[];return EYE5.map(function(p,i){return tg1("e"+i,p[0],p[1],8,6,(i<2?"新郎":"新娘")+"的眼睛",'<div class="eyeb5'+(e[i]?" on5":"")+'"></div>')}).join("")}
+var EYE5=[[29.7,34.8],[42,36.2],[59,43],[68.8,42]];
+function eyesView5(f){var e=f.ey||[];return EYE5.map(function(p,i){return tg1("e"+i,p[0],p[1],11,6,(i<2?"新郎":"新娘")+"的眼睛",'<div class="eyeb5'+(e[i]?" on5":"")+'"'+(e[i]?' style="background-image:url('+art("cu_dolls_eyes")+");background-position:"+(p[0]-5.5)/89*100+"% "+(p[1]-3)/94*100+'%"':"")+'></div>')}).join("")}
 function eyesMount5(box,f){
   wirePieces(box,function(p,t){
     dropSel1();var e=f.ey=f.ey||[0,0,0,0],i=+t.slice(1);if(f.eyes||e[i])return;
@@ -461,7 +461,7 @@ function ritCard5(f){
 }
 function ritView5(f){
   var r=f.rs||0,h=ci1('<div class="base4 stp5">'+(r<7?RIT5[r]:"")+"</div>",50,r===6?12:11,90,4,"flat3");
-  if(r===6)return h+tg1("door",50,42,50,46,"店門，四個舊的釘孔","")+pc1("card",'<div class="card5 rit5 mini5"><b>十二月六日</b><p>陸景行</p><p>蘇挽月</p></div>',50,80,28,16,"喜帖");
+  if(r===6)return h+tg1("door",52,49,48,42,"店門，四個舊的釘孔","")+pc1("card",'<div class="card5 rit5 mini5"><b>十二月六日</b><p>陸景行</p><p>蘇挽月</p></div>',50,77.8,27,15,"喜帖");
   h+=tg1("paper",50,41,62,50,"喜帖",ritCard5(f));
   if(r===0)h+=ci1('<i class="ringd5"></i>',21,79,25,14,"flat3")+'<button class="bp stick5" aria-label="墨條，在碟子裡轉三圈" style="'+stickPos5((f.ga||0))+'"><i></i></button>';
   if(r===1)h+=slideHtml5(f,DRY5);
@@ -492,7 +492,7 @@ function ritMount5(box,f){
     if(r===5&&t==="paper"){paperSnd();f.turnC=true;box.querySelector('[data-target="paper"]').classList.add("flipc5");after3(700,function(){box.querySelector('[data-target="paper"]').innerHTML='<div class="card5 rit5"></div>';Array.prototype.forEach.call(box.querySelectorAll(".done5"),function(e){e.style.opacity=0});ritNext5(tale5("back"))});return}
     if(r===6&&p==="card"&&t==="door"){
       f.rs=7;f.stuck=true;knockHit();[250,500,750].forEach(function(ms){setTimeout(knockHit,ms)});renderCloseupItems();
-      box.insertAdjacentHTML("beforeend",ci1('<div class="card5 rit5"><b>十二月六日</b><p>新郎　陸景行</p><p>新娘　蘇挽月</p></div>',50,42,44,40,"flat3"));
+      box.insertAdjacentHTML("beforeend",ci1('<div class="card5 rit5"><b>十二月六日</b><p>新郎　陸景行</p><p>新娘　蘇挽月</p></div>',52,48.5,39,35.5,"flat3"));
       after3(1200,function(){say(tale5("stick"),function(){S.view=null;S.history=[];go5("shop");say(tale5("kid5",null,0,"我把那包喜糖"),function(){renderHotspots();updateObjective()})})});
     }
   });
@@ -517,7 +517,7 @@ function grind5(box,f){
 function end5(){
   var cd='<div class="card5 rit5"><b>十二月六日</b><p>新郎　陸景行</p><p>新娘　蘇挽月</p></div>';
   blackSay(black5("end","step5",{"身後，紙響了一聲":{bg:"sun5",snd:paperSnd,lock:500},"架子上的紙人":{bg:"bow5",snd:creakSnd},"我們走出去":{bg:"step5"},"街口的鐘敲了十下":{bg:"morn5",snd:function(){for(var i=0;i<5;i++)setTimeout(bell5,i*420)}}}).concat([
-    ["","","shut5",{over:[[cd,50,42,44,40]],snd:function(){doorOpenSnd();windGust(2)},lock:2200,auto:2300}],
+    ["","","shut5",{over:[[cd,52,48.5,39,35.5]],snd:function(){doorOpenSnd();windGust(2)},lock:2200,auto:2300}],
     ["","","lift5",{snd:function(){windGust(1.6);paperSnd()},lock:1700,auto:1800}],
     ["","","blank5",{lock:5000,auto:5000}],
     ["","〈退帖〉完。",null,{lock:900}],
