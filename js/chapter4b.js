@@ -369,12 +369,13 @@ function lampsMount4(box,f){
   });
 }
 /* 後半：第八盞 */
-var GROOVE4=[[29,37],[28.5,41.5],[36,45],[50,46.5],[63.5,45],[71.5,41.5],[71,37]];
+/* 燈座圖上七道淺槽的外端和內端 */
+var GROOVE4=[[25.7,36.9,45,36.9],[27.5,41.6,45.6,38.1],[34.4,46.3,46.2,39.6],[49.8,48.3,50,39.9],[65.3,46.3,53.6,39.4],[72.4,41.7,54.5,38],[73.9,36.9,55,36.9]];
 function eightView4(f){
   var wk=f.wk||[],h="",all=wk.length===7&&lit4(wk.map(function(v){return v===2}))===7;
   h+=tg1("long",12,60,14,18,"長明燈",artImg("scene_long_lamp"))+ci1('<div class="base4 b84">陸景行。未滿月，無芯，不計筆。</div>',50,68,60,4,"flat3");
-  GROOVE4.forEach(function(g,i){h+=tg1("g"+i,g[0],g[1],11,6.4,"第"+CN4[i+1]+"道槽，朝著"+LAMP4[i][0],"");
-    if(wk[i]===2&&!f.twist)h+=ci1('<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M'+(g[0]<49?"8 "+(g[1]>45?90:g[1]>40?70:52)+"L92 10":g[0]>51?"92 "+(g[1]>45?90:g[1]>40?70:52)+"L8 10":"50 96L50 4")+'" stroke="#f4e8c8" stroke-width="7" stroke-linecap="round" fill="none"/></svg>',(g[0]+50)/2,(g[1]+35)/2,Math.max(5,Math.abs(g[0]-50)),Math.max(4,Math.abs(g[1]-35)),"flat3")});
+  if(!f.twist)h+=ci1('<svg class="full3" viewBox="0 0 100 100" preserveAspectRatio="none">'+GROOVE4.map(function(g,i){return wk[i]===2?'<path d="M'+g[0]+" "+g[1]+"L"+g[2]+" "+g[3]+'" stroke="#f4e8c8" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linecap="round" fill="none"/>':""}).join("")+"</svg>",50,50,100,100,"flat3");
+  h+=tg1("plate",50,36.5,74,32,"第八盞的燈座","");
   h+=tg1("bowl",50,33,16,9,"燈座中間",f.twist?'<svg viewBox="0 0 40 60"><path d="M20 58Q12 46 20 36T20 14" stroke="#f4e8c8" stroke-width="6" fill="none"/></svg>':"");
   LAMP4.forEach(function(a,i){var x=lx4(i);
     h+=tg1("s"+i,x,77.6,11.6,9,a[0]+"的燈"+(wk[i]?"，抽過一絲":""),'<div class="lamp4c sm4c on4">'+FIRE4+artImg("scene_small_lamp")+"<b>"+a[0]+"</b>"+(wk[i]?'<i class="nick4"></i>':"")+"</div>");
@@ -383,13 +384,13 @@ function eightView4(f){
   return h+pc1("fire",'<div class="torch4 t84">'+FIRE4+"</div>",86,59,15,12,"火");
 }
 function eightMount4(box,f){
-  function no(ls){say(miss2("wick",ls,q4("他那件衣服，是誰家的布？")))}
-  function quiet(){failSnd2_4();var m=f.miss=f.miss||{};m.wick=(m.wick||0)+1;if(m.wick%3===0)say(q4("他那件衣服，是誰家的布？"))}
+  function no(ls){say(miss2("wick",ls,q4("他的衣服，是七家的布。燈芯也一樣。")))}
+  function quiet(){failSnd2_4();var m=f.miss=f.miss||{};m.wick=(m.wick||0)+1;if(m.wick%3===0)say(q4("他的衣服，是七家的布。燈芯也一樣。"))}
   wirePieces(box,function(p,t){
     dropSel1();if(f.eightOk)return;var wk=f.wk=f.wk||[0,0,0,0,0,0,0],n=lit4(wk.map(function(v){return v===2}));
     if(t==="long"){if(p!=="fire")no(q4("你的不行。你的要留著。"));return}
     if(p==="fire"){
-      if(t!=="bowl"&&t.charAt(0)!=="g")return;
+      if(t!=="bowl"&&t!=="plate")return;
       if(!n){noiseBurst(.3,.12,1800);quiet();return}
       if(n<7){noiseBurst(.4,.12,1500);no(q4("不夠。"));return}
       if(!f.twist){noiseBurst(.4,.12,1500);no(q4("還沒捻。"));return}
@@ -399,10 +400,9 @@ function eightMount4(box,f){
       });return;
     }
     if(p&&p.charAt(0)==="w"){
-      var i=+p.slice(1);if(t.charAt(0)!=="g"&&t!=="bowl")return;
-      wk[i]=1;
-      if(t==="g"+i){wk[i]=2;threadSnd()}else{slide4();renderCloseupItems();quiet();return}
-      renderCloseupItems();return;
+      /* 放到燈座哪裡都行，燈芯自己落進朝著它那盞燈的槽 */
+      if(t!=="bowl"&&t!=="plate")return;
+      wk[+p.slice(1)]=2;threadSnd();renderCloseupItems();return;
     }
     if(t.charAt(0)==="s"&&wk[+t.slice(1)]){shakeEl('[data-target="'+t+'"]');no(g4("拿過了。"))}
   });
