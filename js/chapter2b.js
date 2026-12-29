@@ -732,7 +732,7 @@ CHAPTERS[2]={
   label:"第二章〈還命〉",title:"〈還命〉",endSub:"第 二 章 完",endArt:"item_full_knot",
   endText:"她等了三個月。<br>他叫了她三個月。<br>這一次，她聽見了。",
   progress:["火漆辨印","半個同心結","帳本夾層","會走的紙人","對質與入門","日子鎖","紙人小孩","扎一個自己","鏡中字與信","佈下生路","紙裡三個月","點睛叫名"].map(function(t,i){return "謎題 "+(i+1)+"・"+t}),
-  done:function(f){return ["sealDone","knotDone","ledgerDone","tried","touDone","dateDone","kidDone","benchDone","wipeDone","roadDone","insideDone","called"].map(function(k){return !!f[k]})},
+  done:function(f){return ["sealDone","knotDone","ledgerDone","tried","touDone","dateDone","kidDone","benchDone","wipeDone","roadDone","insideDone","called"].map(function(k){return !!f[k]&&(k!=="tried"||!!f.tied)})},
   current:current2,goal:goal2,itemHints:itemHints2,
   bg:bg2,tint:tint2,entered:entered2,rise:rise2,sceneItems:items2,hotspots:hotspots2,detail:detail2,
   resume:function(f){slim2(f);at2=S.scene;if(f.epi&&!f.nodDone)startLook();else clearLook()},
@@ -776,7 +776,7 @@ CHAPTERS[2]={
 function jumpCh2(n,scene,inv,extra){
   startChapter(2,true);
   var f=S.flags;
-  [["sealDone","sealSeen","sheetSeen"],["knotDone","knotMap","mapSeen","drawerSeen","scissorsTaken"],["ferryIn","shopWay","shopIn","shopFloor","ledgerDone","ledgerSeen","blotSeen","contractTaken","doc_d2contract"],["atticIn","figIn","ropeTaken","ropeOn","wrapL","tied","tried","figSeen","asked","borrowed"],
+  [["sealDone","sealSeen","sheetSeen"],["knotDone","knotMap","mapSeen","drawerSeen","scissorsTaken"],["ferryIn","shopWay","shopIn","shopFloor","ledgerDone","ledgerSeen","blotSeen","contractTaken","doc_d2contract"],["atticIn","figIn","ropeTaken","ropeOn","wrapL","tied","tried","figSeen","borrowed","handSeen"],
     ["badFaceTaken","brazierSeen","ashOff","brazierDone","doc_d2drafts","rosterTaken","rosterOut","yardSeen","waitSeen","nameHers","stamped","touDone"],["dateSeen","dateDone"],["sugarTaken","kidMeet","kidSugar","kidOpen","kidDone"],["benchSeen","stripsTaken","stripsOut","blouseTaken","hairCut","selfSeen","benchDone","brideIn"],["mirSeen","mirDone","letterDone","wipeDone","boxed"],["roadOn","ghostSeen","coinsTaken","newLockTaken","poleTaken","roadDone"]].slice(0,n).forEach(function(a){a.forEach(function(k){f[k]=true})});
   if(n>7)f.bs=7;
   S.inv=inv||{};if(extra)extra(f);renderInv();renderProgress();go2(scene);
