@@ -183,7 +183,7 @@ function nextLine(){
   spkEl.textContent=line[0];spkEl.hidden=!line[0];   /* 沒有名字的是短敘述 */
   dlgEl.className="dialogue"+voice(line[0]);
   spkEl.className="speaker"+(line[0]==="紙人小孩"?" ghost":/^(程硯秋|白小滿)/.test(line[0])?" guest":"");
-  var who=line[0].split("（")[0],portraitSrc=art((chap().portraits||{})[who]||PORTRAITS[who]);if(line[0].indexOf("門外")>=0||line[0].indexOf("聲音")>=0)portraitSrc="";
+  var who=line[0].split("（")[0],portraitSrc=art((chap().portraits||{})[who]||PORTRAITS[who]);if(/門外|門後|聲音/.test(line[0]))portraitSrc="";
   if(portraitSrc){
     var img=$("portraitImg");
     if(img.getAttribute("src")!==portraitSrc)img.src=portraitSrc;

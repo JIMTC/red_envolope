@@ -5,8 +5,8 @@ function renderTitle(){
   var p=SAVE.point,r=$("resumeBtn");
   r.hidden=!(p&&CHAPTERS[p.chapter]);
   if(!r.hidden)r.textContent="繼續"+CHAPTERS[p.chapter].label.slice(0,3);
-  [2,3,4].forEach(function(n){$("startCh"+n).disabled=!chapterOpen(n)});
-  $("titleFoot").innerHTML=(chapterOpen(4)?"第五章製作中":"完成前一章，才會打開下一章")+
+  [2,3,4,5].forEach(function(n){$("startCh"+n).disabled=!chapterOpen(n)});
+  $("titleFoot").innerHTML=(chapterOpen(5)?"":"完成前一章，才會打開下一章")+
     "<br>建議開聲音玩"+
     (saveOk?"<br>進度會自動存在這個瀏覽器":"<br>這個瀏覽器目前無法存檔，關掉就會重來");
 }
@@ -32,7 +32,7 @@ function askStart(n){
   $("askNo").addEventListener("click",function(){clickSnd();closeModal()});
 }
 $("resumeBtn").addEventListener("click",function(){audio();clickSnd();resumeSave()});
-[1,2,3,4].forEach(function(n){$("startCh"+n).addEventListener("click",function(){audio();clickSnd();askStart(n)})});
+[1,2,3,4,5].forEach(function(n){$("startCh"+n).addEventListener("click",function(){audio();clickSnd();askStart(n)})});
 $("endNext").addEventListener("click",function(){clickSnd();startChapter(S.chapter+1)});
 $("endReplay").addEventListener("click",function(){clickSnd();startChapter(S.chapter)});
 $("endHome").addEventListener("click",function(){clickSnd();goTitle()});
@@ -61,7 +61,7 @@ var JUMPS=[
   ["第一章・天井（紅糖、麻繩在身）",function(){jump1("courtyard",["doc_notice","doc_diary","doc_news","doc_bill","cabOpen","faceTaken","atticLit","clothOff","facePut","headTurned","ropeTaken","sugarDone","sugarTaken"],{candleLit:1,sugar:1,rope:1})}],
   ["第一章・內房（銅鏡前）",function(){jump1("bride",["doc_notice","incenseDone","incenseOpen","copperKeyTaken","innerSeen","innerUnlocked"],{candleLit:1})}],
   ["第一章・神龕前（都齊了）",function(){jump1("courtyard",["doc_notice","doc_diary","doc_news","doc_bill","doc_letter","cabOpen","faceTaken","atticLit","clothOff","facePut","headTurned","ropeTaken","sugarDone","sugarTaken","incenseDone","incenseOpen","copperKeyTaken","innerSeen","innerUnlocked","brideIn","brideSeen","mirrorIntro","mirrorWiped","mirrorDone","boxOut","boxOpen","shrineSeen","knotDone","childDone","childCoinTaken","bambooTaken","poleOut","joinOver","joinTight","bambooJoined","wellDone","wellCoinsTaken","trapDone","trapOpen","shrineKeyTaken"],{shrineKey:1})}]
-].concat(CH2_JUMPS,CH3_JUMPS,CH4_JUMPS);
+].concat(CH2_JUMPS,CH3_JUMPS,CH4_JUMPS,CH5_JUMPS);
 if(TEST){
   $("testPanel").hidden=false;$("testPanel").classList.add("test");
   JUMPS.forEach(function(j){
