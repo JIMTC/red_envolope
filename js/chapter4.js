@@ -607,8 +607,10 @@ function stool4(){
 }
 function hsDawn4(f){
   hs3(18,50,"程硯秋",tell4("yanCold"),18,10);
-  hs3(54,61,"紙人小孩",kidLook4,16,23);
-  hs3(72.5,45.4,"桌上剪剩的紙條",function(){dropSel1();enterCloseup("c4breath")},15,7);
+  /* 紙條比完以後，不論點哪一個都接著脫汗衫，不回到比完的近照 */
+  function shirt(){dropSel1();enterCloseup("c4shirt")}
+  hs3(54,61,"紙人小孩",f.stripsOk?shirt:kidLook4,16,23);
+  hs3(72.5,45.4,f.stripsOk?"紙人小孩的汗衫":"桌上剪剩的紙條",f.stripsOk?shirt:function(){dropSel1();enterCloseup("c4breath")},15,7);
 }
 function kidLook4(){dropSel1();var f=S.flags;f.breathSeen=true;renderHotspots();say(seenT4("breath"))}
 function strip4(m){return '<div class="strip4'+(m?" "+m:"")+'"><i></i></div>'}

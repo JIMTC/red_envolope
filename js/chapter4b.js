@@ -614,7 +614,10 @@ CHAPTERS[4]={
     if(v==="c4out"&&f.near)return "near4";
     return v;
   },
-  resume:function(f){if(S.view==="c4deep"&&f.step===3&&!f.dgone)wait4()},
+  resume:function(f){
+    if(S.view==="c4breath"&&f.stripsOk)swap3("c4shirt");   /* 舊存檔停在比完的紙條上 */
+    if(S.view==="c4deep"&&f.step===3&&!f.dgone)wait4();
+  },
   views:{
     shirtB4:{art:"cu_kid_bare"},cardB4:{art:"cu_card_back"},palm4:{art:"cu_palm"},near4:{art:"cu_door_outside_near"},
     c4card0:{art:"cu_desk",html:card0View4,mount:function(b,f){onAct(b,"tilt",function(){f.tilt=!f.tilt;paperSnd();renderCloseupItems()})}},

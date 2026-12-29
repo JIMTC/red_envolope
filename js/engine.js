@@ -292,7 +292,8 @@ function placeInvTag(){
   tag.style.left=Math.max(6,Math.min(ph.width-w-6,r.left-ph.left+r.width/2-w/2))+"px";
 }
 $("invTag").addEventListener("click",function(){
-  if(!S||S.busy||!S.selected)return;audio();clickSnd();openItemDetail(S.selected);
+  if(!S||S.busy||!S.selected)return;audio();clickSnd();var k=S.selected,look=chap().itemLook;
+  openItemDetail(k,look?{onClose:function(){look(k)}}:null);
 });
 $("invItems").addEventListener("scroll",placeInvTag);
 var resizeTimer;

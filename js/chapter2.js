@@ -64,7 +64,7 @@ var ITEM_HINTS_CH2={
 function itemHints2(k,f){
   if(k==="contract"&&f.nameHers)return f.roadOn?"最後才看得到的地方，在神龕裡。":"上面現在是她的名字了。先收好。";
   if(k==="contract"&&f.tied&&!f.tried)return "紙人綁好了。把契放到它手上，試一次。";
-  if(k==="contract"&&f.tried)return "師傅說跟景行無關的時候，拿給他看。";
+  if(k==="contract"&&f.tried)return "師傅說與景行無關的時候，拿給他看。";
   if(k==="moonBox"&&f.boxed)return "他會掃床底。別人不會。";
   if((k==="shrineKey"||k==="copperKey"||k==="coin")&&!f.roadOn)return "現在還用不到。信寫好、裝進木盒以後，回天井再用。";
   return ITEM_HINTS_CH2[k];
@@ -87,7 +87,7 @@ Object.defineProperty(DOCS.d2contract,"body",{get:function(){
 DOCS.d2roster={style:"manual",title:"師徒名冊",body:["陸景行　民國十三年入冊　十歲　　<b class=\"thumb2\"></b>","~（紅指印）","蘇挽月　民國十五年　　　十歲　　旁學","~（沒有印）","#入冊的規矩","不磕頭，不擺酒。","名在冊上，印在名下，師傅喝過的茶，徒弟喝完。","{三件缺一件，只算旁學。先印，後茶。}"]};
 DOCS.d2drafts={style:"letter",body:["~（第一張）","挽月，妳帶景行走。走得遠遠的，別再回望津鎮。","<s>帶景行走</s>　{走不掉。契認名字，不認路。}","","~（第二張）","挽月，這門親事我不答應。以後別來了。","<s>不答應</s>　她不會信。","","~（第三張）","頭七夜，紙人替身已備好。景行拜堂，還是妳拜堂，妳選。","要寫得夠狠，她才會怕，才會走。"]};
 DOCS.d2seven={style:"notice",title:"做　七",body:["{身故那天，算第一天。}","第七天，頭七。第十四天，二七。","數錯一天，魂走空門。"]};
-DOCS.d2manual={style:"manual",title:"扎紙手記",body:["#替身","替身不是紙人。紙人給死人用，替身要騙過收帳的。","要三樣：本人穿過的衣，本人剪下的髮，本人的臉。","三樣到齊，它就站得住。到齊以前，拿繩子綁著，別讓它倒，也別讓它走。","~（頁邊）三樣都有了，還是騙不過。缺什麼？",
+DOCS.d2manual={style:"manual",title:"扎紙手記",body:["#替身","替身不是紙人。紙人給死人用，替身要騙過收帳的。","要三樣：本人穿過的衣，本人剪下的髮，本人的臉。","三樣到齊，它就站得住。到齊以前，拿繩子綁著，別讓它倒，也別讓它走。","~（頁邊）三樣都有了，還是騙不過。缺什麼？","~（頁邊）我替它屈膝，字又退了。",
   "#扎人","身骨與本人齊。{手骨，取身骨三分之一。}","本人身上有疤、有缺，紙身照缺。疤在哪一指，哪一指不接。","補全了，就不是本人。","先白衣，後點腮。眼睛留到最後，沒有把握就別點。","#漿糊","一碗粉，三碗水。","從夏至那天起，天潮，水減半碗。"]};
 DOCS.d2cal={style:"calendar",body:["民國二十三年","#六月","#廿二","星期五","","~舊曆五月十一","~夏至"]};
 
@@ -95,8 +95,10 @@ DOCS.d2cal={style:"calendar",body:["民國二十三年","#六月","#廿二","星
 HINTS.c2seal=["送貨單寫了哪枚印不出櫃。","她描的是印面，蓋出來左右會相反。","選缺左下角的方印印樣，翻面，疊到火漆上。"];
 HINTS.c2knot=["看看圖角寫的字，娘坐在哪裡？","面對面時，她的左手在你的右邊。","左線壓右線，右線穿圈，拉到記號。"];
 HINTS.c2ledger=["信紙角上有個符號，送貨單上也有。",hm2(8)+"是八。帳本少了第八頁。","翻到"+hm2(9)+"，把油燈移到後面，用剪刀挑開。"];
-HINTS.c2walker=["看灰上的腳印朝哪裡。","它跟著寫了景行名字的東西走。","契放到裡面的柱子旁，離開再回來，用麻繩先左後右綁住，再拿契試一次。"];
-HINTS.c2talk=["他每否認一次，你身上都有一樣東西能拆穿他。","無名信、還命契、裁壞的紙臉。入門的規矩在名冊上。","三樣依序拿出來。再用花印蓋在名字下，喝掉師傅的茶。"];
+HINTS.c2walker=["灰上的腳印朝著我。我身上那些紙，有什麼吸引它？","拿無名信放在柱子旁邊，離開再上樓。再換契放一次，比比看。","契放到最裡面的柱子旁，離開閣樓、再上樓，它就走過去了。"];
+HINTS.c2try=["它站穩了。騙不騙得過，試了才知道。","契上寫「自願來拜」。拜堂要跪。","選還命契，點紙人，再按彎它的膝蓋。"];
+HINTS.c2talk=["他每否認一次，你身上都有一樣東西能拆穿他。","火漆、塗掉的名字、裁壞的嘴角。看他現在說的是哪一句。","依序選無名信、還命契、裁壞的紙臉，點師傅。"];
+HINTS.c2pupil=["契上寫的是「徒弟一名」。","點桌上的名冊，看入冊要哪三件事。先印，後茶。","花印蓋在「蘇挽月」底下，再把師傅的茶拿到自己嘴邊。"];
 HINTS.c2date=["契上算得出他哪天走。","從九月十六開始數，當天算第一天。","九月廿二。"];
 HINTS.c2kid=["動動自己的手，看它怎麼動。","它左右相反，而且慢一步。","紅糖放進紅包袋，張開左手，再低頭。"];
 HINTS.c2bench=["尺寸在小院，配方在手記，日子在月份牌。","手骨是身高的三分之一；有疤的地方照缺；夏至起水減半碗；衣要穿過的。","四尺八、一尺六，左手少小指、左袖收緊；粉兩勺、水五勺；白布衫、頭髮，照過銅鏡再描臉點腮。"];
@@ -109,10 +111,10 @@ Object.defineProperty(HINTS.c2road,2,{get:function(){return roadHint2()}});
 /* 題與題之間的指引 [增] */
 HINTS.c2out=["兩件事都做完了，可以出門。","小院左邊的門通往街上。","走院門到渡口，再點石階往紙舖。"];
 HINTS.c2toShop=["紙舖不在這裡。","從小院的院門出去，過了渡口就是。","小院左邊的門 → 渡口 → 石階。"];
-HINTS.c2drafts=["師傅今天燒過東西。","工房角落的火盆，紙沒燒乾淨。","點火盆，撥開紙灰，把紙條照撕口拼成三張。"];
+HINTS.c2drafts=["師傅今天燒過東西。","工房角落的火盆，紙沒燒乾淨。","點火盆，撥開紙灰，把最上面那張轉到燒掉的角對齊，再一張一張掀開。"];
 HINTS.c2face=["替身的臉，師傅做了不只一張。","閣樓地上有一疊紙臉。","點閣樓左邊的紙臉堆，拿一張走。"];
-HINTS.c2rope=["綁住它，要有繩子。","撈井用的麻繩，在天井。","走工房右邊的門到天井，點竹籃拿麻繩。"];
-HINTS.c2wait=["該問的都齊了。","竹篾聲停了，師傅不在工房。","點工房左邊的房門，進師傅的房間。"];
+HINTS.c2rope=["它自己走過去了。別讓它再跟著走。","柱子底下就有一捆麻繩。","點柱腳的麻繩，先繞左邊，再繞右邊。綁好再拿契試它。"];
+HINTS.c2wait=["該問的都齊了。","竹篾聲停了。工房那扇門透著光。","點工房左邊的房門，進師傅的房間。"];
 HINTS.c2lock=["師傅走以前，本來要換一把鎖。","他房裡的桌上還有東西。","到師傅的房間，拿桌上的新銅鎖和鑰匙。"];
 HINTS.c2strips=["骨架要用乾透的竹篾。","新削的還潮。乾透的，站在前鋪的架子上。","到前鋪點右邊的紙人架，從最裡面那個身上抽。"];
 HINTS.c2blouse=["要她穿過的衣。","她學扎紙的時候，穿的是哪一件？","到工房，拿牆上那件白布衫。"];
@@ -129,6 +131,18 @@ HINTS.c2join=["同心結一人一半。她那半，還繫在神龕邊。","先�
 
 /* 現在該做哪一題。回傳 HINTS 的代號 */
 function ready2(f){return !!(f.contractTaken&&f.badFaceTaken&&f.tried&&docRead("d2drafts"))}
+function need2(f){
+  if(f.touDone||!f.contractTaken)return "";
+  if(f.waitSeen||ready2(f))return f.talk===3?"pupil":f.talk==null?"wait":"talk";
+  if(!f.tried){
+    if(f.post&&f.post.k==="contract")return f.figIn?f.tied?"take":"rope":"post";
+    if(f.tied)return f.asked?"knee":"try";
+    return f.figIn?"rope":"pact";
+  }
+  /* 剩一件就指那一件；兩件都缺，先指人在的地方 */
+  var face=!f.badFaceTaken,draft=!docRead("d2drafts");
+  return face&&draft?(S.scene==="workshop"||S.scene==="courtyard"?"draft":"face"):face?"face":"draft";
+}
 function current2(f){
   if(f.debtPaid)return "c2join";
   if(f.epi)return !f.knockDone?"c2knock":!f.nodDone?"c2nod":"c2eyes";
@@ -141,12 +155,9 @@ function current2(f){
   if(!f.touDone){
     /* 三條線同時開著：先給目前這個地點能做的 */
     if(S.scene==="courtyard"&&!f.kidDone&&(f.kidSugar||has("sugarBag")))return "c2kid";
-    if(S.scene==="workshop"&&!docRead("d2drafts"))return "c2drafts";
-    if(f.waitSeen)return "c2talk";
-    if(!f.tried)return f.figIn&&!f.ropeTaken?"c2rope":"c2walker";
-    if(!f.badFaceTaken)return "c2face";
-    if(!docRead("d2drafts"))return "c2drafts";
-    return "c2wait";
+    var n=need2(f);
+    if(S.scene==="workshop"&&!docRead("d2drafts")&&!f.waitSeen)return "c2drafts";
+    return {pupil:"c2pupil",wait:"c2wait",talk:"c2talk",take:"c2try",knee:"c2try","try":"c2try",rope:"c2rope",post:"c2walker",pact:"c2walker",face:"c2face",draft:"c2drafts"}[n];
   }
   if(!f.dateDone)return "c2date";
   if(!f.benchDone){
@@ -170,6 +181,7 @@ function handFull2(n){
 }
 /* 舊存檔：以前早早就拿在身上的東西，放回現在的地方 */
 function slim2(f){
+  if(S.inv.rope){delete S.inv.rope;if(S.selected==="rope")S.selected=null;renderInv();renderHotspots()}   /* 麻繩現在放在柱腳 */
   if(f.slim)return;
   f.slim=true;if(f.inside||f.epi||f.roadDone)return;
   var v=S.inv;
@@ -202,8 +214,10 @@ function goal2(f){
   if(f.boxed)return "把路鋪好。讓他來，但別讓他太快。";
   if(f.benchDone)return "留話給景行。只有他看得懂的那種。";
   if(f.touDone)return "去內房，扎一個我。";
-  if(f.tried)return "它騙不過。該去問師傅了。";
-  if(f.ledgerDone)return "信上說替身備好了。先看看他備了什麼。";
+  var n=need2(f);
+  if(n==="talk")return ["他說，信上沒有他的名字。","他說，跟景行無關。","他說，替身扎好了。"][f.talk||0];
+  if(n)return {pupil:"入冊要三件事，我已經有一件了。",wait:"竹篾聲停了。這回，我要他看著我說。",take:"契還壓在柱子底下。拿起來，試它一次。",rope:"它走到柱子邊了。先別讓它再跟著我。",post:"契留在柱子旁邊了。它呢？",
+    knee:"契在它手上。它肯不肯跪？","try":"信裡那個替身，真能替他嗎？",pact:"信裡那個替身，真能替他嗎？",face:"那些紙臉，怎麼全剪破了？",draft:"又是那股焦味。從工房飄上來的。"}[n];
   if(f.shopIn)return "信紙是從哪裡撕下來的？";
   if(f.sealDone)return f.knotDone?"去紙舖。":"去紙舖。出門前，把我那半個結打好。";
   return "先弄清楚這封信是誰寫的。";
@@ -258,8 +272,9 @@ function entered2(){
   if(s!=="attic"&&f.post)f.postLeft=true;
   if(ready2(f)&&!f.waitSeen&&(s==="workshop"||s==="courtyard")){
     f.waitSeen=true;setSceneBg();renderHotspots();
-    say(tale2("wait"),updateObjective);return;
+    say(tale2("wait"),updateObjective);f.doorSeen=true;return;
   }
+  if(s==="workshop"&&f.waitSeen&&!f.touDone&&!f.doorSeen){f.doorSeen=f.shopFloor=true;say(tale2("waitDoor"),updateObjective);return}
   if(s==="yard")once("yardIn",tale2("yard"));
   if(s==="ferry"&&f.touDone&&!f.roadDone)once("ferryTou",tale2("ferryTou"));   /* [增]：師傅去了渡口 */
   if(s==="shop"&&!f.shopIn){f.shopIn=true;scrape2();say(tale2("shopIn"),updateObjective)}
@@ -274,6 +289,11 @@ function entered2(){
     startRoad2(f);
   }
   if(s==="bride")once("brideIn",tale2("bride"));
+}
+/* 在閣樓湊齊最後一件：當場就聽得見 */
+function settle2(f){
+  if(f.waitSeen||!ready2(f))return [];
+  f.waitSeen=true;return tale2("waitUp",{"刮竹篾的聲音停了":function(){noiseBurst(.1,.1,2600);renderHotspots()}});
 }
 /* 刮竹篾的聲音 */
 function scrape2(){[0,420,840].forEach(function(t){setTimeout(function(){noiseBurst(.26,.07,2600)},t)})}
@@ -296,6 +316,7 @@ function handY2(){var H=$("phone").clientHeight;return $("inventory").offsetTop/
 /* ---------------- 場景裡的東西 ---------------- */
 var FIT2=' style="display:block;width:100%;height:100%"';
 var PAPER2='<svg'+FIT2+' viewBox="0 0 100 70" preserveAspectRatio="none"><path d="M6 14L88 4L96 58L12 66Z" fill="#c9b98f" stroke="#4f4022" stroke-width="3"/><path d="M20 24L80 17M22 34L82 28M24 45L70 41" stroke="#5b4a2a" stroke-width="3"/></svg>';
+var SCRAP2='<svg'+FIT2+' viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M6 20L30 6L58 12L92 8L84 40L52 46L20 42Z" fill="#a08c62" stroke="#4f4022" stroke-width="3"/><path d="M58 12L92 8L84 40L70 34L66 22Z" fill="#24170c"/><path d="M22 24L52 20M26 34L56 30" stroke="#5b4a2a" stroke-width="4"/></svg>';
 var POST2='<svg'+FIT2+' viewBox="0 0 60 600" preserveAspectRatio="none"><defs><linearGradient id="po2"><stop stop-color="#0c0704"/><stop offset=".35" stop-color="#4a301a"/><stop offset=".6" stop-color="#2c1b0e"/><stop offset="1" stop-color="#080402"/></linearGradient></defs><path d="M6 0H54L56 600H4Z" fill="url(#po2)"/><path d="M22 0Q16 200 24 330T20 600M38 0Q44 220 36 380T40 600" stroke="#0a0603" stroke-width="2.5" fill="none" opacity=".8"/></svg>';
 var LOCK2='<svg'+FIT2+' viewBox="0 0 100 60"><path d="M4 8H96V50Q50 60 4 50Z" fill="#54402a" stroke="#1c1108" stroke-width="4"/><circle cx="29" cy="28" r="14" fill="#7d6440" stroke="#1c1108" stroke-width="3"/><circle cx="71" cy="28" r="14" fill="#7d6440" stroke="#1c1108" stroke-width="3"/></svg>';
 function items2(f){
@@ -319,13 +340,16 @@ function items2(f){
   if(s==="front"){
     if(!at("clock").length)h+=it2(artImg("scene_ladder"),80,33,17,56);
     h+=it2('<div class="warm-glow"></div>',12,82,70,40,"glowbox");
-    if(!f.rosterOut||f.touDone)h+=it2(artImg("item_roster"),32,71.6,10,10.5,"tilt2");
+    if(f.ledgerDone&&!f.atticIn)h+=it2(SCRAP2,77,60.6,7,2.6);
+    if(!f.waitSeen||f.touDone)h+=it2(artImg("item_roster"),32,71.6,10,10.5,"tilt2");
     if(!f.ledgerDone)return h;
   }
   if(s==="workshop"){
     h+=it2('<b class="seven2">做七</b>',37,31,14,15);
     if(!f.blouseTaken)h+=it2('<svg'+FIT2+' viewBox="0 0 40 20"><path d="M20 20V8M12 8H28" stroke="#6b4e2a" stroke-width="5" stroke-linecap="round"/></svg>',58,29.8,5,1.6)+it2(artImg("item_blouse"),58,37,19,12.5,(f.benchSeen?"take ":"")+"sway2");
     if(f.brazierDone)h+=it2(PAPER2,26,91,9,3);
+    else if(!f.ashOff)h+=it2(SCRAP2,21,81.4,8,3);
+    if(f.waitSeen&&!f.touDone)h+=it2('<i class="gap2"></i>',18.4,50,3,40,"glowbox");
   }
   if(s==="attic"){
     h+=it2(POST2,84,38,7,74)+it2('<div class="turn2 a2">'+artImg("scene_footprints")+"</div>",31,83,26,6,"foot2");
@@ -334,7 +358,9 @@ function items2(f){
       h+=it2(artImg("scene_double_face"),66,52,29,45,f.tied?"":"bow2");
       if(f.tied)h+=it2(artImg("scene_waist_rope"),65.6,44.2,15,3.4);
     }else h+=it2(artImg("scene_double_face"),49,57,40,64);
+    if(!f.ropeOn)h+=it2(itemIcon("rope"),80,84.5,13,6.4,f.figIn?"take":"");
     if(f.post)h+=it2(itemIcon(f.post.k),82,76,11,7,"take");
+    if(f.waitSeen&&!f.touDone)h+=it2('<i class="gap2 floor2"></i>',34,90,26,1.4,"glowbox");
   }
   if(s==="master"){
     if(!f.touDone)h+=it2(artImg("scene_tea_full"),65,54.8,7,4.4);
@@ -354,7 +380,6 @@ function items2(f){
     if(wo.length)h+=it2(itemIcon(wo[wo.length-1]),wc?18.6:27.6,83.2,7.4,3.6,"sunk2");   /* 放錯的東西和銅錢分開畫 */
     if(at("basket").length)h+=it2(at("basket")[0]==="poleCut2"?SCENE_ITEM_ART.bamboo:itemIcon(at("basket")[0]),86,73,11.5,16);
     else if(!f.epi&&!f.poleTaken)h+=it2(itemIcon("pole2"),86,69,9,25);
-    if(!f.ropeTaken)h+=it2(itemIcon("rope"),88,80,11,6.4,f.ledgerDone?"take":"");
     if(f.touDone&&!f.epi){
       if(at("door")[0]==="newLock")h+=it2(artImg("item_new_lock"),44.6,46,6,4);
       else if(!at("door").length)h+=it2(LOCK2,44.6,45.6,7,2.8);
@@ -465,7 +490,7 @@ function hsFront2(f){
     if(roadAt2("ladderRope")){say(w2("梯子收上去了。"));return}                         /* [增] */
     go2("attic");
   },20,50);
-  if(!f.rosterOut||f.touDone)hs1(32,71.6,"師徒名冊",function(){
+  if(!f.waitSeen||f.touDone)hs1(32,71.6,"師徒名冊",function(){
     dropSel1();DOCS.d2roster.body[3]=f.stamped?"~（月亮花印）":"~（沒有印）";   /* [增]：蓋過以後，冊上看得到 */
     openDoc("d2roster",function(){   /* 翻開過就算，不必捲到底 */
       renderHotspots();if(f.rosterTaken)return;
@@ -533,7 +558,7 @@ function detail2(v,f){
     f.coinsTaken=true;renderHotspots();pick2("coin",3,34,58,function(){say(tale2("coins"))});
   },44,24);
   if(v==="c2brazier"&&!f.ashOff)hs1(49,42,"火盆裡的紙灰",function(){
-    dropSel1();f.ashOff=true;noiseBurst(.4,.12,1600);showCloseup("c2brazier");renderHotspots();
+    dropSel1();f.ashOff=true;noiseBurst(.4,.12,1600);showCloseup("c2brazier");renderHotspots();say(tale2("drafts0"));
   },76,42);
   if(v==="c2double")detailDouble2(f);
   if(detail2b)detail2b(v,f);
@@ -682,7 +707,7 @@ function ledgerUse2(p,t){
       f.ledgerLit=true;f.cut=[];successSnd();renderHotspots();
       say(tale2("lit"));return;
     }
-    say(miss2("ledger",w2("只有字。"),dir));return;
+    say(miss2("ledger",w2("透得過去。只有一層紙。"),dir));return;
   }
   if(t.indexOf("cut")===0){
     var done=cuts2(f),n=+t.charAt(3);if(done.indexOf(n)>=0)return;
@@ -695,6 +720,7 @@ function ledgerUse2(p,t){
     if(i===1&&t==="pageL"&&f.ledgerLit){say(w2("沿著邊上那道壓痕挑。"));return}                            /* [增] */
     dropSel1();say(miss2("ledger",w2("師傅的帳本，不能亂剪。"),dir));return;
   }
+  if(S.selected==="letter2"&&t==="stub"){dropSel1();say(seen2x("stub"));return}
   if(S.selected){nope2();return}
   if(t==="stub"){say(seen2x("stub"))}
 }
@@ -715,61 +741,46 @@ function coinsView2(f){
 }
 
 /* ================= 火盆的信稿（不計題） =================
-   三張各撕成三條。撕口對得上才黏住，對不上自己彈開。 */
-var DRAFT2=[["挽月，妳帶景行走。","走得遠遠的，<br>別再回望津鎮。","<s>帶景行走</s><br>走不掉。契認名字，<br>不認路。"],["挽月，這門親事","我不答應。<br>以後別來了。","<s>不答應</s><br>她不會信。"],["頭七夜，紙人替身<br>已備好。","景行拜堂，還是<br>妳拜堂，妳選。","要寫得夠狠，她才會<br>怕，才會走。"]];
-var DRAFT_MIX2=[4,0,7,2,8,3,5,6,1];
-/* 每張紙的兩道撕口：右邊條的左緣＝中間條的右緣 */
-var TEAR2=[["6 0,0 14,8 30,2 46,10 62,3 80,8 100","9 0,2 12,6 28,0 44,7 58,1 78,6 100"],["2 0,9 18,1 34,7 52,0 70,9 86,3 100","5 0,0 20,9 36,3 50,8 72,0 88,7 100"],["8 0,3 10,10 24,4 40,0 60,8 74,2 100","1 0,8 16,2 38,9 54,4 70,10 84,5 100"]];
-function strip2(d,i){
-  function edge(k,side){var a=TEAR2[d][k].split(",").map(function(p){p=p.split(" ").map(Number);return side==="L"?[p[0],p[1]]:[90+p[0],p[1]]});return a}
-  var L=i<2?edge(i,"L"):[[1,0],[1,100]],R=i>0?edge(i-1,"R"):[[99,0],[99,100]];
-  var poly=L.concat(R.slice().reverse()).map(function(p){return p[0]+"% "+p[1]+"%"}).join(",");
-  return '<div class="strip2 tone'+d+'" style="clip-path:polygon('+poly+')"><span>'+DRAFT2[d][i]+"</span></div>";
+   三張疊著燒掉同一個角。最上面那張轉歪了，燒掉的角對齊，再一張一張掀開。 */
+var DRAFT2=["挽月，妳帶景行走。<br>走得遠遠的，別再回望津鎮。<br><s>帶景行走</s><br>走不掉。契認名字，不認路。","挽月，這門親事我不答應。<br>以後別來了。<br><s>不答應</s><br>她不會信。","頭七夜，紙人替身已備好。<br>景行拜堂，還是妳拜堂，妳選。<br><br>要寫得夠狠，她才會怕，<br>才會走。"];
+function sheet2(d,cls,more){return '<div class="sheet2 tone'+d+" "+(cls||"")+'"'+(more||"")+'><span>'+DRAFT2[d]+"</span></div>"}
+function draft2(f){
+  /* 舊存檔拼好過幾張，就當已經掀開幾張 */
+  if(f.dLay==null){var n=(f.draftDone||[]).length;f.dLay=Math.min(2,n);f.dRot=n?0:2}
+  return f;
 }
 function brazierView2(f){
   if(!f.ashOff)return "";
-  var h="",j=f.join||{},done=f.draftDone||[],one=[],two=[],rows=[];
-  /* 每次重排成三列：拼好的一張佔一列；拼到一半的配一條單張；其餘三條一列 */
-  DRAFT_MIX2.forEach(function(n){var d=Math.floor(n/3),i=n%3;if((j[d]||[]).indexOf(i)<0)one.push({id:"t"+d+i,d:d,a:[i]})});
-  [0,1,2].forEach(function(d){var g=j[d]||[];if(g.length===3)rows.push([{id:"g"+d,d:d,a:g}]);else if(g.length)two.push({id:"g"+d,d:d,a:g})});
-  two.forEach(function(t,n){var s=one.shift();rows.push(n%2?[s,t]:[t,s])});
-  while(one.length)rows.push(one.splice(0,3));
-  rows.forEach(function(r,ri){
-    var x=17;
-    r.forEach(function(t,ti){
-      var n=t.a.length,w=22*n,cx=x+w/2+(3-r.length)*ti*8,cy=[31,52,73][ri]+(n<3?[0,-1.4,1][(ri+ti)%3]:0);
-      var html='<div class="joined2">'+t.a.slice().sort().reverse().map(function(i){return strip2(t.d,i)}).join("")+"</div>";
-      if(n===3)h+=bx(html,50,cy,66,19.4);
-      else h+=target(t.id,cx,cy,w,19.4,n>1?"拼起來的紙":"紙條的撕口")+piece(t.id,html,cx,cy,w,19.4,n>1?"拼到一半的紙":"一條燒剩的信稿");
-      x+=w;
-    });
-  });
-  return h;
+  draft2(f);
+  var lay=f.dLay,h="",i;
+  for(i=2;i>lay;i--)h+=sheet2(i,"under2");
+  h+=sheet2(lay,"",' style="transform:rotate('+(f.dRot||0)*90+'deg)"');
+  var side="";for(i=0;i<lay;i++)side+=bx(sheet2(i,"done2"),24+i*26,25.4,20,10);
+  return side+bx('<div class="stack2">'+h+"</div>",50,54,88,42)+target("sheet",50,54,84,40,"疊在一起的信稿")+
+    benchBtn("lift",f.dRot?"轉一下":lay<2?"掀開這張":"三張一起讀",50,81);
 }
-function brazierUse2(p,t){
-  var f=S.flags;if(!p||p===t)return;
-  function ids(k){var d=+k.charAt(1);return k.charAt(0)==="g"?{d:d,a:(f.join||{})[d]||[]}:{d:d,a:[+k.charAt(2)]}}
-  var a=ids(p),b=ids(t);
-  var ok=a.d===b.d&&a.a.some(function(i){return b.a.some(function(k){return Math.abs(i-k)===1})});
-  if(!ok){noiseBurst(.08,.1,1800);renderCloseupItems();return}
-  f.join=f.join||{};var g=f.join[a.d]=(f.join[a.d]||[]).concat(a.a,b.a).filter(function(x,i,l){return l.indexOf(x)===i}).sort();
-  paperSnd();tone(560,.18,"triangle",.07);
-  if(g.length<3){renderCloseupItems();return}
-  f.draftDone=(f.draftDone||[]).concat(a.d);renderCloseupItems();
-  var ls=a.d===0?w2("第一張，叫我帶他走。"):a.d===2?w2("第三張，叫我選。……他到底改了幾次？"):[],all=f.draftDone.length===3;
-  function fin(){if(all)readDrafts2()}
-  if(ls.length)say(ls,fin);else fin();
+var liftAt2=0;   /* 剛掀到最後一張：連點不會直接打開文件 */
+function liftDraft2(){
+  var f=draft2(S.flags);dropSel1();if(Date.now()-liftAt2<450){liftAt2=Date.now();return}
+  if(f.dRot){
+    f.dRot--;paperSnd();if(!f.dRot)tone(560,.18,"triangle",.07);renderCloseupItems();return;
+  }
+  if(f.dLay<2){
+    f.dLay++;paperSnd();renderCloseupItems();
+    if(f.dLay===2&&!f.draft3){f.draft3=true;say(tale2("drafts3"),function(){liftAt2=Date.now()})}
+    return;
+  }
+  readDrafts2();
 }
 function readDrafts2(){
   var f=S.flags;openDoc("d2drafts",function(){
     f.doc_d2drafts=true;f.brazierDone=true;successSnd();renderProgress();
-    say(tale2("drafts"),goBack);
+    say(tale2("drafts"),goBack);   /* 證據齊了的話，退回工房時會接著說 */
   });
 }
 function brazierMount2(box,f){
   if(!f.ashOff)return;
-  if((f.draftDone||[]).length===3&&!docRead("d2drafts")){box.insertAdjacentHTML("beforeend",benchBtn("read","讀這三張",50,84));onAct(box,"read",readDrafts2)}
-  wirePieces(box,brazierUse2);
+  onAct(box,"lift",liftDraft2);wirePieces(box,liftDraft2);
 }
 
 /* ================= 題 4：會走的紙人 ================= */
@@ -781,8 +792,9 @@ function enterAttic2(f){
     if(f.post.k==="contract"){
       if(f.figIn)return;
       f.figIn=true;creakSnd();renderHotspots();
-      say(tale2("walked"));return;
+      say(tale2("walked").concat(f.letterTried?tale2("walkedBoth"):[]));return;
     }
+    if(f.post.k==="letter2")f.letterTried=true;
     say(miss2("walker",[n2("它還在梯口，腳尖朝著我。")].concat(w2("沒有動。")),w2("以前它朝著櫃檯。現在朝著我。我身上多了什麼？")));
   }
   if(!f.atticIn){
@@ -801,31 +813,36 @@ function hsAttic2(f){
     dropSel1();
     if(f.badFaceTaken||handFull2())return;
     f.badFaceTaken=true;renderHotspots();
-    pick2("badFace",1,26,58,function(){say(tale2("faces"))});
+    pick2("badFace",1,26,58,function(){say(tale2("faces").concat(settle2(f)),updateObjective)});
   },36,18);
   hs1(31,83,"灰上的舊腳印",tell2("foot0"),24,7);
   if(f.ledgerDone&&!f.figIn)hs1(52,92.6,"灰上的新腳印",tell2("foot1"),24,7);
   hs1(f.figIn?66:49,f.figIn?52:56,"景行模樣的紙人",tapFigure2,f.figIn?26:28,f.figIn?44:58);
-  hs1(85,64,"最裡面的柱子",tapPost2,18,40);
+  hs1(85,60,"最裡面的柱子",tapPost2,18,38);
+  if(!f.ropeOn)hs1(80,84.5,"柱腳的麻繩",function(){
+    dropSel1();
+    if(!f.ropeSeen){f.ropeSeen=true;var ls=tale2("ropeFoot");if(!f.figIn){say(ls);return}say(ls,takeRope2);return}
+    if(f.figIn){takeRope2();return}
+    say(w2("在這裡綁，它會摔下去。得讓它自己走回裡面。"));
+  },20,9);
 }
+function takeRope2(){enterCloseup("c2double");S.flags.ropeOn=true;paperSnd();renderHotspots()}
 function tapPost2(){
   var f=S.flags,k=S.selected;
   if(f.post){
     dropSel1();if(k)return;
-    var p=f.post;f.post=null;f.postLeft=false;paperSnd();S.inv[p.k]=(S.inv[p.k]||0)+p.n;renderInv();renderHotspots();return;
+    var p=f.post;f.post=null;f.postLeft=false;paperSnd();S.inv[p.k]=(S.inv[p.k]||0)+p.n;renderInv();renderHotspots();updateObjective();
+    if(p.k==="contract"&&f.figIn&&!f.borrowed){f.borrowed=true;say(tale2("borrow"))}
+    return;
   }
   if(!k||f.tied){dropSel1();return}
-  f.post={k:k,n:S.inv[k]};take(k,S.inv[k]);f.postLeft=false;paperSnd();renderHotspots();
+  f.post={k:k,n:S.inv[k]};take(k,S.inv[k]);f.postLeft=false;paperSnd();renderHotspots();updateObjective();
   if(k==="contract"&&!f.postSaid){f.postSaid=true;say(tale2("post"))}
 }
 function tapFigure2(){
   var f=S.flags,k=S.selected;
   if(f.ropeOn&&!f.figIn)f.figIn=true;
   if(f.tried){dropSel1();enterCloseup("c2double");return}   /* 解完就結束 */
-  if(k==="rope"){
-    if(!f.figIn){dropSel1();say(miss2("walker",w2("在這裡綁，它會摔下去。得讓它自己走回裡面。"),w2("以前它朝著櫃檯。現在朝著我。我身上多了什麼？")));return}
-    enterCloseup("c2double");f.ropeOn=true;take("rope");renderHotspots();return;
-  }
   if(k==="contract"&&f.tied&&!f.tried){enterCloseup("c2double");tryContract2();return}
   if(k){nope2();return}
   enterCloseup("c2double");
@@ -835,9 +852,11 @@ function doubleView2(f){
   var h="";
   if(f.tied||f.wrapL)h+=ci1('<div class="'+(f.tied?"":"half2")+'" style="width:100%;height:100%">'+artImg("scene_waist_rope")+"</div>",51,58,42,9);
   if(f.ropeOn&&!f.tied)h+=tg1("L",32,58,30,16,"從左邊繞")+tg1("R",70,58,30,16,"從右邊繞")+pc1("rope",itemIcon("rope"),50,78,24,13,"麻繩","glow");
+  if(f.asked&&!f.tried)h+=ci1('<div class="paper ask2"><b class="up2">陸景行</b><i>自願來拜，方可作數。</i></div>',69,67.5,26,23)+benchBtn("knee","按彎它的膝蓋",29,80);
   return h;
 }
 function doubleMount2(box,f){
+  if(f.asked&&!f.tried){onAct(box,"knee",knee2);return}
   if(!f.ropeOn||f.tied)return;
   wirePieces(box,function(p,t){
     if(t==="L"){if(f.wrapL)return;f.wrapL=true;paperSnd();renderCloseupItems();say([n2("繩子繞過左邊。")]);return}
@@ -846,28 +865,37 @@ function doubleMount2(box,f){
   });
 }
 function detailDouble2(f){
-  if(f.tried||f.ropeOn&&!f.tied)return;
+  if(f.tried||f.asked||f.ropeOn&&!f.tied)return;
   hs1(50,60,"紙人的手",function(){
-    if(S.selected==="rope"){goBack();S.selected="rope";tapFigure2();return}
     if(S.selected==="contract"&&f.tied&&!f.tried){tryContract2();return}
     if(S.selected){nope2();return}
     say(w2(f.tied?"三樣都有了。騙不騙得過，試了才知道。":"袖子捲三折。連這個都學了。"));                       /* 前者 [增] */
   },70,50);
 }
+/* 先問它，再壓膝蓋。契攤在它手上時不在道具欄 */
 function tryContract2(){
-  var f=S.flags;dropSel1();S.busy=true;paperSnd();
-  $("useAnim").innerHTML='<div class="try2"><img src="'+B+'scene_contract.png" alt=""></div>';
+  var f=S.flags;dropSel1();if(f.asked)return;
+  take("contract");f.asked=true;paperSnd();renderHotspots();updateObjective();
+  say(tale2("tryIt"));
+}
+function knee2(){
+  var f=S.flags;if(f.tried)return;
+  S.busy=true;var bg=$("closeupBg"),nm=$("closeupItems").querySelector(".ask2 b");
+  bg.classList.add("kneel2");noiseBurst(.25,.12,1200);
+  setTimeout(function(){bg.classList.remove("kneel2");crackSnd();if(nm)nm.classList.remove("up2")},900);
   setTimeout(function(){
-    S.busy=false;f.tried=true;renderProgress();renderHotspots();
-    say(tale2(f.badFaceTaken&&docRead("d2drafts")?"tryIt":"tryIt0",{"契拿了回來":function(){$("useAnim").innerHTML=""}}),updateObjective);
-  },1500);
+    S.busy=false;f.tried=true;S.inv.contract=1;renderInv();renderProgress();
+    var more=settle2(f);
+    if(!more.length)more=!f.badFaceTaken?tale2("lackFace"):tale2("lackDraft");
+    say(tale2("tryKnee",{"契拿了回來":renderHotspots}).concat(more),updateObjective);
+  },1700);
 }
 
 /* ================= 題 5：對質與入門 ================= */
 var TALK2=[
-  {say:"信沒有署名。不是我寫的。",tale:"talkSeal",key:"letter2",dir:"他說不是他寫的。信上有什麼，只有他才有？"},
-  {say:"不想妳再來。跟景行無關。",tale:"talkPact",key:"contract",dir:"他說跟景行無關。哪裡寫著景行的名字？"},
-  {say:"替身，我扎好了。到時候，它去。",tale:"talkFace",key:"badFace",dir:"他說替身能去。我在閣樓撿到什麼？"}
+  {say:"信上有我的名字？",tale:"talkSeal",key:"letter2",dir:"他說信上沒有名字。信上有什麼，只有他才有？"},
+  {say:"我叫妳走。與他無關。",tale:"talkPact",key:"contract",dir:"他說跟景行無關。哪裡寫著景行的名字？"},
+  {say:"替身扎好了。",tale:"talkFace",key:"badFace",dir:"他說替身扎好了。我在閣樓撿到什麼？"}
 ];
 function startTalk2(f){
   if(f.talk==null){
@@ -878,23 +906,24 @@ function startTalk2(f){
 }
 function talkRoster2(f){
   if(f.talk!==3||f.rosterOut)return;
-  if(f.rosterTaken){
-    f.rosterOut=true;paperSnd();renderHotspots();
-    var ls=tale2("rosterYes");if(f.rosterAsk)ls.splice(1,1);   /* 「沒有說是哪一個」先前說過了 */
-    say(ls);return;
-  }
-  say(tale2("rosterNo",null,f.rosterAsk?1:0));f.rosterAsk=true;
+  f.rosterOut=true;paperSnd();renderHotspots();
+  if(f.rosterTaken){say(tale2("rosterYes"),updateObjective);return}
+  say(tale2("rosterNo"),function(){readRoster2(function(){f.rosterTaken=true;say(tale2("rosterIn"),updateObjective)})});
+}
+/* 名冊在桌上，隨時能翻 */
+function readRoster2(cb){
+  DOCS.d2roster.body[3]=S.flags.stamped?"~（月亮花印）":"~（沒有印）";openDoc("d2roster",function(){if(cb)cb()});
 }
 function teaView2(f){
   var h="",t=f.talk||0;
-  if(t>0)h+=ci1('<img src="'+B+'item_letter.png" alt="">',17,47,24,13);
-  if(t>2)h+=ci1(artImg("item_bad_face"),86,46,13,13,"face-down2");
+  if(t>0)h+=ci1('<img src="'+B+'item_letter.png" alt="">',22,47,22,12);
+  if(t>2)h+=ci1(artImg("item_bad_face"),82,46,13,13,"face-down2");
   if(t<3)return h+tg1("tou",50,24,86,40,"師傅")+ci1(artImg("scene_tea_full"),52,46,18,10,t>1?"":t?"turn90":"")+ci1('<p class="saying2">'+TALK2[t].say+"</p>",50,64,80,9);
-  h+=ci1('<div class="paper con2"><i>徒弟</i><span class="'+(f.nameHers?"swap2":"")+'"><b>陸景行</b><b>蘇挽月</b></span></div>',24,63.5,36,20);
-  if(f.rosterOut)h+=ci1('<div class="paper ros2"><span><b>陸景行</b><i class="thumb2"></i></span><span><b>蘇挽月</b>'+(f.stamped?"<em>"+artImg("seal_flower")+'<svg viewBox="0 0 100 100"><path d="M50 12A38 38 0 1 0 86 62A30 30 0 1 1 50 12Z" fill="#a4201b"/></svg></em>':"<i></i>")+"</span></div>",68,62,48,26)+
-    tg1("su",57,66,18,22,"蘇挽月的名字底下")+tg1("lu",80,66,18,22,"陸景行的名字底下");
+  h+=ci1('<div class="paper con2"><i>徒弟</i><span class="'+(f.nameHers?"swap2":"")+'"><b>陸景行</b><b>蘇挽月</b></span></div>',28,63.5,32,20);
+  if(f.rosterOut)h+=ci1('<div class="paper ros2"><span><b>陸景行</b><i class="thumb2"></i></span><span><b>蘇挽月</b>'+(f.stamped?"<em>"+artImg("seal_flower")+'<svg viewBox="0 0 100 100"><path d="M50 12A38 38 0 1 0 86 62A30 30 0 1 1 50 12Z" fill="#a4201b"/></svg></em>':"<i></i>")+"</span></div>",68,62,44,26)+
+    tg1("su",57,66,18,22,"蘇挽月的名字底下")+tg1("lu",79,66,18,22,"陸景行的名字底下");
   if(!f.nameHers){
-    if(!f.stamped&&f.rosterOut)h+=pc1("seal",artImg("seal_flower"),18,78.6,18,10,"花印","glow");
+    if(!f.stamped&&f.rosterOut)h+=pc1("seal",artImg("seal_flower"),21,78.6,18,10,"花印","glow");
     h+=tg1("mouth",62,82.5,44,12,"自己嘴邊")+pc1("cup",artImg("scene_tea_full"),52,45,18,10,"師傅喝過的茶",f.stamped?"glow":"");
   }
   return h;
@@ -913,7 +942,7 @@ function teaMount2(box,f){
       }
       if(k!=="contract")take(k);
       f.talk=t+1;cupSnd();
-      if(t<2){renderCloseupItems();say(tale2(q.tale));return}
+      if(t<2){renderCloseupItems();updateObjective();say(tale2(q.tale));return}
       f.talk=2;   /* 後面這段講完才算過 */
       say(tale2(q.tale).concat(tale2("talkAll")),memRabbit2);
     });
@@ -923,7 +952,8 @@ function teaMount2(box,f){
   wirePieces(box,function(p,t){
     var k=S.selected;
     if(!p){
-      if(k){dropSel1();if(f.stamped&&t==="su")return;say(miss2("tea",[n2("名冊上什麼也沒有發生。")],dir))}
+      if(k){dropSel1();if(f.stamped&&t==="su")return;say(miss2("tea",[n2("名冊上什麼也沒有發生。")],dir));return}
+      if(t!=="mouth"&&f.rosterOut)readRoster2(function(){f.rosterTaken=true});
       return;
     }
     dropSel1();
@@ -934,7 +964,7 @@ function teaMount2(box,f){
       say(tale2("stamp"));return;
     }
     if(t!=="mouth"){if(f.stamped)return;say(miss2("tea",[n2("名冊上什麼也沒有發生。")],dir));return}
-    if(!f.stamped){say(miss2("tea",w2("還不到時候。"),dir));return}
+    if(!f.stamped){say(miss2("tea",[n2("茶只碰到嘴唇。契上，還是他的名字。")],dir));return}
     drinkTea2();
   });
 }
@@ -996,9 +1026,7 @@ function hsCourt2(f){
       if(!f.poleTaken){if(handFull2())return;f.poleTaken=true;renderHotspots();pick2("pole2",1,86,70,renderHotspots);return}
       return;
     }
-    dropSel1();if(f.ropeTaken)return;
-    if(!f.ledgerDone){say(seen2x("basket"));return}
-    f.ropeTaken=true;renderHotspots();pick2("rope",1,88,80,function(){say(tale2("rope"))});
+    dropSel1();if(!f.touDone)say(seen2x("basket"));
   },18,30);
   hs1(CHILD1.x,CHILD1.y,"紙人小孩",function(){
     if(f.kidDone){if(road&&(S.selected||roadList2("child").length)){put2("child");return}dropSel1();return}

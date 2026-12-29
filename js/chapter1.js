@@ -919,7 +919,7 @@ function wellPuzzle(){
   if(f.wellDone){dropSel1();return}
   if(S.selected==="bambooShort"){
     S.selected=null;renderInv();
-    say(tale1("wellShort"));
+    f.shortTried=true;say(tale1("wellShort"));
     return;
   }
   if(S.selected==="bamboo"){
@@ -1062,8 +1062,10 @@ function brideFigureTalk(){
   }else if(f.mirrorDone)say(seenT1("fig3").concat(tail));
   else say(seenT1("fig2").concat(tail));
 }
+/* 信和鏡都看過了，第二件完成時才說 */
+var J1N="陸景行",EIGHT1=["陸景行（心聲）","她坐我對面教了八年。我這回得自己來。"];
 function memKnot(){
-  blackSay(black1("memK","mem_knot"),function(){say(tale1("memK2").concat(S.flags.mirrorDone?j1("線從手來。……她的手。"):[]))});
+  blackSay(black1("memK","mem_knot"),function(){say(tale1("memK2").concat(S.flags.mirrorDone?[[J1N,"信上有了。鏡裡缺的那兩個字。"],EIGHT1]:[]))});
 }
 
 /* ================= 謎題十：銅鏡 ================= */
@@ -1153,7 +1155,7 @@ function mirrorMount(box,f){
   wirePieces(box,function(p){
     if(p!=="hand"){dropSel1();say(j1("反的。得拿什麼再照一次。"));return}                              /* [增] */
     f.mirrorDone=true;successSnd();renderHotspots();renderProgress();
-    say(tale1("glass").concat(j1(docRead("letter")?"線從手來。……她的手。":"是挽月的字。她做事一定留兩手，另一手在哪裡？")));
+    say(tale1("glass").concat(docRead("letter")?[[J1N,"鏡裡缺的……就是信上這兩個字。"],EIGHT1]:j1("是挽月的字。她做事一定留兩手，另一手在哪裡？")));
   });
 }
 
@@ -1286,6 +1288,11 @@ CHAPTERS[1]={
   endText:"原來要拜堂的，是陸景行。<br>三個月前，有人把他的名字換掉了。",
   progress:["古鐘定時","三包紅粉","三炷香","師傅的櫃子","閣樓紙人","紙人小孩","接竹竿","撈井錢","活板門","銅鏡","同心結","神龕"].map(function(t,i){return "謎題 "+(i+1)+"・"+t}),
   done:function(f){return ["clockDone","sugarDone","incenseDone","cabOpen","ropeTaken","childDone","bambooJoined","wellDone","trapDone","mirrorDone","knotDone","shrineDone"].map(function(k){return !!f[k]})},
+  /* 解繩以後，第一次自己把麻繩拿起來看 */
+  itemLook:function(k){
+    var f=S.flags;if(k!=="rope"||!f.headTurned||f.ropeLook||f.bambooJoined)return;
+    f.ropeLook=true;var t=tale1("ropeLook");say([t[0],t[f.shortTried?1:2]]);
+  },
   current:currentCh1,goal:goalCh1,hintGoal:hintGoal1,resume:function(f){if(S.scene==="attic"&&f.facePut&&!f.headTurned)turnHead(f)},
   bg:bgCh1,tint:tintCh1,entered:enteredCh1,
   viewAlias:function(v,f){
