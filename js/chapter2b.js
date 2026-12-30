@@ -401,32 +401,33 @@ function roadStop2(f,seg){
     return w?r.name+"放錯地方了。先拿回來。":tip;
   }
   function A(){
-    if(!clockOk2(f))return {at:"gate",how:"wait",say:"時辰不對。契上寫得清清楚楚。",tip:"是鐘。船班牌寫過，戌時是七點。三刻開門。"};
-    if(!L("clock","ladderRope"))return {at:"up",how:"gone",say:"梯子還在。他一進門就上樓去了。",tip:at("ladderRope","clock","櫃檯後面有繩頭。解下來，掛到古鐘的鐘錘上。")};
+    if(!clockOk2(f))return {at:"gate",how:"wait",id:"clock",dir:"古鐘在前鋪。去看看它指著幾點。",say:"時辰不對。契上寫得清清楚楚。",tip:"是鐘。船班牌寫過，戌時是七點。三刻開門。"};
+    if(!L("clock","ladderRope"))return {at:"up",how:"gone",id:"ladder",dir:"櫃檯後面那條繩，得去看看。",say:"梯子還在。他一進門就上樓去了。",tip:at("ladderRope","clock","櫃檯後面有繩頭。解下來，掛到古鐘的鐘錘上。")};
     return null;
   }
   function B(){
-    if(!f.kidDone)return {at:"child",how:"reach",say:"那孩子的手還握著。它不收別的。",tip:"那孩子手裡的鑰匙，還沒拿到。"};
-    if(!L("child","coin"))return {at:"child",how:"reach",say:"他攤開手，那孩子沒有東西給他。",tip:!f.coinsTaken?"櫃檯的零錢匣裡，還有三枚舊錢。":at("coin","child","一枚銅錢，交給紙人小孩收著。")};
-    if(L("basket","pole2"))return {at:"well",how:"fast",say:"太快了。整根拿來就能撈。",tip:"竹竿先拿回來，到工房鋸成兩截。"};
-    if(!L("basket","poleCut2"))return {at:"basket",how:"reach",say:"竹籃裡沒有他要的。他撈不到井底。",tip:f.poleTaken?at("poleCut2","basket","竹竿到工房鋸成兩截，再放回竹籃。"):"竹籃裡那根長竹竿，先拿出來。"};
-    if(L("well","coin")<2)return {at:"well",how:"reach",say:"撈上來一數，不夠三文。",tip:!f.coinsTaken?"櫃檯的零錢匣裡，還有三枚舊錢。":at("coin","well","井底要兩枚。")};
-    if(!L("trap","shrineKey"))return {at:"trap",how:"reach",say:L("trap","coin")?"錢在板子底下響。他拿不到。":"板子打開了。底下沒有鑰匙。",tip:at("shrineKey","trap","神龕鑰匙，要三文錢才買得到。哪一塊板子收錢？")};
+    if(f.kidOpen&&!f.kidDone)return {at:"child",how:"reach",id:"kid",dir:"去把鑰匙拿過來。",say:"那孩子的手張開了。鑰匙還在它手心裡。",tip:"點那孩子手心裡的鑰匙。"};
+    if(!f.kidDone)return {at:"child",how:"reach",id:"kid",dir:"得先哄那孩子，把鑰匙給我。",say:"那孩子的手還握著。它不收別的。",tip:"那孩子手裡的鑰匙，還沒拿到。"};
+    if(!L("child","coin"))return {at:"child",how:"reach",id:"kidCoin",dir:"那孩子手裡，得先替他留一樣東西。",say:"他攤開手，那孩子沒有東西給他。",tip:!f.coinsTaken?"櫃檯的零錢匣裡，還有三枚舊錢。":at("coin","child","一枚銅錢，交給紙人小孩收著。")};
+    if(L("basket","pole2"))return {at:"well",how:"fast",id:"pole",dir:"竹竿太長了。工房裡有鋸子。",say:"太快了。整根拿來就能撈。",tip:"竹竿先拿回來，到工房鋸成兩截。"};
+    if(!L("basket","poleCut2"))return {at:"basket",how:"reach",id:"basket",dir:"竹籃和竹竿，去看看。",say:"竹籃裡沒有他要的。他撈不到井底。",tip:f.poleTaken?at("poleCut2","basket","竹竿到工房鋸成兩截，再放回竹籃。"):"竹籃裡那根長竹竿，先拿出來。"};
+    if(L("well","coin")<2)return {at:"well",how:"reach",id:"well",dir:"井底的錢，得再看看。",say:"撈上來一數，不夠三文。",tip:!f.coinsTaken?"櫃檯的零錢匣裡，還有三枚舊錢。":at("coin","well","井底要兩枚。")};
+    if(!L("trap","shrineKey"))return {at:"trap",how:"reach",id:"trap",dir:"天井地上那塊板子，打開看看。",say:L("trap","coin")?"錢在板子底下響。他拿不到。":"板子打開了。底下沒有鑰匙。",tip:at("shrineKey","trap","神龕鑰匙，要三文錢才買得到。哪一塊板子收錢？")};
     return null;
   }
   function C(){
-    if(!f.newLockTaken)return {at:"door",how:"fast",say:"日子鎖擋不住他。他一算就開了。",tip:"師傅房裡的桌上，還有一把新鎖。"};
-    if(L("bed","copperKey"))return {at:"door",how:"reach",say:"鑰匙在門裡面，他在門外面。",tip:"銅鑰匙從床底拿回來。敬過天地人，才進得了內房。"};
-    if(!L("incense","copperKey"))return {at:"gate",how:"reach",say:"他拜完了，手上還是空的。",tip:at("copperKey","incense","一把銅鑰匙，放進香爐底座。")};
-    if(needThread2(f))return {at:"gate",how:"reach",say:"他看了鑰匙一眼，沒有拿。他認不出是我留的。",tip:"左腕上的紅線剪一小截，壓在香爐的鑰匙旁邊。"};
-    if(!L("door","newLock"))return {at:"door",how:"fast",say:"日子鎖擋不住他。他一算就開了。",tip:at("newLock","door","新鎖換到內房門上。")};
-    if(!L("hook","copperKey"))return {at:"door",how:"wait",say:"鎖有兩把鑰匙。另一把，還沒有著落。",tip:"另一把銅鑰匙，留在師傅桌上。"};
-    if(!L("bed","moonBox"))return {at:"door",how:"wait",say:"門開了。床底下，沒有我要留給他的東西。",tip:at("moonBox","bed","月亮木盒，推到內房床底。")};
+    if(!f.newLockTaken)return {at:"door",how:"fast",id:"lock",dir:"得換一把他算不出來的。師傅房裡找找。",say:"日子鎖擋不住他。他一算就開了。",tip:"師傅房裡的桌上，還有一把新鎖。"};
+    if(L("bed","copperKey"))return {at:"door",how:"reach",id:"bedKey",dir:"鑰匙放錯邊了。去內房床底看看。",say:"鑰匙在門裡面，他在門外面。",tip:"銅鑰匙從床底拿回來。敬過天地人，才進得了內房。"};
+    if(!L("incense","copperKey"))return {at:"gate",how:"reach",id:"incense",dir:"他敬過香，手上該多一樣東西。去看看香爐。",say:"他拜完了，手上還是空的。",tip:at("copperKey","incense","一把銅鑰匙，放進香爐底座。")};
+    if(needThread2(f))return {at:"gate",how:"reach",id:"thread",dir:"旁邊得留一樣他認得的東西。",say:"他看了鑰匙一眼，沒有拿。他認不出是我留的。",tip:"左腕上的紅線剪一小截，壓在香爐的鑰匙旁邊。"};
+    if(!L("door","newLock"))return {at:"door",how:"fast",id:"lockOn",dir:"內房門上的鎖，得換。",say:"日子鎖擋不住他。他一算就開了。",tip:at("newLock","door","新鎖換到內房門上。")};
+    if(!L("hook","copperKey"))return {at:"door",how:"wait",id:"spare",dir:"師傅房裡，再去看看。",say:"鎖有兩把鑰匙。另一把，還沒有著落。",tip:"另一把銅鑰匙，留在師傅桌上。"};
+    if(!L("bed","moonBox"))return {at:"door",how:"wait",id:"box",dir:"內房床底，去看看。",say:"門開了。床底下，沒有我要留給他的東西。",tip:at("moonBox","bed","月亮木盒，推到內房床底。")};
     return null;
   }
   function D(){
-    if(!L("knot","halfKnot"))return {at:"shrine",how:"reach",say:"他手裡那半個結，沒有地方接。",tip:at("halfKnot","knot","我的半個結，繫在神龕的鎖旁邊。")};
-    if(!L("photo","contract"))return {at:"shrine",how:"reach",say:"他翻過照片。後面什麼也沒有。",tip:at("contract","photo","還命契，藏到神龕的照片後面。")};
+    if(!L("knot","halfKnot"))return {at:"shrine",how:"reach",id:"knot",dir:"神龕的鎖旁邊，去看看。",say:"他手裡那半個結，沒有地方接。",tip:at("halfKnot","knot","我的半個結，繫在神龕的鎖旁邊。")};
+    if(!L("photo","contract"))return {at:"shrine",how:"reach",id:"photo",dir:"神龕的照片後面，去看看。",say:"他翻過照片。後面什麼也沒有。",tip:at("contract","photo","還命契，藏到神龕的照片後面。")};
     return null;
   }
   return seg?{A:A,B:B,C:C,D:D}[seg]():A()||B()||C()||D();
@@ -435,7 +436,7 @@ var GHOST2='<svg viewBox="0 0 100 220"><path d="M50 6C66 6 72 20 70 34C68 48 60 
 var GHOST_ID2=[61,56,11,21];   /* 影子平常站在神龕前 */
 var GHOST_AT2={gate:[12,68],up:[-14,34],child:[40,64],well:[34,72],basket:[78,66],trap:[52,75],door:[43,47],shrine:[70,54]};
 var GHOST_WAY2={A:["gate","child"],B:["gate","child","basket","well","trap"],C:["gate","door"],D:["gate","child","basket","well","trap","door","shrine"]};
-var GHOST_OK2={A:"門開，梯子落下來。他先往院子走。",B:"三文錢，換到一把鑰匙。這條通了。",C:"他拿鑰匙開了門，停在門外。這條通了。"};
+var GHOST_OK2={A:"門開，梯子落下來。他先往院子走。",B:"三文錢，換到一把鑰匙。",C:"他拿鑰匙開了門，停在門外。"},SEG2=[["A","進門"],["B","買神龕的鑰匙"],["C","開內房的門"]];
 function walkGhost2(path,step,hold,cb){
   var box=$("useAnim");box.innerHTML='<div class="ghost2" id="ghost2">'+GHOST2+'<i class="hold2">'+(hold?itemIcon(hold):"")+"</i></div>";
   var g=$("ghost2"),i=0;
@@ -444,26 +445,36 @@ function walkGhost2(path,step,hold,cb){
   (function next(){if(++i>=path.length){setTimeout(cb,step);return}setTimeout(function(){to(path[i]);noiseBurst(.08,.05,500);next()},step)})();
 }
 function endGhost2(cb){var g=$("ghost2");if(g)g.classList.remove("on");setTimeout(function(){$("useAnim").innerHTML="";cb()},700)}
-/* 點影子：選要看哪一段 */
+/* 點影子：平常走全程，下面另列單獨一段。走通過的段落做記號，東西又拿走就取消 */
 function askGhost2(){
-  dropSel1();
-  openModal(modalHead("讓影子走一遍","閉上眼睛，想他會怎麼走。")+[["A","他進門"],["B","他去買神龕的鑰匙"],["C","他去開內房的門"],["D","他一路走到神龕前"]].map(function(x){return '<button class="choice-btn paper-strip" data-seg="'+x[0]+'">'+x[1]+"</button>"}).join("")+closeBtnHtml());wireClose();
+  dropSel1();var f=S.flags,ok=f.segOk||{},all=!roadStop2(f);
+  openModal(modalHead("讓影子走一遍","閉上眼睛，想他會怎麼走。")+
+    '<button class="choice-btn paper-strip full2'+(all?" ready2":"")+'" data-seg="D">試走全程<small>'+(all?"每一處都放好了。讓他走到神龕前。":"他會在第一個走不通的地方停下。離開這裡，補好再試。")+"</small></button>"+
+    '<p class="segs2">只試一段</p><div class="tri">'+SEG2.map(function(x){var d=ok[x[0]]&&!roadStop2(f,x[0]);return '<button class="choice-btn paper-strip" data-seg="'+x[0]+'">'+x[1]+(d?"<small>這段已通</small>":"")+"</button>"}).join("")+"</div>"+closeBtnHtml());wireClose();
   Array.prototype.forEach.call($("modalCard").querySelectorAll("[data-seg]"),function(b){b.addEventListener("click",function(){clickSnd();closeModal();walkRoad2(b.getAttribute("data-seg"))})});
 }
+/* 走不通：免費說停在哪裡、往哪裡查；同一處第三次起說清楚 */
+function ghostFail2(p){
+  var f=S.flags,m=f.miss=f.miss||{},k="road_"+p.id,n=m[k]=(m[k]||0)+1;
+  failSnd();
+  openModal(modalHead("他停下來了","<p>"+p.say+"</p><p>"+(n>=3?p.tip:p.dir)+"</p>")+'<div class="tri"><button class="choice-btn paper-strip" id="ghBack">回天井</button><button class="choice-btn paper-strip" id="ghHint">看提示</button></div>');
+  $("ghBack").addEventListener("click",function(){clickSnd();closeModal()});
+  $("ghHint").addEventListener("click",function(){closeModal();$("hintBtn").click()});
+}
 function walkRoad2(seg){
-  var f=S.flags,p=roadStop2(f,seg==="D"?"":seg),all=GHOST_WAY2[seg],i=p?all.indexOf(p.at):-1,m=f.miss=f.miss||{},third=false;
+  var f=S.flags,p=roadStop2(f,seg==="D"?"":seg),all=GHOST_WAY2[seg],i=p?all.indexOf(p.at):-1;
   var path=!p?all:i>0?all.slice(0,i+1):["gate",p.at],hold=null,step=p&&p.how==="fast"?380:620;
   /* 整段走時，錢那條路先走完，再回後宅門走內房那條 */
   if(seg==="D"&&p&&!roadStop2(f,"A")&&!roadStop2(f,"B")&&roadStop2(f,"C"))path=GHOST_WAY2.B.concat(p.at==="gate"?["gate"]:["gate",p.at]);
-  if(p){m["road"+seg]=(m["road"+seg]||0)+1;third=m["road"+seg]%3===0}
-  else hold={B:"shrineKey",C:"copperKey",D:"halfKnotJ"}[seg];
+  if(!p)hold={B:"shrineKey",C:"copperKey",D:"halfKnotJ"}[seg];
   S.busy=true;$("sceneItems").classList.add("walk2");
   function end(cb){endGhost2(function(){$("sceneItems").classList.remove("walk2");S.busy=false;cb()})}
   walkGhost2(path,step,hold,function(){
-    if(!p){if(seg==="D"){end(roadPass2);return}if(seg==="A")mechanismSnd();else successSnd();setTimeout(function(){end(function(){say(w2(GHOST_OK2[seg]))})},700);return}
+    if(!p){if(seg==="D"){end(roadPass2);return}if(seg==="A")mechanismSnd();else successSnd();f.segOk=f.segOk||{};f.segOk[seg]=true;
+      setTimeout(function(){end(function(){say([n2("這段已通。")].concat(w2(GHOST_OK2[seg]),roadStop2(f)?[]:w2("都放好了。讓他從頭走到神龕前。")))})},700);return}
     if(p.how==="reach"){$("ghost2").classList.add("reach2");creakSnd()}
     if(p.at==="up")stepsSnd2();
-    setTimeout(function(){end(function(){failSnd();say(w2(third?p.tip:p.say))})},p.how==="fast"?500:1300);
+    setTimeout(function(){end(function(){ghostFail2(p)})},p.how==="fast"?500:1300);
   });
 }
 function roadPass2(){
@@ -757,7 +768,7 @@ CHAPTERS[2]={
     if(v==="c2double")return f.figIn?"dblA":"dblA";
     return v;
   },
-  over:{c2clock:function(f){return roadSet2("clock")&&clockOk2(f)},c2ledger:function(f){return !!f.ledgerDone}},
+  over:{c2clock:function(f){return roadSet2("clock")&&clockOk2(f)},c2ledger:function(f){return !!f.ledgerDone},c2kid:function(f){return !!f.kidDone}},
   views:{
     b1:{art:"cu_workbench"},b2:{art:"cu_frame_bare"},b3:{art:"cu_paste"},b4:{art:"cu_frame_paper"},b5:{art:"cu_frame_blank"},b7:{art:"cu_frame_dress"},dblA:{art:"cu_double_face"},
     c2seal:{art:"cu_desk",html:sealView2,mount:sealMount2},

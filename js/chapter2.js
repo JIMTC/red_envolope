@@ -101,7 +101,10 @@ HINTS.c2try=["師傅做的替身就在閣樓。契肯不肯認它？","拿契給
 HINTS.c2talk=["他每否認一次，你身上都有一樣東西能拆穿他。","火漆、塗掉的名字、裁壞的嘴角。看他現在說的是哪一句。","依序選無名信、還命契、裁壞的紙臉，點師傅。"];
 HINTS.c2pupil=["契上寫的是「徒弟一名」。","點桌上的名冊，看入冊要哪三件事。先印，後茶。","花印蓋在「蘇挽月」底下，再把師傅的茶拿到自己嘴邊。"];
 HINTS.c2date=["契上算得出他哪天走。","從九月十六開始數，當天算第一天。","九月廿二。"];
-HINTS.c2kid=["動動自己的手，看它怎麼動。","它左右相反，而且慢一步。","紅糖放進紅包袋，張開左手，再低頭。"];
+HINTS.c2give=["它要的東西，你身上有。","它左手提著紅包袋。","選紅糖，放進它左手的紅包袋。"];
+HINTS.c2kid=["鑰匙握在它的哪一隻手？","它像鏡子，左右相反。學的是你上一個動作。","先張開左手，再低頭，讓它跟上。"];
+HINTS.c2kidkey=["它的手張開了。","鑰匙就在它的手心。","點紙人小孩手心裡的鑰匙，拿走它。"];
+function kidKey2(f){return f.kidOpen?"c2kidkey":f.kidSugar?"c2kid":"c2give"}
 HINTS.c2bench=["尺寸在小院，配方在手記，日子在月份牌。","手骨是身高的三分之一；有疤的地方照缺；夏至起水減半碗；衣要穿過的。","四尺八、一尺六，左手少小指、左袖收緊；粉兩勺、水五勺；白布衫、頭髮，照過銅鏡再描臉點腮。"];
 HINTS.c2mirror=["前兩句在結法圖上。","字要反著寫。要抹掉的，是信裡說過的。","結從心起，線從手來，先鬆左，後放右，紅線引路，門自開。抹掉左、右。"];
 HINTS.c2inside=["他每天離開時，最後一個聲音是什麼？","沒聽到上鎖，或上鎖後還有聲音，就是還在。","七月動；八月、九月初不動；九月十五先聽，十六再動。"];
@@ -142,6 +145,7 @@ function need2(f){
   return face&&draft?(S.scene==="workshop"||S.scene==="courtyard"?"draft":"face"):face?"face":"draft";
 }
 function current2(f){
+  if(S.view==="c2kid"&&!f.kidDone)return f.kidSugar||has("sugarBag")?kidKey2(f):"c2sugar";   /* 站在它面前，就提示它的事 */
   if(f.debtPaid)return "c2join";
   if(f.epi)return !f.knockDone?"c2knock":!f.nodDone?"c2nod":"c2eyes";
   if(f.inside)return "c2inside";
@@ -152,7 +156,7 @@ function current2(f){
   if(!f.ledgerDone)return !has("smallScissors")&&f.ledgerLit?"c2cutter":"c2ledger";
   if(!f.touDone){
     /* 三條線同時開著：先給目前這個地點能做的 */
-    if(S.scene==="courtyard"&&!f.kidDone&&(f.kidSugar||has("sugarBag")))return "c2kid";
+    if(S.scene==="courtyard"&&!f.kidDone&&(f.kidSugar||has("sugarBag")))return kidKey2(f);
     var n=need2(f);
     if(S.scene==="workshop"&&!docRead("d2drafts")&&!f.waitSeen)return "c2drafts";
     return {pupil:"c2pupil",wait:"c2wait",talk:"c2talk","try":"c2try",rope:"c2rope",lead:"c2walker",face:"c2face",draft:"c2drafts"}[n];
@@ -168,7 +172,7 @@ function current2(f){
   if(!f.wipeDone)return "c2mirror";
   if(!f.boxed)return "c2box";
   if(!f.roadOn)return "c2start";
-  if(!f.kidDone)return !f.kidMeet?"c2meet":f.kidSugar||has("sugarBag")?"c2kid":"c2sugar";
+  if(!f.kidDone)return !f.kidMeet?"c2meet":f.kidSugar||has("sugarBag")?kidKey2(f):"c2sugar";
   return !f.coinsTaken?"c2coin":!f.newLockTaken?"c2lock":"c2road";
 }
 /* 身上最多五樣（Jim，2026-12-27）。放不下就不拿，回傳 true */
@@ -1076,44 +1080,48 @@ function dateMount2(box,f){
 }
 
 /* ================= 題 7：紙人小孩 =================
-   它做的是她「上一個」動作，左右像照鏡子：她動左手，它動右手。 */
+   它做的是她「上一個」動作，左右像照鏡子：她動左手，它動右手。
+   她的手勢會留著，等她做下一個動作，殘影才飄到它身上（Jim，2026-12-30）。 */
+var KID_ME2={L:[17,77,28,17],R:[83,77,28,17],H:[50,79,26,14]},KID_IT2={L:[42,66,20,12],R:[68,65.6,20,13],H:[51,30.5,24,14]};
+var HAIR2='<svg viewBox="0 0 200 170"><path d="M20 170C14 90 40 14 100 12C160 14 186 90 180 170Z" fill="#0d0a09" stroke="#2c211b" stroke-width="5"/><path d="M100 14C96 60 98 110 100 168M66 26C50 70 46 120 48 168M134 26C150 70 154 120 152 168" stroke="#2f2620" stroke-width="4" fill="none"/><path d="M58 128Q100 148 142 128" stroke="#7d1a1c" stroke-width="9" fill="none"/></svg>';
+function kidArt2(k,on){return k==="H"?HAIR2:hand2(k,on,k==="L")}
 function kidView2(f){
-  var h="";
-  if(f.kidOpen)h+=crop2("cu_child_open",42,66,20,12,"","kidR");
-  else h+=crop2("cu_child",42,66,20,12,"","kidR")+ci1(SCENE_ITEM_ART.shrineKey,49.6,70,9,6.4,"keyhang2");
+  var h="",now=f.kidPrev;
+  if(f.kidOpen)h+=crop2("cu_child_open",42,66,20,12,"","kidR")+(f.kidDone?"":ci1(SCENE_ITEM_ART.shrineKey,45.4,65.8,7,4.9,"keyhang2 keyout2"));
+  else h+=crop2("cu_child",42,66,20,12,"","kidR")+ci1(SCENE_ITEM_ART.shrineKey,49.6,70,9,6.4,"keyhang2"+(f.kidSugar?" keyout2":""));
   h+=crop2("cu_child",68,65.6,20,13,"","kidL")+crop2("cu_child",51,30.5,38,25,"","kidH").replace("></div>",'><div style="position:absolute;left:35%;top:14%;width:20%;height:44%">'+KID_NOTE+"</div></div>");   /* 額頭的字條，跟著頭一起動 */
   if(f.kidSugar)h+=ci1(SCENE_ITEM_ART.sugar,66,62.4,9,5.4);
-  h+=tg1("bag",67,65,20,14,"它左手的紅包袋")+tg1("key",42,66,18,13,"它右手的鑰匙");
-  if(f.kidSugar&&!f.kidOpen)h+=
-    target("L",17,77,28,17,"我的左手",'<span id="myL">'+hand2("L",false,true)+"</span>")+target("R",83,77,28,17,"我的右手",'<span id="myR">'+hand2("R",false)+"</span>")+
-    target("H",50,79,26,14,"我的頭",'<span id="myH"><svg viewBox="0 0 200 170"><path d="M20 170C14 90 40 14 100 12C160 14 186 90 180 170Z" fill="#0d0a09" stroke="#2c211b" stroke-width="5"/><path d="M100 14C96 60 98 110 100 168M66 26C50 70 46 120 48 168M134 26C150 70 154 120 152 168" stroke="#2f2620" stroke-width="4" fill="none"/><path d="M58 128Q100 148 142 128" stroke="#7d1a1c" stroke-width="9" fill="none"/></svg></span>');
+  h+=(f.kidOpen?"":tg1("bag",67,65,20,14,"它左手的紅包袋"))+(f.kidDone?"":tg1("key",f.kidOpen?45:42,66,f.kidOpen?24:18,13,f.kidOpen?"它手心裡的鑰匙":"它右手的鑰匙"));
+  if(f.kidSugar&&!f.kidOpen)["L","R","H"].forEach(function(k){
+    h+=target(k,KID_ME2[k][0],KID_ME2[k][1],KID_ME2[k][2],KID_ME2[k][3],{L:"我的左手",R:"我的右手",H:"我的頭"}[k],'<span id="my'+k+'" class="'+(now===k?k==="H"?"bow2":"up2":"")+'">'+kidArt2(k,now===k)+"</span>");
+  });
   return h;
 }
-function kidMove2(w,prev){
-  var my=$(w==="L"?"myL":w==="R"?"myR":"myH");
-  if(my){if(w==="H")my.classList.add("nod2");else my.innerHTML=hand2(w,true,w==="L")}
+/* 她放下的那個手勢，殘影飄到紙人身上，它才跟著做 */
+function kidFollow2(k,cb){
+  var a=KID_ME2[k],z=fr1.apply(null,KID_IT2[k]),box=$("kidH").parentNode.parentNode,g=document.createElement("div");
+  function at(p){g.style.left=p[0]+"%";g.style.top=p[1]+"%";g.style.width=p[2]+"%";g.style.height=p[3]+"%"}
+  g.className="kghost2";g.innerHTML=kidArt2(k,true);at(a);box.appendChild(g);void g.offsetWidth;g.classList.add("go");at(z);
   tone(420,.16,"triangle",.05);
   setTimeout(function(){
-    var el=$(prev==="L"?"kidR":prev==="R"?"kidL":"kidH");
-    if(el&&prev!=="L")el.classList.add(prev==="H"?"nod2":"lift2");
-    paperSnd();
-  },850);
-  setTimeout(function(){
-    if(my){if(w==="H")my.classList.remove("nod2");else my.innerHTML=hand2(w,false,w==="L")}
-  },1150);
+    g.classList.add("off");var el=$({L:"kidR",R:"kidL",H:"kidH"}[k]);
+    if(k!=="L"){if(el)el.classList.add(k==="H"?"nod2":"lift2");paperSnd()}
+    setTimeout(function(){g.remove();cb()},k==="L"?700:1000);                                    /* 右拳打開以前，先停一拍 */
+  },1000);
 }
 function kidMount2(box,f){
   wirePieces(box,function(p,t){
-    if(f.kidOpen)return;
     var k=S.selected;
+    if(f.kidOpen){if(t==="key"&&!f.kidDone){dropSel1();kidTake2()}return}
     if(!f.kidSugar){
       if(k==="sugarBag"){
-        take("sugarBag");f.kidSugar=true;paperSnd();renderHotspots();
-        say(tale2("kidSugar",null,0,3),function(){
-          S.busy=true;kidMove2("H","H");
-          setTimeout(function(){S.busy=false;f.kidPrev="H";f.kidTry=0;renderCloseupItems();
-            say(tale2("kidSugar",null,3));
-          },2000);
+        take("sugarBag");f.kidSugar=true;f.kidPrev=null;f.kidTry=0;paperSnd();renderHotspots();autosave(true);
+        say(tale2("kidSugar",null,0,4),function(){
+          S.busy=true;var m=$("myR");if(m)m.innerHTML=kidArt2("R",true);
+          setTimeout(function(){
+            if(m)m.innerHTML=kidArt2("R",false);
+            kidFollow2("R",function(){S.busy=false;renderCloseupItems();say(tale2("kidSugar",null,4))});
+          },1100);
         });return;
       }
       if(k){dropSel1();say([[K,"不要。不要。"]]);return}                                   /* 沿用第一章 */
@@ -1121,19 +1129,26 @@ function kidMount2(box,f){
     }
     if(t==="bag"||t==="key"){dropSel1();return}
     dropSel1();
-    var prev=f.kidPrev||"H";S.busy=true;kidMove2(t,prev);
-    setTimeout(function(){
-      S.busy=false;f.kidPrev=t;f.kidTry=(f.kidTry||0)+1;
-      if(prev==="L"){kidSolve2();return}
-      renderCloseupItems();
-      if(f.kidTry%3===0)say(w2("它在學我。……學的是剛才的我。"));
-    },1900);
+    var prev=f.kidPrev;
+    if(prev===t){say([n2("它歪著頭看，還在等下一個動作。")]);return}                             /* [增] */
+    f.kidPrev=t;renderCloseupItems();
+    if(!prev){tone(420,.16,"triangle",.05);if(!f.kidWait){f.kidWait=true;S.busy=true;setTimeout(function(){S.busy=false;say([n2("它盯著看，沒有動。")])},500)}return}   /* [增] */
+    S.busy=true;
+    kidFollow2(prev,function(){
+      S.busy=false;
+      if(prev==="L"){f.kidOpen=true;f.kidPrev=null;renderCloseupItems();autosave(true);paperSnd();tone(1180,.2,"triangle",.1);say(tale2("kidOpen"));return}
+      renderCloseupItems();f.kidTry=(f.kidTry||0)+1;
+      if(f.kidTry%3===0)say(w2(f.kidTry%6?"它在學我。……學的是剛才的我。":"鑰匙在它右手。跟照鏡子一樣，左右是反的。"));       /* 第二句 [增] */
+    });
   });
 }
-function kidSolve2(){
-  var f=S.flags;f.kidOpen=true;renderCloseupItems();tone(1180,.2,"triangle",.1);noiseBurst(.07,.2,2600);
-  say(tale2("kidOpen",{"低下頭，跟它道謝":function(){setTimeout(function(){var e=$("kidH");if(e)e.classList.add("nod2")},700)}}),function(){
-    goBack();f.kidDone=true;renderHotspots();renderProgress();
-    pick2("shrineKey",1,46,72,function(){renderHotspots();updateObjective()});
+/* 親手把鑰匙拿走，才道謝 */
+function kidTake2(){
+  var f=S.flags;if(f.kidDone||handFull2())return;
+  f.kidDone=true;renderCloseupItems();renderProgress();
+  pick2("shrineKey",1,45,66,function(){
+    say(tale2("kidThanks",{"低下頭，跟它道謝":function(){setTimeout(function(){var e=$("kidH");if(e)e.classList.add("nod2")},700)}}),function(){
+      goBack();renderHotspots();updateObjective();
+    });
   });
 }
