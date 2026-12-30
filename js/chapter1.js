@@ -242,8 +242,8 @@ function hsShop(f){
   hs1(31.5,33,"月份牌",function(){dropSel1();openDoc("calendar",function(first){if(first)say(tale1("cal"))})},12,8);    /* [增] */
   hotspot(86,34,"紙人架",tell1("rack"),27,36);
   hotspot(13,50,"櫃檯",function(){dropSel1();go1("front")},27,20);
-  hotspot(20.5,82.5,"顏料桌",function(){dropSel1();powderPuzzle()},30,17);
-  hotspot(31,23,"古鐘",clockPuzzle,20,12);
+  if(!f.sugarTaken)hotspot(20.5,82.5,"顏料桌",function(){dropSel1();powderPuzzle()},30,17);
+  if(!f.clockDone)hotspot(31,23,"古鐘",clockPuzzle,20,12);
 }
 function hsFront(f){
   hs1(54.5,40,"店門",function(){
@@ -264,7 +264,7 @@ function hsFront(f){
   hs1(76.5,72.5,"茶杯",tell1("cup"),12,8);
   hs1(36.5,87.4,"抽屜",function(){dropSel1();drawerSnd();enterCloseup("drawer")},37,8.8);
   hs1(76.5,87.4,"另一個抽屜",function(){dropSel1();drawerSnd();enterCloseup("drawer2")},37,8.8);
-  hs1(30,64,"舊燭台",function(){f.matchLit=false;enterCloseup("stand")},14,14);
+  if(!f.candleGot)hs1(30,64,"舊燭台",function(){f.matchLit=false;enterCloseup("stand")},14,14);
   hs1(12,86,"油燈",tell1("lamp"),18,12);                       /* [增] */
   if(f.invitationDropped&&!f.invitationTaken)hs1(50,58.6,"地上的喜帖",pickInvitation,28,9);
 }
@@ -274,11 +274,13 @@ function billTalk(){
   return a.slice(0,3).concat(tale1("billOnly"),a.slice(7));
 }
 function hsStreet(f){
-  hs1(64,45,"店門",function(){dropSel1();go1("front")},29,34);
+  /* 門分兩塊：左扇整扇，右扇只取濕印以下。避開燈籠，燈籠拿空後點那裡不會變成開門 */
+  function inShop(){dropSel1();go1("front")}
+  hs1(55.7,45,"店門",inShop,12.4,34);hs1(70.2,57,"店門",inShop,16.6,10);
   hs1(38.5,40,"尋人啟事",read1("notice",function(){say(tale1("notice").concat(tale1("notice2",{"收傘的聲音就在耳邊":umbrellaSnd})))}),17,16);
   hs1(69.7,48.8,"門板上的濕印",tell1("marks"),12.8,5.2);
   hs1(91,46,"對街的店",tell1("tofu"),18,40);
-  hs1(72,29,"白燈籠",function(){dropSel1();enterCloseup("lantern")},20,17);
+  if(!f.candleTaken)hs1(72,29,"白燈籠",function(){dropSel1();enterCloseup("lantern")},20,17);
 }
 function hsHall(f){
   hs1(9,50,"師傅的房門",function(){dropSel1();go1("master")},18,42);
@@ -290,7 +292,7 @@ function hsHall(f){
   }),18,20);
   hs1(50,45,"棺木",tell1("coffin"),46,6);
   hs1(50,57,"三個紙人",tell1("guards"),50,18);
-  hs1(50,70,"香爐",function(){enterCloseup("hallIncense");
+  if(!f.copperKeyTaken)hs1(50,70,"香爐",function(){enterCloseup("hallIncense");
     if(!f.incenseIntro){f.incenseIntro=true;say(seenT1("censer"))}},18,12);
   hs1(40.5,73.6,"月餅",talk1(function(){return seenT1(docRead("letter")?"cake2":"cake")}),13,7);   /* [增] */
   hs1(70,72.5,"供品",tell1("offer"),21,9);
@@ -318,7 +320,7 @@ function hsAttic(f){
   function lit(fn){return function(){if(!f.atticLit){dropSel1();say(j1("太暗了。這麼多紙，不能亂走。先找個亮。"));return}fn()}}
   hs1(21,40,"小窗",lit(tell1("window")),28,20);
   hs1(27,63,"紙料堆",lit(tell1("faces")),36,16);
-  hs1(64,53,f.clothOff?"和我一樣高的紙人":"罩著白布的人形",lit(function(){
+  if(!f.ropeTaken)hs1(64,53,f.clothOff?"和我一樣高的紙人":"罩著白布的人形",lit(function(){
     if(f.ropeTaken){dropSel1();return}
     enterCloseup("double");
   }),32,46);
@@ -327,11 +329,11 @@ function hsYard(f){
   hs1(21,42,"晾紙架",tell1("yardRack"),42,27);
   hs1(42.5,43,"內房門",innerDoorCh1,17,33);
   hs1(77.5,48,"神龕",shrineTalkCh1,35,37);
-  hs1(69.5,73.5,"石桌",stoneTable,33,15);
-  hs1(22,83.4,"水井",wellPuzzle,41,14);
-  hs1(55,85,"活板門",function(){enterCloseup("trap")},20,10);
-  hs1(86,72.5,"竹籃",basketPuzzle,15,29);
-  hs1(CHILD1.x-.5,CHILD1.y,"紙人小孩",childPuzzle,14,18);
+  if(!f.bambooJoined)hs1(69.5,73.5,"石桌",stoneTable,33,15);
+  if(!f.wellDone)hs1(22,83.4,"水井",wellPuzzle,41,14);
+  if(!f.shrineKeyTaken)hs1(55,85,"活板門",function(){enterCloseup("trap")},20,10);
+  if(!f.bambooTaken)hs1(86,72.5,"竹籃",basketPuzzle,15,29);
+  if(!f.childDone)hs1(CHILD1.x-.5,CHILD1.y,"紙人小孩",childPuzzle,14,18);
   if(f.childCoinReady&&!f.childCoinTaken)hs1(CHILD1.cx,CHILD1.cy,"紙人小孩手邊的銅錢",takeChildCoin,13,8);
   if(f.wellCoinsReady&&!f.wellCoinsTaken)hs1(29.4,81,"井邊的銅錢",takeWellCoins,15,9);
 }
@@ -341,7 +343,7 @@ function hsBride(f){
     if(f.bedSeen){enterCloseup("underbed");return}
     f.bedSeen=true;say(tale1("wedBed"),function(){enterCloseup("underbed")});
   },44,38);
-  hotspot(60,36,"梳妝台與銅鏡",mirrorView,28,16);
+  if(!(f.mirrorDone&&f.knotDone))hotspot(60,36,"梳妝台與銅鏡",mirrorView,28,16);
   hotspot(20,40,"紙人新娘",function(){dropSel1();brideFigureTalk()},31,54);
   hotspot(4,30,"窗戶",function(){dropSel1();enterCloseup("window")},10,30);
 }
@@ -351,12 +353,12 @@ function detailCh1(v,f){
   if(v==="innerLock")detailHotspot(50,51,"內房門的銅鎖",innerLockPuzzle,52,40);
   if(v==="shrine"){if(f.shrineOpen)detailHotspot(50,50,"神龕裡的照片",turnPhoto,50,50);else detailHotspot(50,62,"神龕的鎖",shrinePuzzle,54,34)}
   if(v==="trap"){
-    detailHotspot(50,47,"活板門的錢槽",trapPuzzle,84,36);
+    if(!f.trapDone)detailHotspot(50,47,"活板門的錢槽",trapPuzzle,84,36);
     if(f.trapOpen&&!f.shrineKeyTaken)detailHotspot(50,59,"活板門裡的神龕鑰匙",takeShrineKey,40,24);
   }
   if(v==="hallIncense"){
-    hs1(50,64,"香爐",incenseTalk,56,26);
-    STICKS1.forEach(function(s){hs1(s.x,33,s.label,function(){tapIncense(s.k)},10.4,40)});
+    if(!f.incenseDone)hs1(50,64,"香爐",incenseTalk,56,26);
+    if(!f.incenseDone)STICKS1.forEach(function(s){hs1(s.x,33,s.label,function(){tapIncense(s.k)},10.4,40)});
     if(f.incenseOpen&&!f.copperKeyTaken)hs1(40,68,"香爐底座裡的銅鑰匙",takeCopperKey,34,18);
   }
   if(v==="drawer"){
@@ -366,9 +368,9 @@ function detailCh1(v,f){
   if(v==="drawer2")hs1(72,61,"帳紙",talk1(function(){return j1("這格放帳紙。沒有別的。")}),40,30);
   if(v==="lantern"){
     if(!f.lanternOpen)hs1(50,46,"燈籠的紙罩",openLantern,64,52);
-    else hs1(50,65,f.candleTaken?"空燭座":"熄滅的白燭",takeCandle,36,30);
+    else if(!f.candleTaken)hs1(50,65,"熄滅的白燭",takeCandle,36,30);
   }
-  if(v==="stand"&&!(f.matchesOut&&!f.standLit))hs1(50,44,f.standLit&&!f.candleGot?"點著的白燭":f.candlePlaced&&!f.candleGot?"立著的白燭":"燭台的空燭座",standSeat,40,36);
+  if(v==="stand"&&!f.candleGot&&!(f.matchesOut&&!f.standLit))hs1(50,44,f.standLit&&!f.candleGot?"點著的白燭":f.candlePlaced&&!f.candleGot?"立著的白燭":"燭台的空燭座",standSeat,40,36);
   if(v==="join"){
     if(!f.poleOut)hs1(50,55,"石桌桌面",layPole,80,50);
     else if(f.joinTight)hs1(50,53,"接好的長竹竿",takePole,82,20);

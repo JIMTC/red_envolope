@@ -85,7 +85,7 @@ function hsEmb3(f){
     dropSel1();if(!f.hoopBackSeen){say(seenT3("scis"));return}
     f.scisGot=true;renderHotspots();pick3("embScissors",1,23,68,function(){say(tale3("scisGet"))});
   },17,8.4);
-  hs3(24,33,"繡線櫃",function(){dropSel1();if(!f.msgRead){say(seenT3("threads"));return}enterCloseup("c3threads")},40,38);
+  if(!f.keyGot)hs3(24,33,"繡線櫃",function(){dropSel1();if(!f.msgRead){say(seenT3("threads"));return}enterCloseup("c3threads")},40,38);
   hs3(53,30,"紅紙",[n2("明日喜事，歇業三日。")],12,13);
   hs3(68,38,"後間的門",function(){
     if(f.backOpen){dropSel1();go3("back");return}
@@ -120,6 +120,7 @@ function hsBack3(f){
     go3("lane");
   },24,f.freed?40:22);
   if(!f.freed)[0,1,2].forEach(function(i){
+    if(f.found&&i!==1)return;
     hs3(GX3[i],62,["左邊","中間","右邊"][i]+"的嫁衣",function(){
       if(S.selected&&S.selected!=="embScissors")dropSel1();
       if(f.found){if(i===1)untie3();return}
@@ -312,26 +313,26 @@ function nightHs3(f,s){
     crossRoads3(f);return;
   }
   if(s==="front"){
-    hs3(54.5,36,"往街上的門",function(){dropSel1();if(f.bye)return;doorOpenSnd();go3("cross")},27,32);
-    hs3(14,73.5,"帳本",function(){dropSel1();if(f.retOn&&!f.retDone){go3("shop");ret3();return}if(!f.bye)say(w3("那一橫還在。"))},28,12);                     /* [增] */
+    if(!f.bye)hs3(54.5,36,"往街上的門",function(){dropSel1();doorOpenSnd();go3("cross")},27,32);
+    if(!f.bye)hs3(14,73.5,"帳本",function(){dropSel1();if(f.retOn&&!f.retDone){go3("shop");ret3();return}say(w3("那一橫還在。"))},28,12);                     /* [增] */
     hs3(51,75,"扎紙手記",doc3("d3manual"),40,11);hs3(84,78,"救濟名冊",doc3("d3roster"),17,6.6);hs3(89,70.5,"程白兩家的喜帖",doc3("d3wed"),19,7.6);return;
   }
   if(f.bye){hs3(17,48,"桂花糕",cake3,34,16);return}
   hs3(13,52,"櫃檯",function(){dropSel1();go3("front")},25,15);
   hs3(53,31,"往後面的門",function(){dropSel1();go3("hall")},26,24);
   hs3(31,33,"月份牌",doc3("d3cal"),12,8);
-  hs3(82,28,"紙人架",rack3,28,32);
+  if(!f.writeOn||turning3(f)&&!f.tRack)hs3(82,28,"紙人架",rack3,28,32);
   if(!f.retDone)hs3(51,54,"空轎",function(){if(f.retOn){ret3();return}dropSel1();say(seenT3("sedan"))},30,16);
   if(!f.selfKnown)hs3(64,60.8,f.paperOff?"地上的腳印":"地上的油紙",floor3,20,7);
   if(f.shoesOff&&!f.shoeGot&&!f.selfKnown)hs3(80.5,60.8,"椅邊的繡鞋",function(){
     dropSel1();if(!f.backSeen){say(w3("這雙鞋，我現在不想穿。"));return}
     f.shoeGot=true;renderHotspots();pick3("shoe3",1,80,61,function(){renderHotspots();say(tale3("shoe"))});
   },12,6.8);
-  hs3(87,77.5,"程硯秋和白小滿",couple3,24,24);
-  hs3(66,77.5,"陸景行",jing3,14,24);
-  hs3(48.5,80,"紙人小孩",child3,12,16);
+  if(turning3(f)?!f.tCouple:!f.wrote)hs3(87,77.5,"程硯秋和白小滿",couple3,24,24);
+  if(!f.writeOn||turning3(f)&&!f.tJing)hs3(66,77.5,"陸景行",jing3,14,24);
+  if(!f.tChild)hs3(48.5,80,"紙人小孩",child3,12,16);
   if(f.knotOut&&!f.tJing)hs3(58.8,80,"同心結",knotTie3,9,7);
-  hs3(25,78,"顏料桌",function(){dropSel1();if(f.writeOn&&!f.noSeen)enterCloseup(f.wrote?"c3done":"c3write")},36,18);
+  if(f.writeOn&&!f.noSeen)hs3(25,78,"顏料桌",function(){dropSel1();enterCloseup(f.wrote?"c3done":"c3write")},36,18);
 }
 function turning3(f){return f.writeOn&&!f.wrote}
 function rack3(){
@@ -530,7 +531,7 @@ function wrong3(base){
 }
 function hsYard3(f){
   hs3(77.5,46,"神龕",function(){if(f.noSeen&&!f.ringDone)wrong3(j3("先問清楚。"));else{dropSel1();say(seenT3("shrine"))}},33,34);
-  hs3(22,83.4,"水井",function(){
+  if(!f.wellSeen)hs3(22,83.4,"水井",function(){
     if(S.selected!=="newCard")dropSel1();
     enterCloseup("c3well");
     if(!f.wellSeen&&!f.retOn&&has("newCard"))say(seenT3("well"));
@@ -555,12 +556,12 @@ function wellMount3(box,f){
 
 /* ================= 靈堂與題 11：問師傅 ================= */
 function hsHall3(f){
-  hs3(9,50,"師傅的房門",function(){wrong3(j3("先問清楚。"))},18,42);
+  if(!f.ringDone)hs3(9,50,"師傅的房門",function(){wrong3(j3("先問清楚。"))},18,42);
   hs3(90,50,"天井的門",function(){dropSel1();go3("courtyard")},17,42);
   hs3(50,45,"棺木",function(){dropSel1();if(f.askBody&&f.askCoffin&&!f.ringDone)wrong3([]);else say(seenT3("coffin"))},46,9);
-  hs3(50,69,"香爐",f.ringDone?function(){dropSel1()}:tell3("censer"),17,13);
-  hs3(34,74.8,"摺好的長衫",function(){dropSel1();altar3("robe")},20,8);
-  hs3(66,77,"筊杯",function(){dropSel1();altar3("bue")},16,7);
+  if(!f.ringDone)hs3(50,69,"香爐",tell3("censer"),17,13);
+  if(!f.ringDone)hs3(34,74.8,"摺好的長衫",function(){dropSel1();altar3("robe")},20,8);
+  if(!f.ringDone)hs3(66,77,"筊杯",function(){dropSel1();altar3("bue")},16,7);
 }
 function altar3(w){
   var f=S.flags;if(f.ringDone)return;
@@ -804,6 +805,7 @@ CHAPTERS[3]={
     else if(f.sealed&&!f.bye)farewell3();
     else if(f.bye&&f.cakeEaten)cake3();
   },
+  over:{c3threads:function(f){return !!f.keyGot},c3ledger:function(f){return !!f.rosterDone},c3mirror:function(f){return !!f.cardDone}},
   views:{
     hoopB:{art:"cu_hoop_back"},altarB:{art:"cu_robe_open"},retB:{art:"cu_sedan_open"},
     c3foot:{art:"cu_threshold",html:footView3,mount:footMount3},

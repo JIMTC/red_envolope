@@ -272,16 +272,16 @@ var HS5={
     hs3(9,26,"紙燈籠",tell5("lan"),16,11);
     hs3(87,45,"牆上的字",function(){dropSel1();openDoc("d5road",function(){renderHotspots();if(docRead("d5road")&&!(f.told||{}).walk)say(seenT5("walk"))})},18,18);
     hs3(11,72,"街口的紙碑",doc3("d5rite"),18,20);
-    hs3(52,23,"街口的紙鐘",clock5,16,18);
+    if(!f.q5)hs3(52,23,"街口的紙鐘",clock5,16,18);
     hs3(18,49,f.q3?"程硯秋的門":"第一扇門",function(){door5("d1")},15,24);
     hs3(38,45,"紙藥鋪",function(){dropSel1();go5("bph")},13,20);
-    hs3(74,54,f.q5?"阿桃的門":"豆腐攤後面的門",function(){door5("tao")},11,15);
-    hs3(84,72,"豆腐攤",stall5,28,14);
+    if(!f.q5)hs3(74,54,"豆腐攤後面的門",function(){door5("tao")},11,15);
+    if(!f.q5)hs3(84,72,"豆腐攤",stall5,28,14);
     hs3(54,64,"長街，往前走",function(){dropSel1();if(!f.q3&&!f.d1on){say(w2("一家一家來。先敲這一扇。"));return}go5("bmid")},20,22);   /* [增] */
   },
   bmid:function(f){
-    [["第一扇門",17,56,17,45],["第二扇門",36,56.5,10,29],["第三扇門",70.5,55.5,10,27],["第四扇門",87,56,17,45]].forEach(function(a){hs3(a[1],a[2],f.q4?["阿滿","桂花","石頭","秀英"][["第一扇門","第二扇門","第三扇門","第四扇門"].indexOf(a[0])]+"的門":a[0],function(){door5("four")},a[3],a[4])});
-    hs3(47,55,f.q6?"阿弟的門":"巷底的小門",function(){door5("di")},10,14);
+    if(!f.q4)[["第一扇門",17,56,17,45],["第二扇門",36,56.5,10,29],["第三扇門",70.5,55.5,10,27],["第四扇門",87,56,17,45]].forEach(function(a){hs3(a[1],a[2],f.q4?["阿滿","桂花","石頭","秀英"][["第一扇門","第二扇門","第三扇門","第四扇門"].indexOf(a[0])]+"的門":a[0],function(){door5("four")},a[3],a[4])});
+    if(!f.q6)hs3(47,55,"巷底的小門",function(){door5("di")},10,14);
     hs3(53,38,"往渡口的路",way5,16,20);
     hs3(65,22,"沒寫完的房子",tell5("house"),19,13);
     hs3(50,78,"回街口",function(){dropSel1();go5("bst")},34,14);
@@ -289,7 +289,7 @@ var HS5={
   bph:function(f){
     hs3(62,42,"百子櫃",tell5("ph0"),38,22);
     hs3(17,40,"門板上的便條",function(){dropSel1();openDoc("d5notes",function(){renderHotspots();if(docRead("d5notes")&&!(f.told||{}).notes)say(seenT5("notes"))})},20,30);
-    hs3(86,74,"小泥爐",function(){dropSel1();f.stove=true;var t=f.told=f.told||{},a=t.stove;t.stove=1;say(a?tale5("stove",null,"「結從心起",TALE5.stove.length-1):tale5("stove"),back5)},22,18);
+    if(!f.stove)hs3(86,74,"小泥爐",function(){dropSel1();f.stove=true;var t=f.told=f.told||{},a=t.stove;t.stove=1;say(a?tale5("stove",null,"「結從心起",TALE5.stove.length-1):tale5("stove"),back5)},22,18);
     if(!f.pin)hs3(38,59,"櫃檯上的銀簪",pin5,24,9);
     hs3(17,78,"回長街",function(){dropSel1();go5("bst")},22,10);
   },
@@ -560,7 +560,6 @@ var kn5=0,knT5=null;
 function door5(at){
   var f=S.flags;dropSel1();
   if(at==="tao"&&!f.stall){stallGo5(function(){go5("bst");door5(at)});return}
-  if(at==="four"&&f.q4||at==="tao"&&f.q5||at==="di"&&f.q6){say([n2("裡面的孩子睡得很熟。")]);return}                                       /* [增] */
   if(at==="four"&&f.fourOn){view5("c5four");return}
   if(at==="di"&&f.bag){view5("c5di");return}
   f.at=at;clearTimeout(knT5);kn5=0;

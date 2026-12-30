@@ -9,18 +9,19 @@ function brideItems2(f){
   if(k)h+=it2('<div class="fig2" style="background-image:url('+art(k)+')"></div>',21,41,30,34,"lite2");
   if(f.letterDone&&!f.boxed)h+=it2(PAPER2,59,43,9,3.2,"take");
   if(!f.boxed)h+=it2(artImg("item_moon_box"),49,43,13,6.2,f.wipeDone?"take":"");
+  var tmp=(f.put||{}).temp||[];if(tmp.length)h+=it2(itemIcon(tmp[0]),49,43,12,5.6,"take");
   if(bed.length)h+=it2(itemIcon(bed[0]),62,76,15,6.6);
   return h;
 }
 function hsBride2(f){
   var road=f.roadOn&&!f.roadDone;
-  if(f.benchDone)hs1(20,41,"紙人新娘",function(){
+  /* 題 8 解完就結束，佈完路才接轉折 */
+  if(f.benchDone){if(f.roadDone)hs1(20,41,"紙人新娘",function(){
     dropSel1();
-    if(!f.roadDone)return;   /* 題 8 解完就結束，佈完路才接轉折 */
     if(f.threadSeen){enterCloseup("c2thread");return}
     f.threadSeen=true;
     say(tale2("red"),function(){enterCloseup("c2thread")});
-  },28,40);
+  },28,40)}
   else hs1(20,59,"材料桌",function(){
     f.benchSeen=true;
     if(!f.bs){
@@ -34,10 +35,12 @@ function hsBride2(f){
     if(road&&(S.selected||roadList2("bed").length)){put2("bed");return}
     dropSel1();if(!f.roadDone)say(seen2x("wedBed"));
   }
-  hs1(77,58,"喜床",bed,42,28);
-  if(road)hs1(72,76.5,"床底",bed,52,10);   /* 放下去的東西畫在床腳前，要點得到 */
-  hs1(61,29.5,"銅鏡",mirrorTap2,18,17);
+  var bedOn=road?!roadSet2("bed"):!f.roadDone;
+  if(bedOn)hs1(77,58,"喜床",bed,42,28);
+  if(road&&bedOn)hs1(72,76.5,"床底",bed,52,10);   /* 放下去的東西畫在床腳前，要點得到 */
+  if(!(f.wipeDone&&f.letterDone))hs1(61,29.5,"銅鏡",mirrorTap2,18,17);
   if(f.benchDone&&f.letterDone&&!f.boxed)hs1(60,43,"寫好的信",boxLetter2,11,7);
+  if(road)hs1(49,43.4,"梳妝台上的空位",temp2,17,9);
   if(!f.boxed)hs1(48,43,"月亮木盒",function(){
     if(f.wipeDone){boxLetter2();return}
     dropSel1();say(seen2x("moonBox"));
@@ -292,52 +295,65 @@ var ROAD2=[
   {k:"coin",loc:"child",name:"銅錢",where:"紙人小孩手裡放一枚"},{k:"coin",loc:"well",n:2,name:"銅錢",where:"井底放兩枚"},
   {k:"poleCut2",loc:"basket",name:"竹竿",where:"到工房鋸成兩截，放回竹籃"},{k:"contract",loc:"photo",name:"還命契",where:"神龕的照片後面"},
   {k:"halfKnot",loc:"knot",name:"半個同心結",where:"神龕鎖孔旁"},{k:"moonBox",loc:"bed",name:"月亮木盒",where:"內房床底"},
-  {k:"newLock",loc:"door",name:"新銅鎖",where:"內房門"},{k:"ladderRope",loc:"clock",name:"閣樓梯",where:"繩頭在前鋪櫃檯後面，掛到古鐘的鐘錘"}
+  {k:"newLock",loc:"door",name:"新銅鎖",where:"內房門"},{k:"copperKey",loc:"hook",name:"另一把銅鑰匙",where:"師傅的桌上"},{k:"ladderRope",loc:"clock",name:"閣樓梯",where:"繩頭在前鋪櫃檯後面，掛到古鐘的鐘錘"}
 ];
 function roadList2(loc){return (S.flags.put||{})[loc]||[]}
-/* 這個地方已經放對了 */
-function roadSet2(loc){var r=ROAD2.filter(function(r){return r.loc===loc})[0];return count2(roadList2(loc),r.k)>=(r.n||1)}
+/* 這個地方已經放對了。井裡可以同時有好幾樣，放錯的沒拿回來以前不算結束 */
+function roadEnough2(loc){var r=ROAD2.filter(function(r){return r.loc===loc})[0];return count2(roadList2(loc),r.k)>=(r.n||1)}
+function roadSet2(loc){return roadEnough2(loc)&&count2(roadList2(loc),ROAD2.filter(function(r){return r.loc===loc})[0].k)===roadList2(loc).length}
 function count2(a,k){return a.filter(function(x){return x===k}).length}
 function where2(k){var p=S.flags.put||{};return Object.keys(p).filter(function(l){return p[l].indexOf(k)>=0})[0]}
 function roadAt2(k){return !!where2(k)}
 function clockOk2(f){return f.clockH===7&&f.clockM===9}
 function roadHint2(){
   if(!S)return "";
-  var f=S.flags,a=ROAD2.filter(function(r){return count2(roadList2(r.loc),r.k)<(r.n||1)}).map(function(r){return r.name+"："+r.where});
-  if(needThread2(f))a.push("紅線：點香爐，用小剪刀從左腕剪一截，壓在鑰匙旁");
-  if(!clockOk2(f))a.push("古鐘：戌時三刻，七點四十五分");
-  return a.length?"還沒放對的："+a.join("；")+"。":"都放對了。點神龕，把路走一遍。";
+  var p=roadStop2(S.flags);   /* 只指出目前第一個走不通的地方 */
+  return p?p.tip:"都通了。點神龕前的影子，讓他一路走到神龕。";
+}
+/* 梳妝台上留一格，先放還沒決定去處的東西 */
+function temp2(){
+  var f=S.flags,k=S.selected,p=f.put=f.put||{},a=p.temp=p.temp||[],old=a[0],n=a.length;
+  if(!k){
+    if(!n){say(w2("還沒想好放哪裡的，可以先擱在這裡。"));return}                                        /* [增] */
+    if(!has(old)&&handFull2())return;
+    p.temp=[];give(old,n);paperSnd();renderInv();renderHotspots();return;
+  }
+  if(ROAD_KEYS2.indexOf(k)<0){nope2();return}
+  p.temp=[];for(var i=S.inv[k];i>0;i--)p.temp.push(k);take(k,S.inv[k]);
+  if(n)give(old,n);dropSel1();paperSnd();renderInv();renderHotspots();
 }
 function startRoad2(f){
   if(!f.boxed||f.roadOn||S.view)return;
   f.roadOn=true;renderHotspots();
   say(tale2("road"),function(){
-    if(has("halfKnot")||roadAt2("halfKnot")){updateObjective();return}
-    pick2("halfKnot",1,50,70,function(){renderHotspots();updateObjective()});
+    function on(){f.ghostSeen=true;renderHotspots();say(tale2("ghost"),updateObjective)}
+    if(has("halfKnot")||roadAt2("halfKnot")){on();return}
+    pick2("halfKnot",1,50,70,function(){renderHotspots();on()});
   });
 }
 var PUT2_SAY={
   "shrineKey@trap":"putTrap",/* copperKey@incense 的話，等紅線壓好才說 */
   "coin@child":"putKid","coin@well":"putWell","poleCut2@basket":"putPole",
   "contract@photo":"putPact","halfKnot@knot":"putKnot","moonBox@bed":"putBox",
-  "newLock@door":"putLock","ladderRope@clock":"putLadder"};
+  "newLock@door":"putLock","copperKey@hook":"putSpare","ladderRope@clock":"putLadder"};
 var ROAD_KEYS2=["shrineKey","copperKey","coin","poleCut2","pole2","contract","halfKnot","moonBox","newLock","ladderRope"];
 function put2(loc){
   var f=S.flags,k=S.selected,p=f.put=f.put||{},a=p[loc]=p[loc]||[],want=ROAD2.filter(function(r){return r.loc===loc})[0].k,i;
   /* 井底要兩枚：已經有一枚，再點一次井就接著丟 */
-  if(!k&&loc==="well"&&has("coin")&&count2(a,"coin")===1)k="coin";
+  if(!k&&loc==="well"&&has("coin")&&a.length===1&&a[0]==="coin")k="coin";
   if(!k){
     for(i=a.length-1;i>=0&&a[i]===want;)i--;   /* 只有放錯的拿得回來 */
     if(i<0){if(loc==="photo"&&a.length)openDoc("d2contract");return}   /* 契是文件，仍可重看 */
     if(!has(a[i])&&handFull2())return;
     var back=a.splice(i,1)[0];give(back);if(loc==="well")dropSnd();else paperSnd();renderInv();renderHotspots();return;
   }
-  if(roadSet2(loc)){dropSel1();return}
+  if(roadSet2(loc)){if(loc==="photo")openDoc("d2contract");return}   /* 放對了：不取消手上的東西 */
+  if(k===want&&roadEnough2(loc)){dropSel1();return}
   if(ROAD_KEYS2.indexOf(k)<0){nope2();return}
   if(loc==="child"&&k!=="coin"){dropSel1();say([[K,"不要。不要。"]]);return}                /* 沿用第一章 */
   if(loc!=="well"&&a.length&&S.inv[k]>1&&!has(a[a.length-1])&&handFull2())return;
   take(k);if(loc!=="well"&&a.length)give(a.pop());
-  a.push(k);if(loc==="well"&&k==="coin"&&has(k)&&!roadSet2(loc))S.selected=k;renderInv();   /* take() 會取消選取；井底要兩枚，手上還有就繼續拿著 */
+  a.push(k);if(loc==="well"&&k==="coin"&&has(k)&&!roadEnough2(loc))S.selected=k;renderInv();   /* take() 會取消選取；井底要兩枚，手上還有就繼續拿著 */
   if(loc==="well")dropSnd();else if(loc==="door"||loc==="incense"||loc==="trap")clickSnd();else paperSnd();
   renderHotspots();
   if(loc==="well")splash2();
@@ -374,84 +390,85 @@ function wristUse2(p,t){
   if(p==="snip"){f.redThread=true;take("smallScissors");threadSnd();successSnd();renderHotspots();say(tale2("putThread"),goBack);return}
   if(k)nope2();
 }
-/* 走一遍會碰到的第一個問題；都沒有就回傳 null */
-function roadProblem2(f){
-  var i,r,inv=S.inv;
-  function at(l,k){return count2(roadList2(l),k)}
-  function name(k){return k==="pole2"?"竹竿":ROAD2.filter(function(r){return r.k===k})[0].name}
-  if(!f.coinsTaken)return {t:"miss",say:"櫃檯的零錢匣裡，還有三枚舊錢。"};
-  if(!f.kidDone)return {t:"miss",say:"那孩子手裡的鑰匙，還沒拿到。"};
-  if(!f.newLockTaken)return {t:"miss",say:"師傅桌上那把新鎖，還沒拿。"};
-  for(i=0;i<ROAD_KEYS2.length;i++){r=ROAD_KEYS2[i];if((inv[r]||0)>(r==="copperKey"&&roadAt2(r)?1:0))return {t:"hand",name:name(r)}}
-  if(needThread2(f))return {t:"hand",name:"小剪刀"};
-  if(!clockOk2(f))return {t:"clock"};
-  if(!at("clock","ladderRope"))return {t:"fast",k:"ladderRope"};
-  if(roadAt2("poleCut2")?false:true)return {t:"fast",k:"pole2"};
-  if(!at("basket","poleCut2"))return {t:"stuck",k:"poleCut2",name:"竹竿",at:"well"};
-  /* 兩條路不分先後：打得開的地方就去拿，直到拿不到新的 */
-  var got={},open={},more=true;
-  function pickUp(l){if(open[l])return;open[l]=true;more=true;roadList2(l).forEach(function(k){got[k]=(got[k]||0)+1})}
-  while(more){
-    more=false;
-    ["child","basket","well","incense","clock","door"].forEach(pickUp);
-    if(got.coin>=3)pickUp("trap");
-    if(got.copperKey)pickUp("bed");
-    if(got.shrineKey){pickUp("photo");pickUp("knot")}
+/* 影子試走（Jim，2026-12-30）：三段各自能試，先試哪一段都可以，只停在第一個走不通的地方。
+   回傳 {at 停在哪裡, how 停下來的樣子, say 平常的一句, tip 答錯第三次和提示用的一句}；走得通回傳 null */
+function roadStop2(f,seg){
+  var L=function(l,k){return count2(roadList2(l),k)};
+  /* 東西放錯地方，就指那一件；還沒拿到，就指它在哪裡 */
+  function at(k,l,tip){
+    var w=Object.keys(f.put||{}).filter(function(x){return x!==l&&x!=="temp"&&L(x,k)&&!ROAD2.some(function(r){return r.loc===x&&r.k===k})})[0];
+    var r=ROAD2.filter(function(r){return r.k===k&&r.loc===l})[0];
+    return w?r.name+"放錯地方了。先拿回來。":tip;
   }
-  function bad(t,k,where){return {t:t,k:k,name:name(k),at:where}}
-  if((got.coin||0)<3)return bad("stuck","coin","trap");
-  if(!got.shrineKey)return bad("stuck","shrineKey","shrine");
-  if(!got.copperKey)return bad("stuck","copperKey","door");
-  if(!at("trap","shrineKey"))return bad("rule","shrineKey");
-  if(!at("incense","copperKey"))return bad("rule","copperKey");
-  if(at("trap","copperKey")+at("well","copperKey")+at("door","copperKey")+at("bed","copperKey")+at("photo","copperKey")+at("knot","copperKey")+at("basket","copperKey")+at("clock","copperKey"))return bad("rule","copperKey");
-  if(!at("child","coin")||at("well","coin")<2)return bad("fast","coin");
-  if(!at("door","newLock"))return bad("fast","newLock");
-  if(!at("bed","moonBox"))return at("photo","moonBox")||at("knot","moonBox")?bad("stuck","moonBox","door"):bad("fast","moonBox");
-  if(!at("photo","contract"))return bad("fast","contract");
-  if(!at("knot","halfKnot"))return bad("stuck","halfKnot","shrine");
-  return null;
+  function A(){
+    if(!clockOk2(f))return {at:"gate",how:"wait",say:"時辰不對。契上寫得清清楚楚。",tip:"是鐘。船班牌寫過，戌時是七點。三刻開門。"};
+    if(!L("clock","ladderRope"))return {at:"up",how:"gone",say:"梯子還在。他一進門就上樓去了。",tip:at("ladderRope","clock","櫃檯後面有繩頭。解下來，掛到古鐘的鐘錘上。")};
+    return null;
+  }
+  function B(){
+    if(!f.kidDone)return {at:"child",how:"reach",say:"那孩子的手還握著。它不收別的。",tip:"那孩子手裡的鑰匙，還沒拿到。"};
+    if(!L("child","coin"))return {at:"child",how:"reach",say:"他攤開手，那孩子沒有東西給他。",tip:!f.coinsTaken?"櫃檯的零錢匣裡，還有三枚舊錢。":at("coin","child","一枚銅錢，交給紙人小孩收著。")};
+    if(L("basket","pole2"))return {at:"well",how:"fast",say:"太快了。整根拿來就能撈。",tip:"竹竿先拿回來，到工房鋸成兩截。"};
+    if(!L("basket","poleCut2"))return {at:"basket",how:"reach",say:"竹籃裡沒有他要的。他撈不到井底。",tip:f.poleTaken?at("poleCut2","basket","竹竿到工房鋸成兩截，再放回竹籃。"):"竹籃裡那根長竹竿，先拿出來。"};
+    if(L("well","coin")<2)return {at:"well",how:"reach",say:"撈上來一數，不夠三文。",tip:!f.coinsTaken?"櫃檯的零錢匣裡，還有三枚舊錢。":at("coin","well","井底要兩枚。")};
+    if(!L("trap","shrineKey"))return {at:"trap",how:"reach",say:L("trap","coin")?"錢在板子底下響。他拿不到。":"板子打開了。底下沒有鑰匙。",tip:at("shrineKey","trap","神龕鑰匙，要三文錢才買得到。哪一塊板子收錢？")};
+    return null;
+  }
+  function C(){
+    if(!f.newLockTaken)return {at:"door",how:"fast",say:"日子鎖擋不住他。他一算就開了。",tip:"師傅房裡的桌上，還有一把新鎖。"};
+    if(L("bed","copperKey"))return {at:"door",how:"reach",say:"鑰匙在門裡面，他在門外面。",tip:"銅鑰匙從床底拿回來。敬過天地人，才進得了內房。"};
+    if(!L("incense","copperKey"))return {at:"gate",how:"reach",say:"他拜完了，手上還是空的。",tip:at("copperKey","incense","一把銅鑰匙，放進香爐底座。")};
+    if(needThread2(f))return {at:"gate",how:"reach",say:"他看了鑰匙一眼，沒有拿。他認不出是我留的。",tip:"左腕上的紅線剪一小截，壓在香爐的鑰匙旁邊。"};
+    if(!L("door","newLock"))return {at:"door",how:"fast",say:"日子鎖擋不住他。他一算就開了。",tip:at("newLock","door","新鎖換到內房門上。")};
+    if(!L("hook","copperKey"))return {at:"door",how:"wait",say:"鎖有兩把鑰匙。另一把，還沒有著落。",tip:"另一把銅鑰匙，留在師傅桌上。"};
+    if(!L("bed","moonBox"))return {at:"door",how:"wait",say:"門開了。床底下，沒有我要留給他的東西。",tip:at("moonBox","bed","月亮木盒，推到內房床底。")};
+    return null;
+  }
+  function D(){
+    if(!L("knot","halfKnot"))return {at:"shrine",how:"reach",say:"他手裡那半個結，沒有地方接。",tip:at("halfKnot","knot","我的半個結，繫在神龕的鎖旁邊。")};
+    if(!L("photo","contract"))return {at:"shrine",how:"reach",say:"他翻過照片。後面什麼也沒有。",tip:at("contract","photo","還命契，藏到神龕的照片後面。")};
+    return null;
+  }
+  return seg?{A:A,B:B,C:C,D:D}[seg]():A()||B()||C()||D();
 }
 var GHOST2='<svg viewBox="0 0 100 220"><path d="M50 6C66 6 72 20 70 34C68 48 60 54 50 54S32 48 30 34C28 20 34 6 50 6ZM50 56C78 58 84 78 86 112L80 150L74 148L74 214H26V148L20 150L14 112C16 78 22 58 50 56Z" fill="#cfd8dc"/></svg>';
-var GHOST_AT2={gate:[12,68],child:[40,64],well:[34,72],trap:[52,75],incense:[62,62],door:[43,47],shrine:[74,54]};
-function walkGhost2(path,step,cb){
-  var box=$("useAnim");box.innerHTML='<div class="ghost2" id="ghost2">'+GHOST2+"</div>";
+var GHOST_ID2=[61,56,11,21];   /* 影子平常站在神龕前 */
+var GHOST_AT2={gate:[12,68],up:[-14,34],child:[40,64],well:[34,72],basket:[78,66],trap:[52,75],door:[43,47],shrine:[70,54]};
+var GHOST_WAY2={A:["gate","child"],B:["gate","child","basket","well","trap"],C:["gate","door"],D:["gate","child","basket","well","trap","door","shrine"]};
+var GHOST_OK2={A:"門開，梯子落下來。他先往院子走。",B:"三文錢，換到一把鑰匙。這條通了。",C:"他拿鑰匙開了門，停在門外。這條通了。"};
+function walkGhost2(path,step,hold,cb){
+  var box=$("useAnim");box.innerHTML='<div class="ghost2" id="ghost2">'+GHOST2+'<i class="hold2">'+(hold?itemIcon(hold):"")+"</i></div>";
   var g=$("ghost2"),i=0;
   function to(p){var a=seen2(GHOST_AT2[p][0],GHOST_AT2[p][1]);g.style.left=a.x+"%";g.style.top=a.y+"%"}
   g.style.transitionDuration=step+"ms";to(path[0]);void g.offsetWidth;g.classList.add("on");
   (function next(){if(++i>=path.length){setTimeout(cb,step);return}setTimeout(function(){to(path[i]);noiseBurst(.08,.05,500);next()},step)})();
 }
 function endGhost2(cb){var g=$("ghost2");if(g)g.classList.remove("on");setTimeout(function(){$("useAnim").innerHTML="";cb()},700)}
-function walkRoad2(){
-  var f=S.flags,p=roadProblem2(f),third=false;dropSel1();
-  if(p&&p.t==="miss"){say(w2(p.say));return}
-  if(p){var m=f.miss=f.miss||{};m.road=(m.road||0)+1;third=m.road%3===0}
-  if(p&&p.t==="hand"){failSnd();say(w2(third?p.name+"還在我身上。":"我手上還有東西沒放下。"));return}
-  goBack();S.busy=true;
-  var all=["gate","child","well","trap","incense","door","shrine"],path=all,step=620;
-  if(p&&p.t==="clock")path=["gate","gate"];
-  else if(p&&p.t==="fast"){path=["gate","shrine"];step=420}
-  else if(p&&p.t==="stuck")path=all.slice(0,all.indexOf(p.at)+1);
-  else if(p)path=["gate",p.k==="shrineKey"?"shrine":"door"];
-  function go(){
-    S.busy=true;
-    walkGhost2(path,step,function(){
-      if(!p){endGhost2(function(){S.busy=false;roadPass2()});return}
-      if(p.t==="stuck"){$("ghost2").classList.add("reach2");creakSnd()}
-      if(p.t==="rule"){$("useAnim").insertAdjacentHTML("beforeend",'<div class="redpact2"><img src="'+B+'scene_contract.png" alt=""></div>');gong()}
-      setTimeout(function(){endGhost2(function(){
-        S.busy=false;failSnd();
-        var tip=p.t==="clock"?"是鐘。船班牌寫過，戌時是七點。":p.k==="pole2"?"是竹竿。整根拿來就能撈，太快了。":p.k==="ladderRope"?"是梯子。他一進門就會先上閣樓。":"是"+p.name+"。放在那裡不對。";
-        say(w2(third?tip:p.t==="clock"?"時辰不對。契上寫得清清楚楚。":p.t==="stuck"?"他走到這裡，就過不去了。":p.t==="rule"?"不合規矩。這樣拜不成。":"太快了。他會趕上我。"));
-      })},p.t==="fast"?500:1300);
-    });
-  }
-  S.busy=false;
-  if(f.ghostSeen)go();else{f.ghostSeen=true;say(tale2("ghost"),go)}
+/* 點影子：選要看哪一段 */
+function askGhost2(){
+  dropSel1();
+  openModal(modalHead("讓影子走一遍","閉上眼睛，想他會怎麼走。")+[["A","他進門"],["B","他去買神龕的鑰匙"],["C","他去開內房的門"],["D","他一路走到神龕前"]].map(function(x){return '<button class="choice-btn paper-strip" data-seg="'+x[0]+'">'+x[1]+"</button>"}).join("")+closeBtnHtml());wireClose();
+  Array.prototype.forEach.call($("modalCard").querySelectorAll("[data-seg]"),function(b){b.addEventListener("click",function(){clickSnd();closeModal();walkRoad2(b.getAttribute("data-seg"))})});
+}
+function walkRoad2(seg){
+  var f=S.flags,p=roadStop2(f,seg==="D"?"":seg),all=GHOST_WAY2[seg],i=p?all.indexOf(p.at):-1,m=f.miss=f.miss||{},third=false;
+  var path=!p?all:i>0?all.slice(0,i+1):["gate",p.at],hold=null,step=p&&p.how==="fast"?380:620;
+  /* 整段走時，錢那條路先走完，再回後宅門走內房那條 */
+  if(seg==="D"&&p&&!roadStop2(f,"A")&&!roadStop2(f,"B")&&roadStop2(f,"C"))path=GHOST_WAY2.B.concat(p.at==="gate"?["gate"]:["gate",p.at]);
+  if(p){m["road"+seg]=(m["road"+seg]||0)+1;third=m["road"+seg]%3===0}
+  else hold={B:"shrineKey",C:"copperKey",D:"halfKnotJ"}[seg];
+  S.busy=true;$("sceneItems").classList.add("walk2");
+  function end(cb){endGhost2(function(){$("sceneItems").classList.remove("walk2");S.busy=false;cb()})}
+  walkGhost2(path,step,hold,function(){
+    if(!p){if(seg==="D"){end(roadPass2);return}if(seg==="A")mechanismSnd();else successSnd();setTimeout(function(){end(function(){say(w2(GHOST_OK2[seg]))})},700);return}
+    if(p.how==="reach"){$("ghost2").classList.add("reach2");creakSnd()}
+    if(p.at==="up")stepsSnd2();
+    setTimeout(function(){end(function(){failSnd();say(w2(third?p.tip:p.say))})},p.how==="fast"?500:1300);
+  });
 }
 function roadPass2(){
   var f=S.flags;successSnd();
-  say(tale2("pass",{"照片翻過來":paperSnd,"神龕的門關上了":mechanismSnd,"還剩一把銅鑰匙":cupSnd}),function(){
+  say(tale2("pass",{"照片翻過來":paperSnd,"神龕的門關上了":mechanismSnd}),function(){
     f.roadDone=true;S.inv={};S.selected=null;renderInv();renderProgress();renderHotspots();updateObjective();
   });
 }
@@ -459,12 +476,11 @@ function shrineView2(f){
   if(!f.roadOn||f.roadDone)return "";
   var ph=roadList2("photo"),kn=roadList2("knot");
   return (ph.length?ci1(ph[0]==="contract"?'<div class="behind2"><img src="'+B+'scene_contract.png" alt=""></div>':itemIcon(ph[0]),67,41.6,26,11):"")+(kn.length?ci1(itemIcon(kn[0]),84,33,20,11):ci1('<svg viewBox="0 0 60 80"><ellipse cx="30" cy="40" rx="24" ry="33" fill="#7c5b2d" stroke="#1b0f05" stroke-width="4"/><path d="M30 26a9 9 0 0 1 5 16l4 18H21l4-18a9 9 0 0 1 5-16Z" fill="#0a0503"/></svg>',84,33,7,5.6))+
-    tg1("photo",50,56,46,34,"照片後面")+(ph.length?tg1("photo",67,41.6,26,11,"照片後面露出來的東西"):"")+tg1("knot",84,33,24,16,"鎖孔旁")+benchBtn("walk","把路走一遍",50,82);
+    tg1("photo",50,56,46,34,"照片後面")+(ph.length?tg1("photo",67,41.6,26,11,"照片後面露出來的東西"):"")+(roadSet2("knot")?"":tg1("knot",84,33,24,16,"鎖孔旁"));
 }
 function shrineMount2(box,f){
   if(!f.roadOn||f.roadDone)return;
   wirePieces(box,function(p,t){put2(t)});
-  onAct(box,"walk",walkRoad2);
 }
 function clockView2(f){
   var a=roadList2("clock");
@@ -624,8 +640,8 @@ function epiHotspots2(f){
   }
   if(S.scene==="shop"){
     hotspot(53,38,"後宅門",function(){dropSel1();go2("hall")},27,40);
-    hotspot(27,76,"顏料桌",function(){
-      dropSel1();if(f.eyesOpen)return;
+    if(!f.eyesOpen)hotspot(27,76,"顏料桌",function(){
+      dropSel1();
       enterCloseup("c2brush");
       if(!f.brushSeen){f.brushSeen=true;say(tale2("brush"))}
     },46,22);return;
@@ -741,6 +757,7 @@ CHAPTERS[2]={
     if(v==="c2double")return f.figIn?"dblA":"dblA";
     return v;
   },
+  over:{c2clock:function(f){return roadSet2("clock")&&clockOk2(f)},c2ledger:function(f){return !!f.ledgerDone}},
   views:{
     b1:{art:"cu_workbench"},b2:{art:"cu_frame_bare"},b3:{art:"cu_paste"},b4:{art:"cu_frame_paper"},b5:{art:"cu_frame_blank"},b7:{art:"cu_frame_dress"},dblA:{art:"cu_double_face"},
     c2seal:{art:"cu_desk",html:sealView2,mount:sealMount2},
@@ -753,7 +770,7 @@ CHAPTERS[2]={
     c2tea:{art:"cu_tea_table",html:teaView2,mount:teaMount2},
     c2date:{art:"cu_date_lock",html:dateView2,mount:dateMount2},
     c2kid:{art:"cu_child",html:kidView2,mount:kidMount2},
-    c2clock:{img:B+"cu_clock.webp",html:clockView2,mount:function(b){bindClockHands(function(){var f=S.flags;if(clockOk2(f)){f.clockDone=true;mechanismSnd()}});wirePieces(b,function(){put2("clock")})}},
+    c2clock:{img:B+"cu_clock.webp",html:clockView2,mount:function(b){if(!clockOk2(S.flags))bindClockHands(function(){var f=S.flags;if(clockOk2(f)){f.clockDone=true;mechanismSnd();renderHotspots()}});wirePieces(b,function(){put2("clock")})}},
     c2wrist:{img:B+"cu_incense.webp",html:wristView2,mount:function(b){wirePieces(b,wristUse2)}},
     c2shrine:{img:B+"cu_shrine_open.webp",html:shrineView2,mount:shrineMount2},
     c2bench:{art:"cu_workbench",html:benchView2,mount:benchMount2},

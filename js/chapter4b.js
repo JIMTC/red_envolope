@@ -61,14 +61,13 @@ function hs4b(f){
   hs3(24,46.5,"名冊",function(){dropSel1();openDoc("d4roster",q?function(){say(seenT4("ros9"))}:null)},10,6);
   if(q){
     hs3(50,40,"門",tell4("door9"),24,30);
-    hs3(29,54.5,"放喜帖的抽屜",function(){dropSel1();drawerSnd();toast("空的")},11,7);
     hs3(41,75,"桌上的喜帖",function(){dropSel1();enterCloseup("c4sign")},36,13);
     return;
   }
   hs3(86,38,"架上的紙人",tell4("puppets"),24,26);
   hs3(47,60,"紙人小孩",tell4("kid5"),11,14);
   if(!f.pageGot)hs3(11,61,"櫃檯的暗屜",drawer7_4,15,8);
-  hs3(29,54.5,"放喜帖的抽屜",cardDrawer4,11,7);
+  if(!f.cardOn)hs3(29,54.5,"放喜帖的抽屜",cardDrawer4,11,7);
   if(f.pageGot)hs3(41,75,"桌子",function(){dropSel1();enterCloseup("c4write")},36,13);
   hs3(52,38,"門口",tell4("door5"),20,28);
   hs3(31.5,41,"後間的布簾，老掌櫃的房間",function(){dropSel1();go4("old")},13,10);
@@ -430,14 +429,16 @@ function hsMorn4(f){
   hs3(44,57,"紙人小孩",tell4("kid7"),11,13);
   hs3(54,37,f.byeOk?"店門，跨出去":"街上",f.byeOk?function(){dropSel1();enterCloseup("c4out");if(!(f.told||{}).door12)say(seenT4("door12"))}:tell4("street7"),20,28);
   hs3(31.5,41,"深藍布簾",function(){dropSel1();if(f.byeOk){say(tale4("ans12",null,"店裡沒有人回答我","我提起筆"));return}say(tale4("s7",null,"深藍布簾","量過了"))},13,9);
-  hs3(29,54.5,"放喜帖的抽屜",function(){
-    dropSel1();if(f.cardOut){drawerSnd();toast("空的");return}
+  if(!f.cardOut)hs3(29,54.5,"放喜帖的抽屜",function(){
+    dropSel1();
     f.cardOut=true;drawerSnd();
     say(tale4("card11",null,0,"我把喜帖放在"),function(){pick4("card4",1,29,54,function(){say(tale4("card11",{"一起淡了一分":function(){tone(300,.9,"sine",.05,160)}},"我把喜帖放在"),function(){renderHotspots();updateObjective()})})});
   },11,7);
-  hs3(8,51,"帳本",function(){dropSel1();enterCloseup("c4acc");if(!(f.told||{}).acc11)say(seenT4("acc11"))},15,6);
+  /* 帳認完以後，只剩封面內側那一頁可以讀 */
+  if(f.accOk)hs3(8,51,"帳本",doc3("d4cover"),15,6);
+  else hs3(8,51,"帳本",function(){dropSel1();enterCloseup("c4acc");if(!(f.told||{}).acc11)say(seenT4("acc11"))},15,6);
   hs3(19,47.8,"名冊",function(){dropSel1();openDoc("d4roster")},9,5);
-  hs3(29,45.5,"櫃檯上的聘禮",function(){dropSel1();if(f.cardOut&&f.accOk&&!f.houseOk)enterCloseup("c4house");else say(tale4("s7",null,"誰跟你計較","我把那一小卷布"))},12,6);
+  if(!f.houseOk)hs3(29,45.5,"櫃檯上的聘禮",function(){dropSel1();if(f.cardOut&&f.accOk&&!f.houseOk)enterCloseup("c4house");else say(tale4("s7",null,"誰跟你計較","我把那一小卷布"))},12,6);
   if(f.houseOk&&!f.byeOk)hs3(14,44,"筆",function(){
     dropSel1();if(f.penOn){enterCloseup("c4bye");return}
     markPoint("題 12・寫退婚書以前");say(tale4("paper12"),function(){f.penOn=true;enterCloseup("c4bye")});
@@ -618,6 +619,7 @@ CHAPTERS[4]={
     if(S.view==="c4breath"&&f.stripsOk)swap3("c4shirt");   /* 舊存檔停在比完的紙條上 */
     if(S.view==="c4deep"&&f.step===3&&!f.dgone)wait4();
   },
+  over:{c4acc:function(f){return !!f.accOk},c4notes:function(f){return !!f.notesOk}},
   views:{
     shirtB4:{art:"cu_kid_bare"},cardB4:{art:"cu_card_back"},palm4:{art:"cu_palm"},near4:{art:"cu_door_outside_near"},
     c4card0:{art:"cu_desk",html:card0View4,mount:function(b,f){onAct(b,"tilt",function(){f.tilt=!f.tilt;paperSnd();renderCloseupItems()})}},

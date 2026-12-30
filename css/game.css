@@ -736,6 +736,7 @@ canvas.glass-fog:focus-visible{outline:2px solid rgba(220,238,255,.85);border-ra
 .steam2 .gch2{filter:blur(6px);opacity:.25}
 .tile.real2 span{transform:none}
 .ghost2{position:absolute;width:15%;transform:translate(-50%,-50%);opacity:0;transition-property:left,top,opacity;transition-timing-function:ease-in-out;filter:blur(1.6px)}.ghost2.on{opacity:.34}.ghost2 svg{width:100%;display:block}.ghost2.reach2 svg{animation:reach2 1.2s ease-in-out}
+.ghost2 .hold2{position:absolute;right:-34%;top:42%;width:60%;opacity:0}.ghost2.on .hold2{opacity:1}.hold2 img,.hold2 svg{width:100%;display:block}.idle2{opacity:.3;filter:blur(1.4px)}.idle2 svg{width:100%;height:100%;display:block}.walk2 .idle2{opacity:0}.over0{pointer-events:none!important}
 @keyframes reach2{50%{transform:translateX(7%) rotate(5deg)}}
 .redpact2{position:absolute;left:50%;top:42%;width:46%;transform:translate(-50%,-50%);animation:over3 .5s both}.redpact2 img{width:100%;filter:sepia(1) saturate(5) hue-rotate(-38deg) brightness(.8)}
 @keyframes over3{from{opacity:0}}

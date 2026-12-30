@@ -276,7 +276,7 @@ var HS4={
     hs3(64,55.6,"櫃檯上的方子",paperTalk4("d4rx","rx"),13,6);
     hs3(28.5,24,"月份牌",q?paperTalk4("d4cal","cal"):doc3("d4cal"),12,10);
     hs3(12,46,"門外的隊伍",talk4("queue"),11,14);
-    if(q)hs3(18.6,34,"門板上的便條",f.herbOk?function(){dropSel1();enterCloseup("c4notes")}:tell4("door1"),12,16);
+    if(q&&!f.notesOk)hs3(18.6,34,"門板上的便條",f.herbOk?function(){dropSel1();enterCloseup("c4notes")}:tell4("door1"),12,16);
     if(!f.herbOk)hs3(62,68,"程母",tell4("mom"),16,22);
     hs3(90,38,"往後院的門",function(){dropSel1();doorOpenSnd();go4("phy")},16,22);
     if(f.sent)hs3(30,40,"門邊的街圖",openMap4,13,10);
@@ -289,9 +289,7 @@ var HS4={
     hs3(84,50,"曬藥架",talk4("rack"),18,22);
   },
   boat:function(f){
-    hs3(71,48.5,"嬰兒",feedBaby4,13,8.5);
-    hs3(78,38,"陸嬸",feedLu4,17,12);
-    hs3(80,56,"陸嬸",feedLu4,16,8);
+    if(!f.drank){hs3(71,48.5,"嬰兒",feedBaby4,13,8.5);hs3(78,38,"陸嬸",feedLu4,17,12);hs3(80,56,"陸嬸",feedLu4,16,8)}
     hs3(52,75,"那碗粥",tell4("porridge"),20,8);
     hs3(46,33,"篷外的繫船繩",tell4("rope"),20,9);
     hs3(36,64,"小衣服",tell4("patch"),30,12);
@@ -319,7 +317,7 @@ var HS4={
     hs3(21,38,"工作間的門",workDoor4,22,24);
   },
   alley:function(f){
-    [["rice",17,20,34,"米行的門"],["tailor",37,11,20,"裁縫鋪的門"],["smith",85,14,34,"打鐵鋪的門"]].forEach(function(d){hs3(d[1],d[0]==="tailor"?47:49,d[4],function(){dropSel1();if(f.three)return;enterCloseup("c4d_"+d[0])},d[2],d[3])});
+    if(!f.three)[["rice",17,20,34,"米行的門"],["tailor",37,11,20,"裁縫鋪的門"],["smith",85,14,34,"打鐵鋪的門"]].forEach(function(d){hs3(d[1],d[0]==="tailor"?47:49,d[4],function(){dropSel1();if(f.three)return;enterCloseup("c4d_"+d[0])},d[2],d[3])});
     hs3(63,45,"巷子深處",deepGo4,16,22);
     hs3(71,66,"沈青蘅",function(){dropSel1();hush4("go")},14,20);
     hs3(52,82,"巷口，回工作間",function(){dropSel1();go4("work")},34,6);

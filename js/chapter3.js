@@ -231,7 +231,7 @@ function hsShop3(f){
   hs3(22,6,"牆角的紙傘",tell3("umbrella"),34,11);
   hs3(66,24.5,"屋簷的燈籠",tell3("lantern"),9,8);
   hs3(13,52,"櫃檯",function(){dropSel1();go3("front")},27,17);
-  hs3(29,77,"顏料桌",table3,52,20);
+  if(!f.guardDone)hs3(29,77,"顏料桌",table3,52,20);
   if(!f.footDone)hs3(55,63,"地上的水漬",foot3,20,14);
 }
 /* 月份牌：讀完接對話，之後只看紙 */
@@ -239,7 +239,7 @@ function tk3doc3(id,k){return doc3(id,function(){say(tale3(k))})}
 function hsFront3(f){
   hs3(54.5,36,"往街上的門",street3,27,32);
   hs3(70,48,"門閂",tell3("bar"),7,24);
-  hs3(14,73.5,"帳本",ledger3,28,12);
+  if(!f.rosterDone)hs3(14,73.5,"帳本",ledger3,28,12);
   hs3(51,75,"扎紙手記",doc3("d3manual"),40,11);
   hs3(84,78,"救濟名冊",roster3,17,6.6);
   hs3(89,70.5,"一疊慰問信",function(){dropSel1();if(!f.lettersUp){f.lettersUp=true;paperSnd()}openDoc("d3wed",function(){renderHotspots();if(docRead("d3wed")&&!(f.told||{}).wed)say(seenT3("wed"))})},19,7.6);
@@ -568,7 +568,7 @@ function hsStudy3(f){
     dropSel1();var ls=seenT3("veil");if(!f.msgRead){say(ls);return}
     f.veilTaken=true;renderHotspots();say(ls.concat([n2("他把蓋頭摺好，收進懷裡，貼著胸口的那一邊。")]));
   },15,7);
-  hs3(90.5,50,"銅鏡",mirror3,18,20);
+  if(!f.cardDone)hs3(90.5,50,"銅鏡",mirror3,18,20);
   hs3(85.5,67.5,"繡繃",hoop3,23,13);
 }
 

@@ -76,7 +76,7 @@ function boatItems5(f){
   return h;
 }
 function boatHs5(f){
-  hs3(31,63,f.shirtOff?"搖籃":"搖籃和小衣服",function(){
+  if(!f.rubOk)hs3(31,63,f.shirtOff?"搖籃":"搖籃和小衣服",function(){
     dropSel1();
     if(f.flip){view5("c5crad");return}
     if(!f.crSeen){f.crSeen=true;say(tale5("cradle"));return}
@@ -86,9 +86,9 @@ function boatHs5(f){
   hs3(84,54,"船尾的木牌",function(){dropSel1();toast("八月三日　船板、搖籃，一起上油。");var t=f.told||{};if(!t.wood)say(seenT5("wood"));else say([n2("八月三日。船板、搖籃，一起上油。")])},16,16);
   if(!f.coal)hs3(74,77.6,"船板的裂縫",function(){dropSel1();say(tale5("crack"),function(){f.coal=true;renderHotspots();pick5("charcoal5",74,77,renderHotspots)})},20,7);
   hs3(64,69.5,"船板",deck5,40,7);
-  hs3(50,82.5,"攤開的名冊，寫名字",name5,24,9);
+  if(!f.rubOk)hs3(50,82.5,"攤開的名冊，寫名字",name5,24,9);
   hs3(20,35,"篷外的河",tell5("ink"),24,20);
-  if(f.rubOk)hs3(50,66,"握筆，寫名字",function(){view5("c5me")},90,40);
+  if(f.rubOk)hs3(50,82.5,"握筆，寫名字",function(){view5("c5me")},30,11);
 }
 function deck5(){
   var f=S.flags,sel=S.selected;dropSel1();
@@ -258,9 +258,9 @@ function hallHs5(f){
     hs3(41,55,QH,tell5("hqing"),14,30);
     return;
   }
-  hs3(32,30,"月份牌",function(){if(f.calOk){say([n2("十月六日。")]);return}view5("c5cal")},10,12);
-  hs3(54,37,"店門",guests5,12,14);
-  hs3(80,43,"喜偶",dolls5,22,18);
+  if(!f.calOk)hs3(32,30,"月份牌",function(){view5("c5cal")},10,12);
+  if(!f.guests)hs3(54,37,"店門",guests5,12,14);
+  if(!f.eyes)hs3(80,43,"喜偶",dolls5,22,18);
   men5(f).forEach(function(m){hs3(m[3],m[4]+(m[4]>70?4:0),m[1]+(f.who===m[0]?"，已經請過來了":""),function(){who5(m[0])},m[0]==="jing"||m[0]==="wan"?20:15,28)});
 }
 function cardFirst5(){
@@ -570,6 +570,7 @@ CHAPTERS[5]={
     else if(rs===3&&(tn.brd||0)>=3)ritNext5(tale5("bride"));
     else if(!rs&&(f.gt||0)>=Math.PI*6)ritNext5(tale5("mill"));
   },
+  over:{c5clock:function(f){return !!f.q5},c5crad:function(f){return !!f.rubOk}},
   views:{
     dopen5:{art:"cu_book_door_open"},me2_5:{art:"cu_write_together"},rdoor5:{art:"cu_shop_door"},
     rm5_rice:{art:"cu_room_rice"},rm5_tea:{art:"cu_room_tea"},rm5_smith:{art:"cu_room_smith"},rm5_tailor:{art:"cu_room_tailor"},rm5_tofu:{art:"cu_room_tofu"},

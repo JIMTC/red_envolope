@@ -616,7 +616,12 @@ function renderCloseupItems(){
   box.innerHTML="";
   if(!S||!S.view)return;
   var v=(chap().views||{})[S.view];
-  if(v){box.innerHTML=v.html(S.flags);if(v.mount)v.mount(box,S.flags)}
+  if(v){
+    box.innerHTML=v.html(S.flags);if(v.mount)v.mount(box,S.flags);
+    /* 這張近照的用途都結束了：裡面的東西只看，不再接收點擊、拖曳和鍵盤（Jim，2026-12-30） */
+    var over=(chap().over||{})[S.view];
+    if(over&&over(S.flags))Array.prototype.forEach.call(box.querySelectorAll("button,canvas,[data-dial],#clockDial"),function(e){e.classList.add("over0");e.tabIndex=-1;e.disabled=true});
+  }
   else if(chap().closeupItems)chap().closeupItems(box,S.flags,S.view);
 }
 /* a hand holding the aged key, painted in the scenes' style;
