@@ -22,9 +22,9 @@ STORY_BG.court3="bg_courtyard_night";STORY_BG.night3="bg_shop_night";STORY_BG.le
 item2("tassel","轎穗","紅色的穗子，穗頭繡著喜字，沾著晨霧的水氣。紙轎的轎簾上才有這種穗子。","item_tassel","它是從一頂紙轎的轎簾上掉下來的。找到那頂轎子，再把它繫回去。",{red:true});
 item2("charcoal","炭條","師傅打樣用的炭條。輕輕塗過去，凹下去的地方不會沾上。","item_charcoal3","帳本最後一頁有凹痕。選它，在帳頁上來回塗。");
 item2("newCard","新帖","紅色喜帖，新郎寫著程硯秋，新娘那一欄是空的。右下角有一枚很淡的圓印。","assets/base/item_invitation.png","這張帖子不能燒、不能撕。先帶著，要退的時候會用到。",{red:true,doc:"d3card"});
-item2("embScissors","繡剪","白小滿的繡剪，柄上纏著青色絲線。她從不借人。","item_embroidery_scissors","繡繃背面太緊的線頭、嫁衣上的盤扣和線結，都用它。");
+item2("embScissors","繡剪","白小滿的繡剪，柄上纏著青色絲線，還繫著一條布條。「借用，歸架。」","item_embroidery_scissors","繡繃背面太緊的線頭、嫁衣上的盤扣和線結，都用它。");
 item2("backKey","後間鑰匙","藏在青色線軸後面的鑰匙，柄上纏著青線。","item_back_key","選它，點繡坊前間後面那扇門。");
-item2("drawings","孩子的畫","石橋和書塾外兩張畫，疊在一起。看得到四個轎夫的高矮，也看得到腳印的深淺。","item_drawings3","畫的是轎子接人時的站法。到後巷，可以點左上方的牆，釘著對照。");
+item2("drawings","孩子的畫","石橋和書塾外兩張畫，疊在一起。看得到四個轎夫的高矮，也看得到腳印的深淺。","item_drawings3","畫的是轎子接人時的站法。在後巷可以點左上方的牆，釘著對照。不釘也沒關係。");
 item2("lantern3","提燈","阿桃塞過來的提燈。燈光往下照，看得見地上很細的東西。","item_lantern","掀開地上的油紙，選它，把燈放低，慢慢移過去。");
 item2("cake3","桂花糕","桂花包好的糕，還溫著。兩塊，替他們留的。","item_cake","紙人小孩只認甜的。剩下的那塊，先留著。");
 item2("shoe3","繡鞋","左腳那一隻，鞋底朝上。前掌縫著一塊月牙形的補丁，少了一針。","item_shoe","翻過來的鞋底，和地上的腳印比比看。");
@@ -59,17 +59,24 @@ HINTS.c3b=["帳頁上有凹痕，拿炭條塗塗看。","「禾」字旁的有�
 HINTS.c3c=["手記有一頁寫傘和燈。","兩樣都要塗。先拿碎紙試，哪一種次序兩樣都擋得住。","先塗礬水，掛到線上晾乾，再塗桐油。碎紙試過，在套子上再做一次。"];
 HINTS.c3d=["新娘欄用眼睛看不到，屋裡有一面蓋著的鏡子。","兩個名字是兩個人寫的。牆上和桌上有他們的字。","照鏡後，新郎欄對藥方，新娘欄對嫁妝單子。"];
 HINTS.c3go=["帖子在新郎家裡。","街口往書塾後面走，就是程家。","到程家，照門上紅紙寫的，敲兩下，停一會兒。"];                         /* [增] */
-HINTS.c3e=["留言在背面，被別的線蓋住了。","嫁妝單子寫了哪一色不能拆。","繡坊櫃檯拿繡剪。拆紅線，再拆金線，留青線。"];
+HINTS.c3e=["留言在背面。哪一根，是她自己收的邊？","拿嫁妝單子，對程先生的袖口。兩股並著走的青線，不能拆。","hoop"];
+/* 第三級看繡繃在哪裡、剪刀拿了沒有 */
+function hoopHint3(f){
+  var cut="拆紅線，再拆金線，留青線。";
+  if(!f.hoopBackSeen)return "書桌上的繡繃，翻到背面。剪刀在繡坊的櫃檯上。";
+  if(f.hoopAt==="emb")return has("embScissors")?"繡坊櫃檯上的繡繃。"+cut:"繡坊櫃檯上，先拿繡剪，再點旁邊的繡繃。"+cut;
+  return has("embScissors")?"書桌上的繡繃。選繡剪，"+cut:"直接去繡坊，程先生會帶著繡繃。櫃檯上拿繡剪，"+cut;
+}
 HINTS.c3f=["畫上沒有日期，看天上。","月亮一天比一天圓。站法要看側面和背後那兩張。","生記門口、街口、石橋、書塾外、繡坊後巷；再選石橋和書塾外。"];
 HINTS.c3key=["留言說了鑰匙在哪裡。","繡坊前間那面線櫃，找青色最深的那一軸。","線櫃最下面一排、左邊數來第二個，推一下，再拿鑰匙開後間的門。"];                 /* [增] */
 HINTS.c3g=["她自己的嫁衣，派工簿有寫。","看哪一邊的襟在上面，再看鴛鴦的眼睛。","中間那件。選繡剪，剪第一顆盤扣。"];
 HINTS.c3h=["看線從哪裡牽到哪裡。","先剪只連著一處的，把連著的那處按住。","左袖按領口，右袖按腰，腰按領口，最後剪領口，按住嘴上的線。"];
-HINTS.c3i=["孩子的畫，畫的是接人的站法。選畫，再點左上方的牆，可以釘著對照。","四個人斜著對換。","前左高輕、前右高重、後左矮輕、後右矮重，再繫回轎穗，推轎槓。"];
+HINTS.c3i=["轎槓上的磨痕和地上的泥印，留著它來接人時的站法。","先照痕跡認出原來的四個人，再斜著對換。","前左高輕、前右高重、後左矮輕、後右矮重，再繫回轎穗，推轎槓。"];
 HINTS.c3j=["掀開油紙，把燈放低。","椅子旁邊那雙鞋，翻過來看鞋底。","掀開油紙，選提燈，放低，從門檻照到椅子前；再選繡鞋，對上左腳那個有月牙印的。"];             /* 依規劃第 10 題拆成前後兩段 */
 HINTS.c3k=["有人看著，筆就不動。","把每一雙眼睛都轉開。最後一雙，在畫面外面。","紙人轉牆、桂花糕給小孩、兩人轉身、同心結給景行、布矇眼，最後把畫面推向牆，聽到擱筆再回頭。"];
 HINTS.c3l=["筆擱下了，紙上還有聲音。","腳印是怎麼看見的，紙也一樣。","選提燈，低低地照那張紙。"];                                                  /* [增] */
 HINTS.c3m=["先問印在哪裡。","在他身上，不在棺木裡。他昨夜用的是誰的身體？","打開供桌上摺好的長衫。"];
-HINTS.c3n=["程家有一張迎親的次序。","倒過來走，每一步做相反的事。誰出的帖，誰收。","reverse"];
+HINTS.c3n=["程先生把迎親的次序帶來了，攤在櫃檯上。","倒過來走，每一步做相反的事。誰出的帖，誰收。","reverse"];
 HINTS.c3o=["櫃檯上還有一塊糕。","他答應了三個月。","點櫃檯上的桂花糕。"];                                                                     /* [增] */
 var RET_HINT3=["選白小滿，再點轎簾。","選白小滿，再點紅蓋頭。","選白小滿，點硃砂筆，在右邊寫「不」；換程硯秋，在左邊寫「替」。","選程硯秋，再選新帖，點轎子裡面。","選陸景行，點轎門。","選陸景行扶一邊的轎槓，再選蘇挽月扶另一邊。","選蘇挽月，再選銅扳指，點帳本。"];
 function readyHoop3(f){return f.hoopBackSeen&&!f.msgRead}
@@ -83,15 +90,22 @@ function current3(f){
   if(f.wrote)return "c3l";
   if(f.selfKnown)return "c3k";
   if(f.night)return "c3j";
-  if(f.freed)return !f.drawTaken?"c3f":"c3i";
+  if(f.freed)return S.scene==="school"&&!f.drawTaken?"c3f":laneHint3(f);   /* 畫是選做的，不叫人回書塾 */
   if(f.found)return "c3h";
   if(S.scene==="school"&&!f.drawTaken)return "c3f";
   if(!f.chengIn)return "c3go";
   if(!f.cardDone)return "c3d";
-  if(!f.msgRead)return "c3e";
+  if(!f.msgRead){HINTS.c3e[2]=hoopHint3(f);return "c3e"}
   if(!f.backOpen)return "c3key";
   return "c3g";
 }
+/* 站對了，只剩轎穗 */
+function laneHint3(f){
+  var ok=(f.bear||[]).join("")==="0123";
+  HINTS.c3i[0]=ok?"站對了。轎簾上還缺一樣。":LANE_H3[0];HINTS.c3i[1]=ok?"清晨撿到的轎穗，是它掉的。":LANE_H3[1];HINTS.c3i[2]=ok?(f.tasselTied?"推轎槓。":"選轎穗，點轎簾，再推轎槓。"):LANE_H3[2];
+  return "c3i";
+}
+var LANE_H3=HINTS.c3i.slice();
 function goal3(f){
   if(f.bye)return "還剩一塊桂花糕。";                                                              /* [增] */
   if(f.retOn)return "接人是一步一步來的。退呢？";
@@ -100,6 +114,7 @@ function goal3(f){
   if(f.night)return "昨夜我做了什麼，我要知道。";
   if(f.freed)return "轎子還在等。讓它退回去。";
   if(f.msgRead)return "繡坊後間。誰都別叫她的名字。";
+  if(f.hoopAt==="emb")return "繡繃背面壓著她的話。剪刀，坊裡就有。";                                  /* [增] */
   if(f.cardDone)return "她替他去了。她留下的東西，都在這間書房和繡坊。";
   if(f.rosterDone)return "帖子在程家。先去找新郎。";
   if(f.footDone&&f.dent)return "它走之前寫了東西。寫給誰？";
@@ -150,15 +165,28 @@ function tint3(s,f){
 function entered3(){
   var f=S.flags,s=S.scene;
   if(backEarly3(f))return;
+  if(f.night)f.riteTaken=true;
   if(S.view)return;
   function once(k,ls,cb){if(f[k])return false;f[k]=true;say(ls,cb);return true}
   if(s==="cross"&&!f.night&&once("crossIn",tale3("street",{"挑起一個角":paperSnd})))return;
-  if(f.msgRead&&!f.veilTaken&&s!=="study"){f.veilTaken=true;say(tale3("veilAuto"));return}
+  /* 離開程家：蓋頭、儀注一起帶走；繡繃還沒解開，就由程硯秋帶著 */
+  if(s==="study"&&f.hoopAt==="cheng"){f.hoopAt="";renderSceneItems();renderHotspots();say(tale3("carryBack"));return}
+  if(s!=="study"&&!f.night&&f.hoopBackSeen){
+    var go=[],take3=!f.msgRead&&!f.hoopAt;
+    if(!f.veilTaken){f.veilTaken=f.riteTaken=true;go=tale3("veilAuto")}
+    if(take3){f.hoopAt="cheng";if(!f.carried){f.carried=true;go=go.concat(tale3("carry"))}}
+    if(go.length){say(go,function(){entered3()});return}
+  }
   if(s==="school"){
     if(once("schoolIn",tale3("school")))return;
     if(f.drawTaken&&!f.peek){f.peek=true;peek3();return}
   }
-  if(s==="emb"&&once("embIn",tale3("emb")))return;
+  if(s==="emb"){
+    var em=[];
+    if(!f.embIn){f.embIn=true;em=tale3("emb")}
+    if(f.hoopAt==="cheng"){f.hoopAt="emb";renderSceneItems();renderHotspots();updateObjective();em=em.concat(tale3("carryEmb"),f.scisGot?[]:tale3("embStudy"))}
+    if(em.length){say(em);return}
+  }
   if(entered3b)entered3b(f,s,once);
 }
 
@@ -192,6 +220,7 @@ function items3(f){
     h+=si3(BAR3,69.6,47,2.4,23);
     if(!f.paperOn)h+=si3(print3(true,.5),50,63.5,3.4,2.6,"flat3 wet3")+si3(print3(false,.3),54,60,3.2,2.4,"flat3 wet3");
     else if(!f.paperOff)h+=si3(OILP3,55,62.5,30,7,"flat3");
+    if(f.night&&f.riteTaken)h+=si3('<div class="lie3">'+sheet3("#8e2522")+"</div>",28,82,15,4);
     return h;
   }
   if(s==="cross"){
@@ -202,11 +231,12 @@ function items3(f){
     return h+si3('<i class="paste3"></i>',93,52,9,8,"flat3");
   }
   if(s==="study"){
-    h+=si3('<div class="frame3">'+sheet3("#b9a477")+"</div>",52.3,29.5,8,11.5)+si3(sheet3("#8e2522"),18.5,24,8.4,12)+si3('<div class="lie3">'+sheet3("#cbbb90")+"</div>",67.5,62.6,11,4)+si3(BOOK3,38.5,57.5,10,3.4);
+    h+=si3('<div class="frame3">'+sheet3("#b9a477")+"</div>",52.3,29.5,8,11.5)+(f.riteTaken?"":si3(sheet3("#8e2522"),18.5,24,8.4,12))+si3('<div class="lie3">'+sheet3("#cbbb90")+"</div>",67.5,62.6,11,4)+si3(BOOK3,38.5,57.5,10,3.4);
     if(!f.mirOpen)h+=si3(artImg("scene_mirror_cloth"),90.5,51,19,24);
     if(!f.cardDone)h+=si3(CARD_SMALL,55.5,65.5,13,4.6,f.mirOpen?"take":"");
     if(!f.veilTaken)h+=si3(artImg("item_veil"),71,50,12,5.4);
-    if(!f.thR)h+=si3('<svg viewBox="0 0 60 40"><path d="M10 34Q24 10 40 14T54 6" fill="none" stroke="#d6382c" stroke-width="3"/></svg>',85,64,10,4,"flat3");
+    if(f.hoopAt)h+=si3(CLOTH3,85.2,67.5,25,10.4,"flat3");
+    else if(!f.thR)h+=si3('<svg viewBox="0 0 60 40"><path d="M10 34Q24 10 40 14T54 6" fill="none" stroke="#d6382c" stroke-width="3"/></svg>',85,64,10,4,"flat3");
     return h;
   }
   if(s==="school"){
@@ -217,6 +247,8 @@ function items3(f){
   return h+(items3b?items3b(f,s):"");
 }
 
+/* 繡繃畫在書房背景裡：拿走以後只剩底下墊的紅布；放到繡坊時，剪同一塊圖 */
+var CLOTH3='<svg viewBox="0 0 240 180" preserveAspectRatio="none" style="display:block;width:100%;height:100%"><defs><radialGradient id="cl3" cx=".4" cy=".35"><stop stop-color="#6e201a"/><stop offset=".75" stop-color="#4a1310"/><stop offset="1" stop-color="#2c0b09"/></radialGradient><filter id="cb3"><feGaussianBlur stdDeviation="3"/></filter></defs><path d="M10 84Q18 34 78 14Q140 -2 196 20Q240 44 232 96Q222 146 160 166Q88 184 40 152Q4 126 10 84Z" fill="url(#cl3)" stroke="#1e0706" stroke-width="3"/><g filter="url(#cb3)" fill="none" stroke-linecap="round"><path d="M34 96Q90 60 160 78T222 60M50 136Q110 104 190 126M80 30Q104 60 92 104" stroke="#240806" stroke-width="7"/><path d="M36 86Q92 50 160 68T218 52M54 126Q112 94 190 116" stroke="#94352a" stroke-width="4" opacity=".7"/></g></svg>',HOOPIMG3='<div class="hoopimg3"></div>';
 /* ================= 熱區 ================= */
 function hotspots3(f){
   var s=S.scene;
@@ -556,7 +588,7 @@ function doorMount3(box,f){
 /* ================= 程家書房 ================= */
 function hsStudy3(f){
   hs3(6.5,50,"出去的門",function(){dropSel1();go3("cross")},13,52);
-  hs3(18.5,24,"牆上的紅紙",doc3("d3rite",function(){say(tale3("rite"))}),11,14);
+  if(!f.riteTaken)hs3(18.5,24,"牆上的紅紙",doc3("d3rite",function(){say(tale3("rite"))}),11,14);
   hs3(52.3,29.5,"牆上的藥方",doc3("d3recipe",function(){say(tale3("recipe"))}),11,14);
   hs3(24,60,"喜服",tell3("robe"),17,30);
   hs3(38.5,56.5,"備課筆記",doc3("d3notes",function(){say(tale3("notes"))}),13,8);
@@ -565,11 +597,10 @@ function hsStudy3(f){
   hs3(67.5,62.4,"嫁妝單子",doc3("d3dowry",function(){say(tale3("dowry"))}),12,6);
   if(!f.cardDone)hs3(54.5,65.6,"書桌上的紅帖",function(){dropSel1();f.cardSeen=true;openDoc("d3card",function(){renderHotspots();if(!f.cardTalk){f.cardTalk=true;say(tale3("card"))}})},14,6.6);
   if(!f.veilTaken)hs3(71,50,"窗台上的紅蓋頭",function(){
-    dropSel1();var ls=seenT3("veil");if(!f.msgRead){say(ls);return}
-    f.veilTaken=true;renderHotspots();say(ls.concat([n2("他把蓋頭摺好，收進懷裡，貼著胸口的那一邊。")]));
+    dropSel1();say(seenT3("veil"));
   },15,7);
   if(!f.cardDone)hs3(90.5,50,"銅鏡",mirror3,18,20);
-  hs3(85.5,67.5,"繡繃",hoop3,23,13);
+  if(!f.hoopAt)hs3(85.5,67.5,"繡繃",hoop3,23,13);
 }
 
 /* ================= 題 4：誰填的名字 ================= */
@@ -607,7 +638,9 @@ function mirrorMount3(box,f){
     if(p==="recipe"&&t==="groom"){f.mG=true;successSnd();renderCloseupItems();say(tale3("groom"),both3);return}
     if(p==="dowry"&&t==="bride"){f.mB=true;successSnd();renderCloseupItems();say(tale3("bride"),both3);return}
     if(t==="groom"&&f.mG||t==="bride"&&f.mB)return;
-    say(miss2("hand",w3("不像。"),w3("名字一樣，看收筆。")));
+    /* 只放大兩邊的收尾 */
+    var c=HAND3.filter(function(a){return a[0]===p})[0],o=t==="groom"?["q","程硯秋"]:["x","白小滿"];
+    zoom3('<div class="ends3"><p><small>帖子上</small>'+hw3(o[0],o[1].slice(-1))+'</p><p><small>'+c[1]+"</small>"+hw3(c[3],c[2].slice(-1))+"</p></div>","ink","",function(){say(miss2("hand",w3("不像。"),w3("名字一樣，看收筆。")))});
   });
 }
 function both3(){
@@ -629,7 +662,9 @@ function hoop3(){
 }
 var TH3={r:["#c8322a","M34 62Q80 30 120 70T206 58T268 96M52 130Q110 96 150 140T256 128M40 190Q96 158 140 196T246 176M90 236Q140 206 196 240"],g:["#cf9d34","M52 84Q100 60 150 92T252 82M36 150Q96 126 146 164T264 150M64 214Q120 188 176 218T236 206"],
   c:["#3f8f92","M44 104Q92 82 138 110T250 106M56 172Q110 148 158 178T248 196"]};
-function strand3(k,cut){return cord3(TH3[k][1],TH3[k][0],cut)}
+/* 青線是兩股並著走的，不靠顏色也認得出來 */
+function strand3(k,cut){return k==="c"?'<g transform="translate(0 -4)">'+cord3(TH3.c[1],TH3.c[0])+'</g><g transform="translate(0 5)">'+cord3(TH3.c[1],TH3.c[0])+"</g>":cord3(TH3[k][1],TH3[k][0],cut)}
+var SLEEVE3='<svg viewBox="0 0 300 220"><path d="M0 0H300V220H0Z" fill="#1b1a20"/><path d="M0 40Q150 20 300 44V150Q150 172 0 148Z" fill="#2d3442"/><path d="M0 148Q150 172 300 150V172Q150 194 0 170Z" fill="#7d2620"/><g fill="none" stroke="#1c0504" stroke-width="8" opacity=".5"><path d="M0 130Q150 153 300 132M0 143Q150 166 300 145"/></g><g fill="none" stroke="#3f8f92" stroke-width="5"><path d="M0 128Q150 151 300 130M0 141Q150 164 300 143"/></g><g fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 9"><path d="M0 128Q150 151 300 130M0 141Q150 164 300 143"/></g><path d="M20 158l14 4M70 165l12 3M210 166l16-3" stroke="#b9ad98" stroke-width="3" opacity=".6"/></svg>';
 function cord3(d,c,cut){return '<g'+(cut?' opacity=".75" transform="translate(6 9)"':"")+' fill="none" stroke-linecap="round"><path d="'+d+'" stroke="#1c0504" stroke-width="6" opacity=".5" transform="translate(2 4)"/><path d="'+d+'" stroke="'+c+'" stroke-width="3.6"/><path d="'+d+'" stroke="#fff" stroke-opacity=".25" stroke-width="1.6" stroke-dasharray="4 7"/></g>'}
 function knot3(c,cut){return '<svg viewBox="0 0 60 60"><g fill="none" stroke-linecap="round"><path d="M30 28Q8 8 14 34T34 36Q58 12 48 40T24 30" stroke="#1c0504" stroke-width="11" opacity=".5" transform="translate(1 3)"/><path d="M30 28Q8 8 14 34T34 36Q58 12 48 40T24 30" stroke="'+c+'" stroke-width="7"/><path d="'+(cut?"M34 38L26 58M40 40L46 56":"M36 40Q44 50 34 58")+'" stroke="'+c+'" stroke-width="6"/></g></svg>'}
 function hoopView3(f){
@@ -648,7 +683,7 @@ function hoopMount3(box,f){
   onAct(box,"flip",function(){
     if(!f.hoopBack&&!f.cardDone){say(c3("……先看看那張帖。求你們。"));return}
     f.hoopBack=!f.hoopBack;paperSnd();showCloseup("c3hoop");renderHotspots();
-    if(f.hoopBack&&!f.hoopBackSeen){f.hoopBackSeen=true;say(tale3("hoopBack").concat(has("embScissors")?[]:c3("她的剪刀，都放在繡坊前頭。")))}
+    if(f.hoopBack&&!f.hoopBackSeen){f.hoopBackSeen=true;say(tale3("hoopBack").concat(tale3(has("embScissors")?"hoopScis":"hoopNoScis")),updateObjective)}
   });
   wirePieces(box,function(p,t){
     if(t==="sew"){dropSel1();threadSnd();say([n2("手一拿開，紅線又走了一針。")]);return}                /* [增] */
@@ -656,9 +691,9 @@ function hoopMount3(box,f){
     var key=t==="r"?"thR":t==="g"?"thG":"";
     /* 剪斷以後，徒手就抽得出來 */
     if(key&&f[key]===1){f[key]=2;threadSnd();renderCloseupItems();if(key==="thR")say(tale3("red"));else message3();return}
-    if(S.selected!=="embScissors"){dropSel1();say(has("embScissors")?w3("線頭太緊，手拉不開。"):w3("線頭太緊，手拉不開。").concat(c3("她的剪刀，都放在繡坊前頭。")));return}
-    if(t==="c"){shakeEl('[data-target="c"]');say(miss2("hoop",c3("……這一根，等一下。"),j3("哪一色的線，她說過不能拆？")));return}
-    if(t==="g"&&f.thR!==2){shakeEl('[data-target="g"]');say(miss2("hoop",w3("有東西壓著。"),w3("壓在上頭的，是哪一根？")));return}
+    if(S.selected!=="embScissors"){dropSel1();say(has("embScissors")?w3("線頭太緊，手拉不開。"):c3(f.hoopAt==="emb"?"她的剪刀，在那邊。":"別硬扯。她的傢伙，都在坊裡。"));return}
+    if(t==="c"){shakeEl('[data-target="c"]');zoom3(SLEEVE3,"","",function(){say(miss2("hoop",f.sleeveSeen?c3("……這一根，等一下。"):tale3("hemBlue"),j3("哪一色的線，她說過不能拆？")));f.sleeveSeen=true});return}
+    if(t==="g"&&f.thR!==2){shakeEl('[data-target="g"]');shakeEl('[data-target="r"]');say(miss2("hoop",w3("有東西壓著。"),w3("壓在上頭的，是哪一根？")));return}
     f[key]=1;noiseBurst(.05,.18,3000);renderCloseupItems();
   });
 }
@@ -714,9 +749,11 @@ function zoomWall3(){
 function drawSpot3(i){return [11.5+i*19.25,22.5]}
 function drawView3(f){
   var h="",i,o=f.drawTaken?[0,1,-1,-1,4]:f.dr||DR0,p=$("phone"),ph=18.6*p.clientWidth/p.clientHeight;
+  function clip(i){return !f.drawOrder&&!f.drawTaken&&(f.clip||[]).indexOf(i)>=0}   /* 掛對的，夾住不動 */
   for(i=0;i<5;i++){
     var s=drawSpot3(i),y=s[1]+ph/2;
     h+=bx('<i class="nail3"></i>',s[0],s[1]-.6,2.6,1.6);
+    if(clip(i)){h+=bx(draw3(o[i],f),s[0],y,18.6,ph)+bx('<i class="clip3"></i>',s[0],s[1]-.2,5,3.4);continue}
     if(!f.drawOrder&&!f.drawTaken)h+=target("s"+i,s[0],y,18.6,ph,"第"+(i+1)+"根釘子");
     if(o[i]<0)continue;
     h+=f.drawTaken?target("d"+o[i],s[0],y,18.6,ph,DRN[o[i]]+"那張",draw3(o[i],f)):f.drawOrder?target("d"+o[i],s[0],y,18.6,ph,DRN[o[i]]+"那張",'<div class="'+((f.two||[]).indexOf(o[i])>=0?"two3":"")+'">'+draw3(o[i],f)+"</div>"):
@@ -739,7 +776,11 @@ function drawMount3(box,f){
   });
   onAct(box,"ok",function(){
     if(f.drawOrder){pickTwo3();return}
-    if(f.dr.join("")!=="01234"){say(miss2("draw",w3("不對。"),w3("孩子忘了寫日子。月亮沒忘。")));return}
+    if(f.dr.join("")!=="01234"){
+      var k=0;while(k<3&&f.dr[k]<f.dr[k+1])k++;
+      f.clip=[0,1,2,3,4].filter(function(i){return f.dr[i]===i});last=null;renderHotspots();
+      zoom3('<div class="two-up3">'+[k,k+1].map(function(i){return '<svg viewBox="-24 -24 48 48">'+moon3(0,0,19,MOON3[f.dr[i]])+"</svg>"}).join("")+"</div>","moonz","",function(){say(miss2("draw",w3("不對。"),w3("孩子忘了寫日子。月亮沒忘。")))});return;
+    }
     f.drawOrder=true;f.two=[];successSnd();renderHotspots();
     say(tale3("drawOk").concat(j3(f.chengIn?"帖子昨夜才送到。孩子禮拜二就畫了。":"帳本上的水都還沒乾。孩子禮拜二就畫了？"),tale3("drawNext")));
   });
@@ -770,7 +811,7 @@ function pickTwo3(){
   if(t.length<2){say(j3("要兩張。"));return}                                                     /* [增] */
   if(t!=="23"){say(miss2("two",j3("看不清楚他們怎麼站。"),j3("一張看高矮，一張看腳印。")));return}
   f.drawTaken=true;successSnd();renderProgress();
-  say(tale3("two"),function(){
+  say(j3(f.laneIn?"換到孩子的座位上，另一邊也看得見了。":"我站在石橋上，倒也只看得見這一邊。").concat(tale3("two")),function(){
     pick3("drawings",1,50,34,function(){renderHotspots();if(f.chengIn)say(c3("我還誇他們畫得好。"))});renderHotspots();
   });
 }

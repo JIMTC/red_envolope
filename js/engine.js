@@ -762,9 +762,9 @@ function updateObjective(){renderProgress()}
 function progressDone(){return S?chap().done(S.flags):[]}
 function renderProgress(){
   var list=$("progressList");if(!list||!S)return;
-  var done=progressDone(),nowIdx=done.indexOf(false);
+  var done=progressDone(),x=chap().extra||done.length,nowIdx=done.slice(0,x).indexOf(false);
   list.innerHTML=chap().progress.map(function(t,i){
-    return '<li class="'+(done[i]?"done":(i===nowIdx?"now":""))+'"><span class="mark">'+(done[i]?"✓":i+1)+"</span><span>"+t+"</span></li>";
+    return '<li class="'+(done[i]?"done":(i===nowIdx?"now":""))+'"><span class="mark">'+(done[i]?"✓":i<x?i+1:"·")+"</span><span>"+t+"</span></li>";
   }).join("");
 }
 

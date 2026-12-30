@@ -1078,3 +1078,11 @@ canvas.glass-fog:focus-visible{outline:2px solid rgba(220,238,255,.85);border-ra
 .barG2{display:block;width:100%;height:100%;border-radius:3px;border:1px solid #150c05;background:repeating-linear-gradient(90deg,#8d6d38 0 22%,#3e2912 22% 27%)}
 .bodyG2{width:100%;height:100%;border-radius:14px/22px;border:3px solid #1c1108;background:linear-gradient(180deg,#5d4520,#a3834d 30%,#7a5d30 62%,#3d2a12);box-shadow:0 12px 22px rgba(0,0,0,.8),inset 0 2px 3px rgba(255,225,160,.3)}
 .dial.ringG2{border-width:2px;background:linear-gradient(180deg,#4d3817,#c09c5d 46%,#c09c5d 54%,#4d3817);box-shadow:inset 0 0 6px rgba(0,0,0,.6)}.enG2{font-size:min(5.4vw,22px);letter-spacing:.1em;color:#1d1206;text-shadow:0 1px 0 rgba(255,225,160,.45)}
+
+/* 第三章 C04–C09：繡繃搬到繡坊、收尾對照、夾子、轎槓磨痕 */
+.hoopimg3{width:100%;height:100%;background:url(../assets/ch3/bg_study.webp) 94.9% 69.1%/463% 1190%;clip-path:ellipse(49% 48% at 50% 50%)}
+.ringmark3{display:block;width:100%;height:100%;border-radius:50%;border:2px solid rgba(214,190,146,.35)}
+.zoom3.ink{padding:18px 10px;background:#cbb98f;border:3px solid #2a1c10;color:#1f150c}.ends3{display:flex;justify-content:space-around}.ends3 p{margin:0;text-align:center}.ends3 small{display:block;font-size:14px;margin-bottom:10px}.ends3 .hw3{font-size:96px;line-height:1.15}
+.clip3{display:block;width:16px;height:22px;margin:auto;border-radius:3px;background:linear-gradient(90deg,#8a6a35,#e2c27f 45%,#6d4f22);border:1px solid #1c1108}
+.zoom3.moonz{padding:16px;background:#262b38;border:3px solid #0d0805}
+.chip3{margin:0;padding:10px 6px;text-align:center;font-size:18px;font-weight:800;color:#2a1a0c;background:linear-gradient(180deg,#b58a52,#916534);border:2px solid #1c1108}
