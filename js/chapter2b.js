@@ -779,6 +779,7 @@ CHAPTERS[2]={
     c2brazier:{art:"cu_brazier",html:brazierView2,mount:brazierMount2},
     c2double:{art:"cu_double_face",html:doubleView2,mount:doubleMount2},
     c2tea:{art:"cu_tea_table",html:teaView2,mount:teaMount2},
+    c2gate:{img:B+"cu_inner_lock.webp",html:gateView2,mount:gateMount2},
     c2date:{art:"cu_date_lock",html:dateView2,mount:dateMount2},
     c2kid:{art:"cu_child",html:kidView2,mount:kidMount2},
     c2clock:{img:B+"cu_clock.webp",html:clockView2,mount:function(b){if(!clockOk2(S.flags))bindClockHands(function(){var f=S.flags;if(clockOk2(f)){f.clockDone=true;mechanismSnd();renderHotspots()}});wirePieces(b,function(){put2("clock")})}},
@@ -805,7 +806,7 @@ function jumpCh2(n,scene,inv,extra){
   startChapter(2,true);
   var f=S.flags;
   [["sealDone","sealSeen","sheetSeen"],["knotDone","knotMap","mapSeen","drawerSeen","scissorsTaken"],["ferryIn","shopWay","shopIn","shopFloor","ledgerDone","ledgerSeen","blotSeen","contractTaken","doc_d2contract"],["atticIn","figIn","ropeTaken","ropeOn","wrapL","tied","tried","figSeen","borrowed","handSeen"],
-    ["badFaceTaken","brazierSeen","ashOff","brazierDone","doc_d2drafts","rosterTaken","rosterOut","yardSeen","waitSeen","nameHers","stamped","touDone"],["dateSeen","dateDone"],["sugarTaken","kidMeet","kidSugar","kidOpen","kidDone"],["benchSeen","stripsTaken","stripsOut","blouseTaken","hairCut","selfSeen","benchDone","brideIn"],["mirSeen","mirDone","letterDone","wipeDone","boxed"],["roadOn","ghostSeen","coinsTaken","newLockTaken","poleTaken","roadDone"]].slice(0,n).forEach(function(a){a.forEach(function(k){f[k]=true})});
+    ["badFaceTaken","brazierSeen","ashOff","brazierDone","doc_d2drafts","rosterTaken","rosterOut","yardSeen","waitSeen","nameHers","stamped","touDone"],["gateSeen","gateOpen","dateSeen","dateDone"],["sugarTaken","kidMeet","kidSugar","kidOpen","kidDone"],["benchSeen","stripsTaken","stripsOut","blouseTaken","hairCut","selfSeen","benchDone","brideIn"],["mirSeen","mirDone","letterDone","wipeDone","boxed"],["roadOn","ghostSeen","coinsTaken","newLockTaken","poleTaken","roadDone"]].slice(0,n).forEach(function(a){a.forEach(function(k){f[k]=true})});
   if(n>7)f.bs=7;
   S.inv=inv||{};if(extra)extra(f);renderInv();renderProgress();go2(scene);
 }
@@ -816,7 +817,8 @@ var CH2_JUMPS=[
   ["題3 帳本夾層",function(){jumpCh2(2,"front",{letter2:1,smallScissors:1})}],
   ["題4 會走的紙人",function(){jumpCh2(3,"attic",{letter2:1,smallScissors:1,contract:1})}],
   ["題5 對質",function(){jumpCh2(5,"workshop",{letter2:1,smallScissors:1,contract:1,badFace:1},function(f){f.rosterOut=f.rosterTaken=f.waitSeen=f.nameHers=f.stamped=f.touDone=false})}],
-  ["題6 日子鎖",function(){jumpCh2(5,"courtyard",{smallScissors:1,contract:1})}],
+  ["天井的字鎖",function(){jumpCh2(5,"workshop",{smallScissors:1,contract:1})}],
+  ["題6 日子鎖",function(){jumpCh2(5,"courtyard",{smallScissors:1,contract:1},function(f){f.gateSeen=f.gateOpen=true})}],
   ["題7 紙人小孩",function(){jumpCh2(6,"courtyard",{smallScissors:1,contract:1,sugarBag:1},function(f){f.sugarTaken=true})}],
   ["題8 扎一個自己",function(){jumpCh2(7,"bride",{smallScissors:1,contract:1,strips:1,blouse:1,shrineKey:1},function(f){f.brideIn=f.stripsTaken=f.blouseTaken=true})}],
   ["題9 鏡中字與信",function(){jumpCh2(8,"bride",{smallScissors:1,contract:1,shrineKey:1})}],

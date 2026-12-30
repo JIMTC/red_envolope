@@ -1072,3 +1072,9 @@ canvas.glass-fog:focus-visible{outline:2px solid rgba(220,238,255,.85);border-ra
 .up2,.bow2{display:block;width:100%;height:100%}.up2{transform:translateY(-10%)}.bow2{transform:translateY(9%) rotate(4deg)}
 .bx.keyout2{filter:drop-shadow(0 0 7px rgba(255,214,140,.85)) brightness(1.25)}
 .choice-btn small{display:block;font-size:12.5px;letter-spacing:.04em;line-height:1.5;margin-top:3px;opacity:.8}.choice-btn.full2,.tri .choice-btn{flex-direction:column;gap:2px}.choice-btn.ready2{box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(255,190,90,.45)}.segs2{margin:12px 0 0;font-size:13.5px;opacity:.75;text-align:center}.tri .choice-btn{letter-spacing:.04em;min-height:48px}
+
+/* 第二章：天井門的字鎖 */
+.slipG2{display:grid;place-items:center;width:100%;height:100%;writing-mode:vertical-rl;background:linear-gradient(180deg,#a3231d,#75140f);color:#1c0a06;font-size:min(2vw,9px);letter-spacing:.05em;box-shadow:0 1px 4px rgba(0,0,0,.6);overflow:hidden;white-space:nowrap}.slipG2.torn2{clip-path:polygon(0 0,100% 0,100% 38%,70% 46%,45% 36%,20% 48%,0 41%)}.bx .slipG2{font-size:min(4vw,16px)}
+.barG2{display:block;width:100%;height:100%;border-radius:3px;border:1px solid #150c05;background:repeating-linear-gradient(90deg,#8d6d38 0 22%,#3e2912 22% 27%)}
+.bodyG2{width:100%;height:100%;border-radius:14px/22px;border:3px solid #1c1108;background:linear-gradient(180deg,#5d4520,#a3834d 30%,#7a5d30 62%,#3d2a12);box-shadow:0 12px 22px rgba(0,0,0,.8),inset 0 2px 3px rgba(255,225,160,.3)}
+.dial.ringG2{border-width:2px;background:linear-gradient(180deg,#4d3817,#c09c5d 46%,#c09c5d 54%,#4d3817);box-shadow:inset 0 0 6px rgba(0,0,0,.6)}.enG2{font-size:min(5.4vw,22px);letter-spacing:.1em;color:#1d1206;text-shadow:0 1px 0 rgba(255,225,160,.45)}

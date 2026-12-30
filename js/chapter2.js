@@ -100,6 +100,7 @@ HINTS.c2walker=["它跟著契走。契往哪裡，它就往哪裡。","它不能
 HINTS.c2try=["師傅做的替身就在閣樓。契肯不肯認它？","拿契給它試試。","選還命契，點紙人。"];
 HINTS.c2talk=["他每否認一次，你身上都有一樣東西能拆穿他。","火漆、塗掉的名字、裁壞的嘴角。看他現在說的是哪一句。","依序選無名信、還命契、裁壞的紙臉，點師傅。"];
 HINTS.c2pupil=["契上寫的是「徒弟一名」。","點桌上的名冊，看入冊要哪三件事。先印，後茶。","花印蓋在「蘇挽月」底下，再把師傅的茶拿到自己嘴邊。"];
+HINTS.c2gate=["鎖上的紙條扯掉了半張。底下刻著什麼？","「入門」要三件事，櫃檯上的師徒名冊寫著。","三個環由左到右轉成「名」「印」「茶」，再按鎖扣。"];
 HINTS.c2date=["契上算得出他哪天走。","從九月十六開始數，當天算第一天。","九月廿二。"];
 HINTS.c2give=["它要的東西，你身上有。","它左手提著紅包袋。","選紅糖，放進它左手的紅包袋。"];
 HINTS.c2kid=["鑰匙握在它的哪一隻手？","它像鏡子，左右相反。學的是你上一個動作。","先張開左手，再低頭，讓它跟上。"];
@@ -161,6 +162,7 @@ function current2(f){
     if(S.scene==="workshop"&&!docRead("d2drafts")&&!f.waitSeen)return "c2drafts";
     return {pupil:"c2pupil",wait:"c2wait",talk:"c2talk","try":"c2try",rope:"c2rope",lead:"c2walker",face:"c2face",draft:"c2drafts"}[n];
   }
+  if(!f.gateOpen)return "c2gate";
   if(!f.dateDone)return "c2date";
   if(!f.benchDone){
     var b=f.bs||0;
@@ -190,6 +192,9 @@ function slim2(f){
   f.asked=false;
   if(!f.tried&&!f.tied)f.figIn=f.ropeOn=f.wrapL=false;
   if(f.roadOn)f.ghostSeen=true;
+  /* 天井門鎖（2026-12-30）：問完師傅以前進不去；以前的存檔已經在裡面辦過事，門就算開了 */
+  if(f.touDone&&(f.dateSeen||f.dateDone||f.kidMeet||S.scene==="courtyard"||S.scene==="bride"))f.gateOpen=true;
+  else if(!f.touDone&&!f.epi&&S.scene==="courtyard"){S.scene=at2="workshop";S.view=null;S.history=[{scene:"shop",view:null}];hideCloseup();setSceneBg()}
   if(S.view==="c2double"){if(f.tried&&(f.tied||!f.ropeOn)){S.view=null;S.history=S.history.filter(function(h){return h.view!=="c2double"});hideCloseup()}else showCloseup(S.view)}
   renderInv();renderHotspots();updateObjective();
   if(f.slim)return;
@@ -222,6 +227,7 @@ function goal2(f){
   if(f.roadDone)return "缺的那一樣，我用紅線牽給她。";                                       /* [增] */
   if(f.boxed)return "把路鋪好。讓他來，但別讓他太快。";
   if(f.benchDone)return "留話給景行。只有他看得懂的那種。";
+  if(f.touDone&&!f.gateOpen)return "去內房，得先開天井這道門。";                          /* [增] */
   if(f.touDone)return "去內房，扎一個我。";
   var n=need2(f);
   if(n==="talk")return ["他說，信上沒有他的名字。","他說，跟景行無關。","他說，替身扎好了。"][f.talk||0];
@@ -280,7 +286,7 @@ function entered2(){
   function once(k,ls,cb){if(f[k])return false;f[k]=true;say(ls,cb);return true}
   /* 還沒綁住就下樓：它跟到樓梯口 */
   if(s!=="attic"&&f.tried&&!f.tied&&!f.ropeOn){f.lp=0;f.figIn=false;if(once("tailed",tale2("tailed"),updateObjective))return}
-  if(ready2(f)&&!f.waitSeen&&(s==="workshop"||s==="courtyard")){
+  if(ready2(f)&&!f.waitSeen&&s==="workshop"){
     f.waitSeen=true;setSceneBg();renderHotspots();
     say(tale2("wait"),updateObjective);f.doorSeen=true;return;
   }
@@ -357,6 +363,7 @@ function items2(f){
     if(f.brazierDone)h+=it2(PAPER2,26,91,9,3);
     else if(!f.ashOff)h+=it2(SCRAP2,21,81.4,8,3);
     if(f.waitSeen&&!f.touDone)h+=it2('<i class="gap2"></i>',18.4,50,3,40,"glowbox");
+    if(!f.gateOpen)h+=it2('<b class="slipG2'+(f.touDone?" torn2":"")+'">夜裡別進</b>',85.6,48,3.4,8.6)+it2('<i class="barG2"></i>',84.8,54,7,2.4);
   }
   if(s==="attic"){
     h+=it2(POST2,84,38,7,74)+it2('<div class="turn2 a2">'+artImg("scene_footprints")+"</div>",31,83,26,6,"foot2");
@@ -518,7 +525,16 @@ function hsWork2(f){
     if(!f.waitSeen){say(w2("師傅的房間。他不在裡面，我不進去。"));return}
     go2("master");
   },19,42);
-  hs1(84,50,"往天井的門",function(){dropSel1();go2("courtyard")},17,38);
+  hs1(84,50,"往天井的門",function(){
+    dropSel1();
+    if(f.gateOpen){go2("courtyard");return}
+    if(!f.touDone){                                                                            /* 問完師傅以前進不去（Jim，2026-12-30） */
+      if(f.waitSeen){if((f.told||{}).gateShut)say(w2("師傅就在隔壁等我。先別動。"));else say(seen2x("gateShut2"));return}
+      stopScrape2(f);say(seen2x("gateShut"));return;
+    }
+    enterCloseup("c2gate");
+    if(!f.gateSeen){f.gateSeen=true;say(tale2("gateTorn"))}
+  },17,38);
   if(!f.waitSeen)hs1(46,68,"師傅的背影",function(){
     dropSel1();if(!f.touTalk){f.touTalk=true;say(tale2("back"));return}
     scrape2();say([n2("竹篾聲停了一下，又繼續。")]);
@@ -1011,7 +1027,6 @@ function hsCourt2(f){
     if(road&&roadSet2("door")||f.roadDone){dropSel1();go2("bride");return}   /* 鎖掛好了，點門就是進去 */
     if(road&&(S.selected||roadList2("door").length)){put2("door");return}
     dropSel1();
-    if(!f.touDone){say(seen2x("door"));return}
     if(f.dateDone){go2("bride");return}
     enterCloseup("c2date");
     if(!f.dateSeen){f.dateSeen=true;say(tale2("date"))}
@@ -1026,21 +1041,55 @@ function hsCourt2(f){
   if(open("incense")||road&&needThread2(f))hs1(70,66,"香爐",function(){if(road&&needThread2(f)){if(S.selected!=="smallScissors")dropSel1();enterCloseup("c2wrist");return}if(road&&(S.selected||roadList2("incense").length)){put2("incense");return}dropSel1();if(!f.roadDone)say(seen2x("incense"))},22,15);
   if(road&&f.ghostSeen)hs1(GHOST_ID2[0],GHOST_ID2[1],"神龕前的影子",askGhost2,12,18);
   if(open("trap"))hs1(55,85,"活板門",function(){if(road&&(S.selected||roadList2("trap").length)){put2("trap");return}dropSel1();if(!f.roadDone)say(seen2x("trap"))},20,9);
-  if(road?open("basket"):!f.touDone)hs1(87,74,"竹籃",function(){
-    if(road){
-      if(S.selected||roadList2("basket").length){put2("basket");return}
-      if(!f.poleTaken){if(handFull2())return;f.poleTaken=true;renderHotspots();pick2("pole2",1,86,70,renderHotspots);return}
-      return;
-    }
-    dropSel1();if(!f.touDone)say(seen2x("basket"));
+  if(road&&open("basket"))hs1(87,74,"竹籃",function(){
+    if(S.selected||roadList2("basket").length){put2("basket");return}
+    if(!f.poleTaken){if(handFull2())return;f.poleTaken=true;renderHotspots();pick2("pole2",1,86,70,renderHotspots)}
   },18,30);
   if(!f.kidDone||road&&open("child"))hs1(CHILD1.x,CHILD1.y,"紙人小孩",function(){
     if(f.kidDone){if(road&&(S.selected||roadList2("child").length)){put2("child");return}dropSel1();say([n2("它把手攤開，等著。")]);return}                              /* [增] */
-    /* 問完師傅才跟它要鑰匙，免得太早拿一包糖在身上 */
-    if(!f.touDone&&!f.kidMeet){dropSel1();if(!f.kidHi){f.kidHi=true;say(tale2("kid"))}return}
-    if(!f.kidMeet){f.kidMeet=true;dropSel1();enterCloseup("c2kid");say((f.kidHi?tale2("kidAgain"):tale2("kid").concat(tale2("kidScared"))).concat(tale2("kidAsk")));return}
+    if(!f.kidMeet){f.kidMeet=true;dropSel1();enterCloseup("c2kid");say((f.kidHi/* 舊存檔才有 */?tale2("kidAgain"):tale2("kid").concat(tale2("kidScared"))).concat(tale2("kidAsk")));return}
     enterCloseup("c2kid");
   },14,18);
+}
+
+/* ================= 天井門：字鎖（Jim，2026-12-30） =================
+   問完師傅，紙條扯掉，才看得到「入門」。入門三件事在師徒名冊：名在冊上，印在名下，喝完師傅的茶。 */
+var GATE2=["紙","香","名","契","茶","印"],GATE_D2=[{k:"g1",n:"左環",max:6,x:30,from:1},{k:"g2",n:"中環",max:6,x:50,from:4},{k:"g3",n:"右環",max:6,x:70,from:2}];
+function gateInner2(f,d){return "<i>"+GATE2[dialVal(f,d,-1)-1]+"</i><b>"+GATE2[dialVal(f,d)-1]+"</b><i>"+GATE2[dialVal(f,d,1)-1]+"</i>"}
+function gateView2(f){
+  return ci1('<div class="bodyG2"></div>',50,52,72,25)+ci1('<p class="engrave2 enG2">入　門</p>',50,43.2,30,5)+ci1('<b class="slipG2 torn2">夜裡別進</b>',34,42.6,7,9)+
+    GATE_D2.map(function(d){
+      var p=fr1(d.x,54.2,17,14.5);
+      return '<div class="dial ringG2" data-dial="'+d.k+'" style="left:'+p[0]+"%;top:"+p[1]+"%;width:"+p[2]+"%;height:"+p[3]+'%"><div class="dial-face">'+gateInner2(f,d)+'</div><button class="dial-up" aria-label="'+d.n+'往上一格"></button><button class="dial-dn" aria-label="'+d.n+'往下一格"></button></div>';
+    }).join("")+tg1("latch",50,69.5,28,9,"按下鎖扣",'<span class="latch2"></span>');
+}
+function gateMount2(box,f){
+  dials2(box,f,GATE_D2,gateInner2);
+  wirePieces(box,function(){
+    dropSel1();if(f.gateOpen)return;
+    var w=GATE_D2.map(function(d){return GATE2[dialVal(f,d)-1]}).join("");
+    if(w==="名印茶"){
+      f.gateOpen=true;S.busy=true;mechanismSnd();
+      setTimeout(function(){S.busy=false;autosave(true);say(tale2("gateOpen",{"鎖取下來":doorOpenSnd}),function(){go2("courtyard")})},900);return;
+    }
+    noiseBurst(.1,.2,900);shakeEl(".latch2");
+    say(miss2("gate",w2(w.split("").sort().join("")==="名印茶".split("").sort().join("")?"字對了。先後不對。":"沒開。"),w2("入門要三件事。櫃檯的名冊上寫著。")));   /* [增] */
+  });
+}
+/* 轉輪：點上下半邊轉一格，也可以拖 */
+function dials2(box,f,list,inner){
+  list.forEach(function(d){
+    var el=box.querySelector('[data-dial="'+d.k+'"]'),st=null;
+    function step(n){f[d.k]=dialVal(f,d,n);tickSnd(true);el.querySelector(".dial-face").innerHTML=inner(f,d)}
+    el.addEventListener("pointerdown",function(e){if(!S||S.busy)return;audio();st={y:e.clientY,moved:false}});
+    el.addEventListener("pointermove",function(e){
+      if(!st||S.busy)return;var n=Math.trunc((st.y-e.clientY)/20);
+      if(n){if(!st.moved){st.moved=true;try{el.setPointerCapture(e.pointerId)}catch(x){}}step(n);st.y-=n*20}
+    });
+    function end(){if(st&&st.moved)el._skip=Date.now();st=null}
+    el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+    [["up",-1],["dn",1]].forEach(function(b){el.querySelector(".dial-"+b[0]).addEventListener("click",function(){if(!S||S.busy||Date.now()-(el._skip||0)<80)return;audio();step(b[1])})});
+  });
 }
 
 /* ================= 題 6：日子鎖 ================= */
@@ -1054,18 +1103,7 @@ function dateView2(f){
   }).join("")+ci1('<p class="engrave2">我走以後，<br>第一個要記的日子。</p>',50,59.3,33,7)+tg1("latch",50,71,26,10,"按下鎖扣",'<span class="latch2"></span>');
 }
 function dateMount2(box,f){
-  DATE2.forEach(function(d){
-    var el=box.querySelector('[data-dial="'+d.k+'"]'),st=null;
-    function step(n){f[d.k]=dialVal(f,d,n);tickSnd(true);el.querySelector(".dial-face").innerHTML=dateInner2(f,d)}
-    el.addEventListener("pointerdown",function(e){if(!S||S.busy)return;audio();st={y:e.clientY,moved:false}});
-    el.addEventListener("pointermove",function(e){
-      if(!st||S.busy)return;var n=Math.trunc((st.y-e.clientY)/20);
-      if(n){if(!st.moved){st.moved=true;try{el.setPointerCapture(e.pointerId)}catch(x){}}step(n);st.y-=n*20}
-    });
-    function end(){if(st&&st.moved)el._skip=Date.now();st=null}
-    el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
-    [["up",-1],["dn",1]].forEach(function(b){el.querySelector(".dial-"+b[0]).addEventListener("click",function(){if(!S||S.busy||Date.now()-(el._skip||0)<80)return;audio();step(b[1])})});
-  });
+  dials2(box,f,DATE2,dateInner2);
   wirePieces(box,function(){
     dropSel1();
     var m=dialVal(f,DATE2[0]),d=dialVal(f,DATE2[1]);
