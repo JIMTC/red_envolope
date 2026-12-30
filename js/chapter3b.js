@@ -41,12 +41,20 @@ function items3b(f,s){
   if(s==="courtyard")h+=si3('<i class="cloud3"></i>',77,3.4,44,17,"flat3");
   return h;
 }
+/* 顏料桌上那枝筆：每少一雙眼睛，筆尖就往紙上低一點，影子跟著變深 */
+function eyes3(f){return ["tRack","tChild","tCouple","tJing","tBlind"].filter(function(k){return f[k]}).length}
+function pen3(f){
+  var n=f.wrote?6:eyes3(f),y=f.wrote?0:-(5-n)*7,down=f.wrote;
+  return '<svg viewBox="0 -40 120 130" aria-hidden="true"><ellipse cx="'+(50-n)+'" cy="80" rx="'+(30-n*3)+'" ry="'+(6-n*.5)+'" fill="#120a05" opacity="'+(.18+n*.11)+'"/>'+
+    '<g transform="'+(down?"translate(8 52) rotate(62 40 30)":"translate(0 "+y+")")+'"><path d="M46 62L92 -24" stroke="#1a0f08" stroke-width="9" stroke-linecap="round"/><path d="M47 60L91 -22" stroke="#8d5a2c" stroke-width="5" stroke-linecap="round"/><path d="M40 78L41 62L51 66Z" fill="#0c0705" stroke="#cdb98a" stroke-width="1"/></g></svg>';
+}
 function nightItems3(f){
   if(!f.night)return "";
   var h="",turned=!f.wrote;
   if(!f.retDone)h+=si3(artImg("scene_sedan_front"),51,54,36,17.8,"figure");
   if(f.shoesOff&&!f.shoeGot)h+=si3(artImg("scene_shoes"),80,61,9,4.6,f.backSeen?"take":"");
   if(f.bye)return h+si3(artImg("item_cake"),18,46.8,9,5,"take");
+  if(f.writeOn&&!f.noSeen)h+=si3(pen3(f),30,71.5,15,11,"flat3");
   h+=si3(artImg(f.tCouple&&turned?"scene_couple_back":"scene_couple"),86,79,26,30.3,"figure");
   h+=si3(artImg(f.tJing&&turned?"scene_jingxing_back":"scene_jingxing"),65.5,79,17.5,30.3,"figure");
   h+=si3(artImg(f.tChild&&turned?"scene_child_cover":"scene_child"),48.5,80,10.5,15.6,"figure");
@@ -405,11 +413,11 @@ var lamp3=null;   /* 燈的位置：[x%, y%, 放低了沒有]，圖上座標 */
 function floorView3(f){
   var h="",seen=f.back||{};
   h+=tg1("floor",50,58,96,56,"地板");   /* 放最底下，才不會蓋住腳印 */
-  FOOT3.forEach(function(p,i){h+=ci1(print3(i%2===0,p[2]*.42,i%2?4:-4),p[0],p[1],8.6,10.4,"dry3 flat3")});
+  FOOT3.forEach(function(p,i){h+=tg1("w"+i,p[0],p[1],8.6,8.6,"早上的腳印",'<div class="dry3">'+print3(i%2===0,f.shoeA===i?.95:Math.max(f.backSeen?.3:0,p[2]*.42),i%2?4:-4,f.shoeA===i?"lit3":"")+"</div>")});
   if(lamp3)f.lamp=lamp3;else if(f.lamp&&has("lantern3"))lamp3=f.lamp;   /* 重新整理後，燈還在原來的地方 */
   if(lamp3)h+=ci1('<div class="'+(lamp3[2]?"low3":"high3")+'"></div>',lamp3[2]?lamp3[0]:50,lamp3[2]?lamp3[1]:50,lamp3[2]?58:120,lamp3[2]?30:90,"flat3");
   BACK3.forEach(function(p,i){
-    var on=f.backSeen||seen[i],pr=print3(i%2===1,on?.92:0,158);
+    var on=f.backSeen||seen[i],pr=print3(i%2===1,on?.92:0,158,f.shoeB===i?"lit3":"");
     h+=tg1("b"+i,p[0],p[1],12,9.4,on?"回來的腳印":"地板",'<div class="dust3">'+pr+"</div>");
   });
   if(lamp3)h+=pc1("lamp",artImg("item_lantern"),lamp3[0]-(lamp3[2]?9:0),lamp3[2]?lamp3[1]+1:22,15,12,"提燈","glow")+(lamp3[2]?"":benchBtn("low","把燈放低",50,78));
@@ -433,7 +441,7 @@ function toPic3(cx,cy){   /* 螢幕上的點 → 圖上座標 */
 function floorMount3(box,f){
   onAct(box,"low",function(){lamp3=[50,24,1];lampAt3(40,26);renderCloseupItems()});
   wirePieces(box,function(p,t){
-    var i=t.charAt(0)==="b"?+t.slice(1):-1;
+    var i=t.charAt(0)==="b"?+t.slice(1):-1,wet=t.charAt(0)==="w"?+t.slice(1):-1;
     if(p==="lamp"){if(lamp3[2]&&i>=0){if(lampAt3(BACK3[i][0],BACK3[i][1]))backSeen3();renderCloseupItems()}return}
     if(S.selected==="lantern3"&&!f.backSeen){
       if(!lamp3){lamp3=[50,22,0];renderCloseupItems();say([n2("只看得到早上那六個乾掉的印子。")]);return}
@@ -441,9 +449,13 @@ function floorMount3(box,f){
       return;
     }
     if(S.selected==="shoe3"){
-      if(!f.backSeen||i<0&&f.backSeen){if(f.backSeen)say(miss2("shoe",j3("再看一次。"),j3("早上那六個，左腳都有一塊補丁。")));return}
-      if(i%2===0){say(miss2("shoe",j3("再看一次。"),j3("早上那六個，左腳都有一塊補丁。")));return}
-      self3();return;
+      if(!f.backSeen)return;
+      if(wet>=0?wet%2:i%2!==1){say(miss2("shoe",j3("再看一次。"),j3("有月牙補丁的，才是左腳。")));return}
+      /* 兩排印都要對過；先對哪一排都可以 */
+      if(wet>=0){if(f.shoeA!=null)return;f.shoeA=wet}else{if(f.shoeB!=null)return;f.shoeB=i}
+      clickSnd();renderCloseupItems();
+      if(f.shoeA==null||f.shoeB==null){say(tale3("shoeOne"));return}
+      self3(wet>=0);return;
     }
     if(S.selected){nope2();return}
     if(!f.backSeen&&lamp3&&lamp3[2]&&i>=0){if(lampAt3(BACK3[i][0],BACK3[i][1]))backSeen3();renderCloseupItems()}
@@ -460,9 +472,9 @@ function floorMount3(box,f){
   var l=box.querySelector('[data-piece="lamp"]');
   if(l)l.addEventListener("pointerup",function(){setTimeout(function(){if(S&&S.flags===f&&S.view==="c3floor"&&!S.busy){if(f.back&&Object.keys(f.back).length===6)backSeen3();else if(!l.classList.contains("picked"))renderCloseupItems()}},0)});
 }
-function self3(){
+function self3(last){
   var f=S.flags;dropSel1();successSnd();f.selfKnown=true;renderCloseupItems();
-  say(tale3("self").concat(tale3("guardOff",{"磨了墨":paperSnd})),function(){
+  say((last?[n2("我把鞋挪到早上那一排。缺的還是那一針。")].concat(tale3("self",null,1)):tale3("self")).concat(tale3("guardOff",{"磨了墨":paperSnd})),function(){
     lamp3=null;f.writeOn=true;S.view=null;S.history=[];hideCloseup();go3("shop");enterCloseup("c3write");
     say(tale3("write",{"浮出一個墨字":function(){f.tiSeen=true;renderCloseupItems();noiseBurst(.3,.06,2400)},"筆尖往下沉了一點":function(){nib3("dip3")},"筆尖又抬了起來":function(){nib3("")}}),updateObjective);
   });
@@ -472,7 +484,7 @@ function self3(){
 function nib3(c){var e=$("nib3");if(e)e.className="crop2 soft2 nib3 "+c}
 var idle3=null;
 function writeView3(f){
-  return '<div class="push3" data-push="1" role="button" tabindex="0" aria-label="眼前的畫面"></div>'+crop2("cu_writing",31,51,40,26,"soft2 nib3","nib3")+(f.tiSeen?ci1('<b class="word3">替</b>',34,23,18,12,"flat3"):"")+
+  return '<div class="push3" data-push="1" role="button" tabindex="0" aria-label="眼前的畫面"></div>'+(allTurned3(f)&&!f.wrote?benchBtn("look","轉開視線",50,84):"")+crop2("cu_writing",31,51,40,26,"soft2 nib3","nib3")+(f.tiSeen?ci1('<b class="word3">替</b>',34,23,18,12,"flat3"):"")+
     (f.half&&!f.wrote?ci1('<b class="word3 half3">替</b>',62,59,18,12,"flat3"):"")+(f.tBlind?ci1('<div class="gonecloth3"></div>',83,89,34,20,"flat3"):tg1("cloth",81,84.5,28,9,"筆旁的白布"));
 }
 /* 用手指把整個畫面推開。放開就彈回來，推到底才算 */
@@ -494,6 +506,8 @@ function pushLayer3(box,can,done,part){
 }
 function writeMount3(box,f){
   $("closeupItems").style.transform="";clearTimeout(idle3);
+  if($("nib3"))$("nib3").style.setProperty("--n",eyes3(f));
+  onAct(box,"look",function(){if(allTurned3(f))wall3()});
   pushLayer3(box,function(far){
     if(allTurned3(f))return true;
     if(far)say(miss2("push",w3("還沒有。"),w3("還有誰在看我？")));return false;
@@ -517,12 +531,12 @@ function startWall3(){
   wallT3=[[700,"沙。沙。沙。",function(){scratch3(3)}],[2900,"停了。"],[4700,"沙。沙。沙。沙。",function(){scratch3(4)}],[7600,"喀。筆擱下了。",function(){noiseBurst(.05,.35,900);tone(210,.12,"triangle",.14)}]].map(function(a,i){
     return setTimeout(function(){
       if(!S||S.flags!==f||S.view!=="c3wall")return;
-      wall3s.caps=[a[1]];if(i===3)wall3s.ok=true;if(a[2])a[2]();renderCloseupItems();
+      wall3s.caps=[a[1]];if(i===3)wall3s.ok=true;if(i===0||i===2)shot3("scr3");if(a[2])a[2]();renderCloseupItems();
     },a[0]);
   });
 }
-function wallView3(){return '<div class="push3" data-push="1" role="button" tabindex="0" aria-label="牆"></div><div class="caps3" aria-live="polite">'+wall3s.caps.map(function(t){return "<p>"+t+"</p>"}).join("")+"</div>"}
-function wallMount3(box){$("closeupItems").style.transform="";pushLayer3(box,function(){return true},function(){goBack()})}
+function wallView3(){return (wall3s.ok?ci1('<i class="rest3" style="background:url('+art("cu_wall")+') 6% 62%/'+(10000/34)+"% "+(10000/26)+'%"></i>',73,56,34,26,"flat3")+ci1('<svg viewBox="0 0 120 40"><path d="M6 26L112 14" stroke="#120b07" stroke-width="6" stroke-linecap="round" opacity=".85"/></svg>',76,67.5,24,5,"flat3"):"")+benchBtn("turn","回頭",50,84)+'<div class="push3" data-push="1" role="button" tabindex="0" aria-label="牆"></div><div class="caps3" aria-live="polite">'+wall3s.caps.map(function(t){return "<p>"+t+"</p>"}).join("")+"</div>"}
+function wallMount3(box){$("closeupItems").style.transform="";onAct(box,"turn",function(){goBack()});pushLayer3(box,function(){return true},function(){goBack()})}
 /* 從牆上轉回來 */
 function backEarly3(f){
   if(!f.wallOn||S.view==="c3wall")return false;
@@ -610,15 +624,16 @@ function altarMount3(box,f){
     if(t==="ring"){ring3();return}
     if(f.robeN===2)return;
     if(t==="bue"){askList3();return}
-    if(!(f.askBody&&f.askCoffin)){say(seenT3("gown"));return}
+    /* 長衫本來就能查；問到了可以直接翻，沒問也猜得出來 */
+    if(!(f.askBody&&f.askCoffin)&&!f.robeN&&!f.robeTry){f.robeTry=true;say(seenT3("gown"));return}
     f.robeN=(f.robeN||0)+1;paperSnd();
-    if(f.robeN===1){renderCloseupItems();say(tale3("ring",null,0,1));return}
+    if(f.robeN===1){renderCloseupItems();say((f.askBody&&f.askCoffin?[]:[["陸景行（心聲）","昨夜他走進來的時候，穿的就是這一件。"]]).concat(tale3("ring",null,0,1)));return}
     showCloseup("c3altar");renderHotspots();dropSnd();say(tale3("ring",null,1,2));
   });
 }
 function askList3(){
   var f=S.flags,a=f.asked=f.asked||{},q=Q3.filter(function(x){return (x[0]!=="body"&&x[0]!=="coffin")||a.seal});
-  openModal(modalHead("問師傅","想好一句，再擲。")+q.map(function(x){return '<button class="choice-btn paper-strip" data-q="'+x[0]+'">'+x[1]+"</button>"}).join("")+'<button class="close-btn" id="mClose">先不問</button>');wireClose();
+  openModal(modalHead("問師傅","想好一句，再擲。")+'<div class="ask3">'+q.map(function(x){return '<button class="choice-btn paper-strip" data-q="'+x[0]+'">'+x[1]+(a[x[0]]?'<small class="asked3">'+RES3[x[2]].slice(0,-1)+"・"+{fr:"是",rr:"不是",ff:"不答"}[x[2]]+"</small>":"")+"</button>"}).join("")+'</div><button class="close-btn" id="mClose">先不問</button>');wireClose();
   q.forEach(function(x){$("modalCard").querySelector('[data-q="'+x[0]+'"]').addEventListener("click",function(){clickSnd();closeModal();toss3(x)})});
 }
 function toss3(x){
@@ -668,17 +683,27 @@ function retView3(f){
     if(r>=4)h+=ci1(CARD_SMALL,51,66.4,17,6,"flat3");
   }
   h+=tg1("door",51,35,56,9,"轎門")+tg1("poleL",18,68.5,18,11,"左邊的轎槓",p.L?face3(p.L,"small3"):"")+tg1("poleR",83,68.5,18,11,"右邊的轎槓",p.R?face3(p.R,"small3"):"");
-  if(f.riteTaken)h+=benchBtn("rite","看迎親的次序",51,14.4);
+  if(f.riteTaken)h+=benchBtn("rite","迎親的次序",36,14.4);
+  h+=r===6?benchBtn("who","誰出的帖",67,14.4):benchBtn("manual","翻手記",67,14.4);
   return h+faces3(83);
 }
-function wrongRet3(type,who,pre){
+/* 收印以前，把整夜看到的擺在一起 */
+function clue3(){
+  dropSel1();
+  openModal(modalHead("誰出的帖，誰收回去","別人代收，不作數。")+'<div class="clue3">'+[
+    [print3(true,.95,0),"鞋底少一針。昨夜走出去、又走回來的，是這雙鞋。"],["<b>替</b>","她的左手寫滿了這個字，和帳本上的一樣。"],
+    [face3(X),"「我從窗縫看見一雙鞋，還有一截很白的小指。」"],['<b class="st3">生</b>',"帖上那枚圓印，和扳指上刻的字一樣。"]
+  ].map(function(a){return "<div><i>"+a[0]+"</i><p>"+a[1]+"</p></div>"}).join("")+'</div><p class="clueend3">帖是經她的手送出去的。可是，沒有一樣能說她願意。</p><button class="close-btn" id="mClose">放回去</button>');wireClose();
+}
+function wrongRet3(type,who,pre,t){
   var f=S.flags,m=f.miss=f.miss||{};m.ret=(m.ret||0)+1;gong();
   var ls=m.ret%3&&pre||[];   /* 第三次只說方向 */
   if((f.adv||0)<3)f.adv=(f.adv||0)+1;   /* 紙人往前一步，只看畫面 */
   ls=ls.concat(m.ret%3?(pre?[]:type==="order"?w3("不成。"):[[who,"不成。"]]):{order:w3("接人，是一步一步來的。退呢？"),who:c3("紅紙上寫了，哪一步是誰做的。"),two:x3("各寫各的。"),side:c3("紅紙上，新娘是站哪一邊？"),word:w3("剛才那張白紙上，不只一個字。"),seal:w3("誰出的帖，誰收回去。")}[type]);
-  renderCloseupItems();say(ls);
+  renderCloseupItems();if(t)shakeEl('[data-target="'+t+'"]');say(ls);
 }
 function retMount3(box,f){
+  onAct(box,"manual",function(){dropSel1();openDoc("d3manual")});onAct(box,"who",clue3);
   if(f.riteTaken)onAct(box,"rite",function(){dropSel1();openDoc("d3rite")});
   wirePieces(box,function(p,t){
     var r=f.rs||0,k={curtain:0,veil:1,brush:2,door:4,poleL:5,poleR:5,book:6}[t];
@@ -686,25 +711,29 @@ function retMount3(box,f){
       if(S.selected==="newCard")k=3;
       else if(p===J&&r===4)k=4;                       /* 敲轎子哪裡都算敲轎門 */
       else if(p===X&&r===1)k=1;
-      else{if(p&&r===3)say(w3("帖子呢？"));return}                                                  /* [增] */
+      else{if(p&&r===3){shakeEl('[data-target="seat"]');say(w3("帖子呢？"))}return}                                                  /* [增] */
     }
     if(t==="book"&&S.selected!=="ring"){if(p&&r===6)say(w3("要用印。"));else if(p)judgeRet3(6,p,t);return}          /* [增] */
     if(!p){if(k<r)return;say(w3("誰來？"));return}                                                /* [增] */
     judgeRet3(k,p,t);
   });
 }
+/* 轎門上三處震紋，一處接一處停住 */
+function ring3s(){
+  [38,51,64].forEach(function(x,i){setTimeout(function(){if(S&&S.view==="c3ret")$("closeupItems").insertAdjacentHTML("beforeend",ci1('<i class="kn3"></i>',x,52,20,11,"flat3"))},i*330)});
+}
 function judgeRet3(k,who,t){
   var f=S.flags,r=f.rs||0;
   if(k<r)return;
-  if(k>r){wrongRet3("order",who);return}
-  if(k!==6||who!==J){if(WHO3[k].indexOf(who)<0){wrongRet3(k===6?"seal":"who",who);return}}
+  if(k>r){wrongRet3("order",who,null,t);return}
+  if(k!==6||who!==J){if(WHO3[k].indexOf(who)<0){wrongRet3(k===6?"seal":"who",who,null,t);return}}
   if(k===0){f.rs=1;paperSnd();showCloseup("c3ret");renderHotspots();say(tale3("ret1"));return}
   if(k===1){f.rs=2;paperSnd();renderHotspots();say(tale3("ret2"));return}
   if(k===2){f.signer=who;enterCloseup("c3sign");return}
   if(k===3){take("newCard");f.rs=4;paperSnd();renderHotspots();say(tale3("ret4"));return}
   if(k===4){
     f.rs=5;renderHotspots();
-    say(tale3("ret5",{"敲了三下":function(){knock(3)},"也敲了一下":knockHit}));return;
+    say(tale3("ret5",{"敲了三下":function(){knock(3);ring3s()},"也敲了一下":knockHit}));return;
   }
   if(k===5){
     var q=f.pole=f.pole||{},s=t==="poleL"?"L":"R",o=s==="L"?"R":"L";
@@ -713,7 +742,7 @@ function judgeRet3(k,who,t){
     f.rs=6;creakSnd();
     say(tale3("ret6",{"一寸一寸往後退":creakSnd,"鑼聲又響了":gong}),renderHotspots);return;
   }
-  if(who===J){wrongRet3("seal",who,[n2("我剛伸手，帳頁上的墨就縮了一下。")]);return}                  /* [增] */
+  if(who===J){wrongRet3("seal",who,[n2("我剛伸手，帳頁上的墨就縮了一下。")],t);return}                  /* [增] */
   dropSel1();
   say(tale3("ret7",{"門外的鑼聲又響了":gong},0,"放進她右手"),function(){
     blackSay(black3("ret7","seal3",{"放進她右手":{lock:900}},"放進她右手"),function(){f.ringHand=true;S.selected=null;renderInv();swap3("c3seal")});
@@ -742,7 +771,7 @@ function signMount3(box,f){
     if(who!==sideW){fade(p==="no"?"不":"替","side",[n2("字褪掉了。")]);return}
     if(p!==(who===X?"no":"ti")){fade(p==="no"?"不":"替","word",[n2("字褪掉了。")]);return}
     g[who]=true;successSnd();noiseBurst(.25,.08,2400);renderCloseupItems();
-    var ls=tale3(who===X?"signX":"signC");
+    var ls=tale3(who===X?"signX":"signC");if(who===X&&g[C])ls.splice(1,1);   /* 程硯秋已經寫好了，就不說「我等妳」 */
     if(!(g[X]&&g[C])){say(ls);return}
     say(ls.concat(tale3("signOk")),function(){f.rs=3;goBack()});
   });

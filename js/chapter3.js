@@ -55,7 +55,7 @@ DOCS.d3bue={style:"notice",body:["一平一凸，是。","兩凸，不是。","�
 
 /* ---------------- 三級提示與目標句 ---------------- */
 HINTS.c3a=["看哪個腳印最濕。","鞋底的水越走越少。","第一步是櫃檯邊的，最後一步是門檻的。做完再點兩次門檻縫。"];
-HINTS.c3b=["帳頁上有凹痕，拿炭條塗塗看。","「禾」字旁的有兩個人，收帖的是新郎。","顏料桌拿炭條，在帳頁上塗出字痕，再到名冊上選程硯秋。"];
+HINTS.c3b=["帳頁上有凹痕，拿炭條塗塗看。","「禾」在左邊，又是新郎。同一個人，名冊上有，慰問信底下也有。","顏料桌拿炭條，在帳頁上塗出字痕。打開名冊，掀開旁邊的慰問信，兩張紙都選程硯秋。"];
 HINTS.c3c=["手記有一頁寫傘和燈。","兩樣都要塗。先拿碎紙試，哪一種次序兩樣都擋得住。","先塗礬水，掛到線上晾乾，再塗桐油。碎紙試過，在套子上再做一次。"];
 HINTS.c3d=["新娘欄用眼睛看不到，屋裡有一面蓋著的鏡子。","兩個名字是兩個人寫的。牆上和桌上有他們的字。","照鏡後，新郎欄對藥方，新娘欄對嫁妝單子。"];
 HINTS.c3go=["帖子在新郎家裡。","街口往書塾後面走，就是程家。","到程家，照門上紅紙寫的，敲兩下，停一會兒。"];                         /* [增] */
@@ -72,8 +72,13 @@ HINTS.c3key=["留言說了鑰匙在哪裡。","繡坊前間那面線櫃，找青
 HINTS.c3g=["她自己的嫁衣，派工簿有寫。","看哪一邊的襟在上面，再看鴛鴦的眼睛。","中間那件。選繡剪，剪第一顆盤扣。"];
 HINTS.c3h=["看線從哪裡牽到哪裡。","先剪只連著一處的，把連著的那處按住。","左袖按領口，右袖按腰，腰按領口，最後剪領口，按住嘴上的線。"];
 HINTS.c3i=["轎槓上的磨痕和地上的泥印，留著它來接人時的站法。","先照痕跡認出原來的四個人，再斜著對換。","前左高輕、前右高重、後左矮輕、後右矮重，再繫回轎穗，推轎槓。"];
-HINTS.c3j=["掀開油紙，把燈放低。","椅子旁邊那雙鞋，翻過來看鞋底。","掀開油紙，選提燈，放低，從門檻照到椅子前；再選繡鞋，對上左腳那個有月牙印的。"];             /* 依規劃第 10 題拆成前後兩段 */
-HINTS.c3k=["有人看著，筆就不動。","把每一雙眼睛都轉開。最後一雙，在畫面外面。","紙人轉牆、桂花糕給小孩、兩人轉身、同心結給景行、布矇眼，最後把畫面推向牆，聽到擱筆再回頭。"];
+HINTS.c3j=["掀開油紙，把燈放低。","椅子旁邊那雙鞋，翻過來看鞋底。","掀開油紙，選提燈，放低，從門檻照到椅子前；再選繡鞋，兩排腳印都對一個有月牙印的左腳。"];             /* 依規劃第 10 題拆成前後兩段 */
+HINTS.c3k=["筆尖什麼時候抬起來？有人看著的時候。","","紙人轉牆、桂花糕給小孩、兩人轉身、同心結給景行、布矇眼，最後點「轉開視線」，聽到擱筆再回頭。"];
+/* 第二級說出還有誰朝著桌面 */
+function eyesHint3(f){
+  var a=[["tRack","架上的紙人"],["tChild","紙人小孩"],["tCouple","程先生和小滿"],["tJing","我"],["tBlind","挽月自己"]].filter(function(x){return !f[x[0]]}).map(function(x){return x[1]});
+  return a.length?"還朝著桌面的，有"+a.join("、")+"。":"大家都轉開了。剩下的那一雙，在畫面外面。";
+}
 HINTS.c3l=["筆擱下了，紙上還有聲音。","腳印是怎麼看見的，紙也一樣。","選提燈，低低地照那張紙。"];                                                  /* [增] */
 HINTS.c3m=["先問印在哪裡。","在他身上，不在棺木裡。他昨夜用的是誰的身體？","打開供桌上摺好的長衫。"];
 HINTS.c3n=["程先生把迎親的次序帶來了，攤在櫃檯上。","倒過來走，每一步做相反的事。誰出的帖，誰收。","reverse"];
@@ -88,7 +93,7 @@ function current3(f){
   if(f.ringDone){HINTS.c3n[2]=RET_HINT3[Math.min(6,f.rs||0)];return "c3n"}
   if(f.noSeen)return "c3m";
   if(f.wrote)return "c3l";
-  if(f.selfKnown)return "c3k";
+  if(f.selfKnown){HINTS.c3k[1]=eyesHint3(f);return "c3k"}
   if(f.night)return "c3j";
   if(f.freed)return S.scene==="school"&&!f.drawTaken?"c3f":laneHint3(f);   /* 畫是選做的，不叫人回書塾 */
   if(f.found)return "c3h";
@@ -293,7 +298,7 @@ function foot3(){
   if(first)say(tale3("foot"));
 }
 function footView3(f){
-  var h=ci1('<div class="puddle3"></div>',46,86,50,12,"flat3"),sel=f.footSel||{};
+  var h=tg1("pud",46,86,50,12,"櫃檯邊的積水",'<div class="puddle3"></div>'),sel=f.footSel||{};
   FOOT3.forEach(function(p,i){
     var on=f.footOk||f.footLit>i;
     h+=tg1("p"+i,p[0],p[1],11,10.6,"腳印",print3(i%2===0,on?Math.max(.55,p[2]):p[2],i%2?4:-4,(on?"lit3 ":"")+(sel.a===i||sel.b===i?"sel3":"")));
@@ -305,6 +310,7 @@ function footMount3(box,f){
   wirePieces(box,function(p,t){
     dropSel1();
     if(t==="crack"){pullTassel3();return}
+    if(t==="pud"){if(!f.footOk)say([n2("櫃檯邊積著一小灘水，還沒乾。")]);return}                         /* [增] */
     if(f.footOk)return;
     var i=+t.slice(1),sel=f.footSel=f.footSel||{};
     zoom3(print3(i%2===0,Math.max(.25,FOOT3[i][2]),0),"foot","<button class=\"choice-btn paper-strip\" id=\"ftA\">這是第一步</button><button class=\"choice-btn paper-strip\" id=\"ftB\">這是最後一步</button>");
@@ -314,7 +320,7 @@ function footMount3(box,f){
 }
 function judgeFoot3(){
   var f=S.flags,s=f.footSel,a=s.a===0,b=s.b===5;f.footSel={};
-  if(!a||!b){say(miss2("foot",a||b?w3("有一個對了。"):j3("不對。"),j3("鞋底的水，只會越走越少。")),renderCloseupItems);return}
+  if(!a||!b){say(miss2("foot",s.a===5&&s.b===0?j3("快乾的那一步，踩不出這一灘水。"):a||b?w3("有一個對了。"):j3("不對。"),j3("鞋底的水，只會越走越少。")),renderCloseupItems);return}
   S.busy=true;f.footLit=0;
   (function step(){
     if(!S||S.flags!==f)return;
@@ -415,27 +421,38 @@ function roster3(){
     renderHotspots();if(!docRead("d3roster")||(f.told||{}).roster)next();else say(seenT3("roster"),next);
   });
 }
+/* 名冊在上，喜帖在下：兩張紙上點同一個人 */
+function wedUp3(f){return f.lettersUp||docRead("d3wed")}
 function rosterView3(f){
   var h=ci1('<div class="vtext rhead3">望津鎮　時疫病童</div>',92,49,8,44);
   ROSTER3.forEach(function(r,i){
     var x=[86,75.5,65,55,43,32.5,22,12.5][i];x=i<4?84-i*10.4:44-(i-4)*11;
-    h+=tg1("r"+i,x,49,10,44,r[1],'<span class="vtext rname3" style="opacity:'+(r[0]==="cheng"?(f.rosterDone?.42:.62):r[2])+'">'+r[1]+"</span>");
+    h+=tg1("r"+i,x,49,10,44,r[1],'<span class="vtext rname3'+(f.rSel==="r"+i?" rsel3":"")+'" style="opacity:'+(r[0]==="cheng"?(f.rosterDone?.42:.62):r[2])+'">'+r[1]+"</span>");
   });
+  if(f.rubB&&f.rubC)h+=ci1('<div class="frag3"><i>新郎</i><b>禾</b></div>',19,82,20,12.6,"flat3");
+  h+=wedUp3(f)?ci1('<div class="wedslip3"><small>九月廿四日</small></div>',62,82,56,12.6,"flat3")+[C,X].map(function(n,i){return tg1("w"+i,47+i*22,81.4,20,10.4,"喜帖上的"+n,'<span class="wname3'+(f.wSel==="w"+i?" rsel3":"")+'">'+n+"</span>")}).join("")
+    :tg1("letters",62,82,44,12.6,"慰問信底下的紅角",'<svg viewBox="0 0 200 90"><path d="M118 16L190 30L182 78L120 66Z" fill="#a3241f" stroke="#3a0d0a" stroke-width="3"/><path d="M14 20L150 8L160 66L24 82Z" fill="#cfbf95" stroke="#3a2a14" stroke-width="3"/><path d="M22 12L144 4L152 58L30 72Z" fill="#dccda6" stroke="#3a2a14" stroke-width="3"/><path d="M44 24L128 18M46 36L130 30M48 48L110 43" stroke="#3a2a14" stroke-width="3" opacity=".6"/></svg>');
   return h;
 }
 function rosterMount3(box,f){
   wirePieces(box,function(p,t){
     dropSel1();if(f.rosterDone)return;
-    var n=ROSTER3[+t.slice(1)][1];
     if(!f.rubB||!f.rubC){say(w3("還不知道找誰。"));return}
-    if(n!==C){say(miss2("roster",n==="秀英"?j3("不是。"):w3("不是。"),w3("上面寫的是新郎。")));return}
+    if(t==="letters"){
+      f.lettersUp=true;
+      say(tale3("wedFind",{"整疊移開":paperSnd}),function(){openDoc("d3wed",function(){renderCloseupItems();if(!(f.told||{}).wed)say(seenT3("wed"))})});return;
+    }
+    clickSnd();
+    if(t.charAt(0)==="r"){f.rSel=f.rSel===t?null:t;if(f.rSel&&!wedUp3(f)&&!f.wedAsk){f.wedAsk=true;renderCloseupItems();say(w3("同一個人，別的紙上也該有。"));return}}
+    else f.wSel=f.wSel===t?null:t;
+    renderCloseupItems();if(!f.rSel||!f.wSel)return;
+    var n=ROSTER3[+f.rSel.slice(1)][1],w=f.wSel==="w0"?C:X;f.rSel=f.wSel=null;
+    if(n!==C||w!==C){say(miss2("roster",n==="秀英"?j3("「禾」在上頭。帳上的，在左邊。"):n!==C?w3("這兩個，不是同一個人。"):w3("新郎。不是新娘。"),w3("上面寫的是新郎。左邊是「禾」。")),renderCloseupItems);return}
     f.rosterDone=true;f.rubAll=true;f.rub=[];
     if(has("charcoal"))take("charcoal");
     successSnd();renderCloseupItems();renderProgress();
     function rest(){say(tale3("rosterDone"),function(){goBack();updateObjective()})}
-    say(tale3("cheng").concat(docRead("d3wed")?[]:tale3("wedFind",{"整疊移開":paperSnd})),function(){
-      if(docRead("d3wed"))rest();else openDoc("d3wed",rest);
-    });
+    say(tale3("cheng"),rest);
   });
 }
 
@@ -443,7 +460,7 @@ function rosterMount3(box,f){
 function table3(){dropSel1();enterCloseup("c3table");var f=S.flags;if(f.rosterDone&&!f.guardDone&&!f.sleeveCut)cutSleeve3()}
 function cutSleeve3(cb,door){
   var f=S.flags;f.sleeveCut=true;
-  say((door?[n2("我把她帶回櫃檯邊。她坐下來，伸手去拿那只杯子。")]:[]).concat(tale3("sleeve",{"小小的紙套放在桌上":function(){paperSnd();renderHotspots()}})),cb);
+  say((door?[n2("我把她帶回櫃檯邊。濕掉的帳頁，還攤在那裡。")]:[]).concat(tale3("sleeve",{"小小的紙套放在桌上":function(){paperSnd();renderHotspots()}})),cb);
 }
 function jar3(t,c,bowl){
   return bowl?'<svg viewBox="0 0 120 100"><path d="M8 38Q60 14 112 38Q108 88 60 94Q12 88 8 38Z" fill="#4a4a46" stroke="#14100c" stroke-width="4"/><ellipse cx="60" cy="38" rx="50" ry="17" fill="'+c+'" stroke="#14100c" stroke-width="3"/><path d="M42 58H78V84H42Z" fill="#cbb98a" stroke="#3a2a14" stroke-width="2"/><text x="60" y="77" text-anchor="middle" class="jt3" font-size="19">'+t+"</text></svg>"
@@ -467,10 +484,11 @@ function tableView3(f){
   var h="",p=f.pp,q=[["alum","礬水","#d8d8cc",19],["oil","桐油","#a8742c",40],["paste","漿糊","#e6dcc0",61],["cinn","硃砂","#8c1d1b",81]];
   q.forEach(function(a,i){h+=pc1(a[0],jar3(a[1],a[2],i>1),a[3],i>1?25.5:24,17,i>1?9:13,a[1])});
   h+=ci1('<svg viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M4 6Q150 34 296 8" stroke="#a88f5e" stroke-width="3" fill="none"/><circle cx="5" cy="6" r="5" fill="#2a1a0c"/><circle cx="295" cy="8" r="5" fill="#2a1a0c"/></svg>',36,37.6,48,3)+tg1("line",36,42,48,11,"桌邊的線");
-  h+=tg1("mat",46,59,27,15,"桌面")+tg1("bowl",20,70,27,12,"水碗",BOWL3)+tg1("fire",81,62,14,19,"燭火",FLAME3)+tg1("scraps",43,78.5,22,9,"碎紙",'<svg viewBox="0 0 160 80"><path d="M10 50L60 26L92 58L38 74Z" fill="#c7b687" stroke="#4a371b" stroke-width="3"/><path d="M52 34L118 12L132 48L78 62Z" fill="#d8c99c" stroke="#4a371b" stroke-width="3"/><path d="M92 46L150 34L146 66L98 74Z" fill="#b9a675" stroke="#4a371b" stroke-width="3"/></svg>');
-  if(f.sleeveCut&&!f.guardDone&&!(p&&p.k==="sleeve"))h+=tg1("sleeve",67,78,13,10,"紙捲的小套子",paper3({k:"sleeve"}));
+  h+=tg1("mat",46,59,46,15,"桌面")+tg1("bowl",20,70,27,12,"水碗",BOWL3)+tg1("fire",81,62,14,19,"燭火",FLAME3)+tg1("scraps",43,78.5,22,9,"碎紙",'<svg viewBox="0 0 160 80"><path d="M10 50L60 26L92 58L38 74Z" fill="#c7b687" stroke="#4a371b" stroke-width="3"/><path d="M52 34L118 12L132 48L78 62Z" fill="#d8c99c" stroke="#4a371b" stroke-width="3"/><path d="M92 46L150 34L146 66L98 74Z" fill="#b9a675" stroke="#4a371b" stroke-width="3"/></svg>');
+  if(f.sleeveCut&&!f.guardDone&&!(p&&p.k==="sleeve"))h+=tg1("sleeve",67,78,13,10,"紙捲的小套子",paper3(f.slv||{k:"sleeve"}));
+  if(f.tst&&!f.guardDone)h+=ci1(testNote3(f.tst),73.5,44,30,15.5,"flat3");
   if(!f.charGot&&!f.rosterDone)h+=tg1("coal",81,41,16,8,"炭條",artImg("item_charcoal3"));
-  if(p)h+=p.at==="line"?pc1("paper",paper3(p),36,43,15,8.4,"掛著的紙"):pc1("paper",paper3(p),46,59,19,11,p.k==="sleeve"?"紙套子":"碎紙");
+  if(p)h+=p.at==="line"?pc1("paper",paper3(p),36,43,15,8.4,"掛著的紙"):pc1("paper",paper3(p),p.k==="sleeve"?56:36,59,19,11,p.k==="sleeve"?"紙套子":"碎紙");
   return h;
 }
 function tableMount3(box,f){
@@ -483,15 +501,17 @@ function tableMount3(box,f){
     if(!f.sleeveCut||f.guardDone){if(!f.guardDone&&(p||t==="scraps"||t==="bowl"||t==="fire"))say(j3("上紙用的。現在用不到。"));return}
     var q=f.pp;
     if(!p){
-      if(t==="scraps"){f.pp={k:"scrap",a:0,o:false,at:"mat"};paperSnd();renderCloseupItems();return}
-      if(t==="sleeve"){if(!f.scrapTried){say(j3("先拿碎紙試。"));return}f.pp={k:"sleeve",a:0,o:false,at:"mat"};paperSnd();renderCloseupItems();return}
+      if(t==="scraps"){if(q&&q.k==="sleeve"){f.slv=q}f.pp={k:"scrap",a:0,o:false,at:"mat"};paperSnd();renderCloseupItems();return}
+      if(t==="sleeve"){if(!f.scrapTried){say(j3("先拿碎紙試。"));return}f.pp=f.slv||{k:"sleeve",a:0,o:false,at:"mat"};f.slv=null;paperSnd();renderCloseupItems();return}
       return;
     }
     if(p==="paper"){
       if(!q)return;
       if(t==="line"){q.at="line";clickSnd();renderCloseupItems();return}
       if(t==="mat"){q.at="mat";renderCloseupItems();return}
-      if(t==="bowl")water3(q);else if(t==="fire")fire3(q);
+      if(t!=="bowl"&&t!=="fire")return;
+      if(q.k==="sleeve"){keep3(j3("這是要戴在她手上的。試，用碎紙。"));return}                             /* [增] */
+      if(t==="bowl")water3(q);else fire3(q);
       return;
     }
     if(t!=="mat"&&t!=="line")return;
@@ -502,27 +522,36 @@ function tableMount3(box,f){
   if(q&&q.at==="line"&&q.a===1)setTimeout(function(){if(S&&S.flags===f&&f.pp===q&&q.a===1&&q.at==="line"){q.a=2;if(S.view==="c3table"&&!S.busy)renderCloseupItems()}},2000);
 }
 var OILTIP3=function(){return miss2("guard",[],w3("油紙上潑水，水會滾掉。潑別的也一樣。"))};
+/* 套子不拿來冒險：做錯只提醒，紙套留在原樣 */
+function keep3(ls){say(miss2("guard",ls,w3("油紙上潑水，水會滾掉。潑別的也一樣。")))}
+/* 試過的結果記在紙邊：ok 是水、火各擋不擋得住 */
+function test3(q,by,ok){var f=S.flags,t=f.tst=f.tst||{},k=(q.a?"a":"")+(q.o?"o":"")||"n";(t[k]=t[k]||{})[by]=ok?1:2}
+function testNote3(t){
+  return '<div class="tnote3">'+[["n","白紙"],["a","礬水"],["o","桐油"],["ao","先礬後油"]].filter(function(a){return t[a[0]]}).map(function(a){
+    var r=t[a[0]];return "<p>"+a[1]+"<b>"+(r.w?"水"+(r.w===1?"○":"✕"):"")+(r.f?"火"+(r.f===1?"○":"✕"):"")+(r.x?"礬✕":"")+"</b></p>"}).join("")+"</div>";
+}
 /* 演出結果；gone 表示這張紙不能再用了 */
 function result3(q,fx,ls,gone,bad){
-  var f=S.flags;q.fx=fx;if(q.k==="scrap")f.scrapTried=true;renderCloseupItems();
-  if(q.k==="sleeve"&&(gone||bad)){ls=ls.concat(j3("不行。再裁一條。"));gone=true}
+  var f=S.flags;q.fx=fx;f.scrapTried=true;renderCloseupItems();
   if(bad)ls=ls.concat(OILTIP3());
   say(ls,function(){q.fx="";if(gone)f.pp=null;renderCloseupItems()});
 }
 function brush3(m,q){
   var f=S.flags;noiseBurst(.2,.1,1500);
   if(m==="cinn"){say(j3("那是寫字用的。"));return}                                                /* [增] */
-  if(m==="paste"){result3(q,"paste",j3("這個是黏的。"),false,q.k==="sleeve");return}
+  if(m==="paste"){if(q.k==="sleeve")keep3(j3("這個是黏的。"));else result3(q,"paste",j3("這個是黏的。"),false,false);return}
   if(m==="alum"){
-    if(q.o){result3(q,"beads",[n2("礬水聚成一顆一顆，全滾了下來。")],false,true);return}
+    if(q.o){test3(q,"x",0);result3(q,"beads",[n2("礬水聚成一顆一顆，全滾了下來。")],false,true);return}
     if(!q.a){q.a=1;renderCloseupItems()}return;
   }
   if(q.o)return;
+  if(q.k==="sleeve"&&q.a!==2){keep3(q.a?j3("還是濕的。"):j3("先照碎紙試成的次序來。"));return}                /* [增] */
   if(q.a===1){result3(q,"blob",j3("還是濕的。"),true,true);return}
   q.o=true;renderCloseupItems();
   if(q.k==="sleeve"&&q.a===2)guardDone3();
 }
 function water3(q){
+  test3(q,"w",q.o);
   noiseBurst(.25,.12,900);
   if(q.o&&q.a)result3(q,"beads",[n2("水珠滾下去，紙還挺著。")],false,false);
   else if(q.o)result3(q,"beads",[n2("水珠在紙上滾，紙還挺著。")],false,false);
@@ -530,6 +559,7 @@ function water3(q){
 }
 function fire3(q){
   if(q.a===1&&!q.o){say(j3("還是濕的。"));return}
+  test3(q,"f",q.a);
   if(q.o&&q.a)result3(q,"edge",[n2("紙邊微微發黑。沒有捲，也沒有燒起來。")],false,false);
   else if(q.a)result3(q,"char",[n2("紙邊黑了一點，沒有燒起來。")],false,false);
   else{noiseBurst(.5,.3,700);result3(q,"burn",[n2("轟的一下，只剩一點灰。")],true,true)}
