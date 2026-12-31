@@ -19,7 +19,7 @@ item2("lantern5","提燈","老掌櫃走夜路用的提燈，提把被手磨得�
 item2("candy5","喜糖","白小滿送來的喜糖，紅紙包著。","item_wedding_candy","有人一直想吃糖。等事情都過去，再拿給它。");
 item2("slip5","回條","六月廿二的回條，簽收那一格是空的。","item_torn_page","等的是蘇挽月的簽名。要有地方可以寫字。");
 item2("charcoal5","炭條","用到只剩一根指頭長的炭條。","item_charcoal","刻下去的字，用它塗一塗，就拓得下來。");
-item2("hairpin5","藥簪","三片藥草葉子的銀簪，是沈青蘅的。這條街上，只有它不是紙。","item_hairpin","交給真的她。學話的，只會說妳聽過的話。");
+item2("hairpin5","藥簪","三片藥草葉子的銀簪，是沈青蘅的。這條街上，只有它不是紙。","item_hairpin","下葬那天，是我插回她頭上的。");
 function itemHints5(k,f){
   if(k==="roster5"&&f.wallOk)return "契紙的邊上，有八道斷掉的筆畫。靠上去看看。";
   if(k==="roster5"&&f.seven)return "還差最後一個。他的來處，在船上找。";
@@ -68,20 +68,22 @@ HINTS.c5d=["門裡是二十年前，手是現在。","便條寫了誰住哪裡�
 HINTS.c5e=["她每天幾點起來？","木牌寫了幾更，更牌寫了幾點。","把紙鐘撥到兩點整。"];
 HINTS.c5f=["他有一封信，一直沒有人簽收。","四張回條只有一張是真的。看日期、看收件人、看紙。","簽六月廿二、只寫「蘇挽月」、照燈沒有格線的那張。"];
 HINTS.c5go=["路已經長出來了。","長街的盡頭，原本是白的地方。","點長街中段盡頭的路。"];                                                       /* [增] */
-HINTS.c5g=["想想她怎麼打結。","左手先動，右手留到最後。結沒有動的，不是她。","跟、不動、不動、跟、跟。"];
-HINTS.c5h=["船裡不只一個地方有他的名字。","比日子。看刻痕裡面的桐油，再看船尾的木牌。","拿開小衣服，翻過搖籃，鋪上名冊用炭條拓。再讓挽月的手陪他寫。"];
+HINTS.c5g=["想想她怎麼打結。","左手先動，右手留到最後。結沒有動的，不是她。","跟、停、停、跟、跟。改好，再按「往前走」。"];
+HINTS.c5h=["船裡不只一個地方有他的名字。要找最早的。","比日子。看哪個名字在油底下，哪個在油上面。","翻過搖籃，拿炭條點搖籃底的字。"];
+HINTS.c5h2=["筆已經在他手邊了。","他自己寫。只是一個人會抖。","點景行的手，再點挽月的手，順著筆畫描。"];
 HINTS.c5go2=["河退了。","順著大路走。","點河底露出來的那條路。"];                                                                          /* [增] */
 HINTS.c5i=["她們說的話，妳聽過沒有？","學話的，一個字也不會改。別說好。","把藥簪給坐著的那一個。"];
 HINTS.c5i2=["有人在牆的另一邊。","讓娘自己過去。","點沈青蘅，再把她的手沿著紙縫往下拖。"];                                                    /* [增] */
 HINTS.c5j=["用燈照，看哪一層壓在最上面。","最後蓋的先拿掉。誰做的，誰收。","名冊先靠上去。顧長生收印，沈青蘅劃自己的名字，顧長生再劃「見證人」。"];
-HINTS.c5k=["那天為什麼沒有辦成？","日子、退婚書、客人、眼睛。","撕月份牌、收回退婚書、開店門，最後替喜偶點眼睛再叫名字。"];
+HINTS.c5k=["那天為什麼沒有辦成？","日子、退婚書、客人。師傅懷裡有一張紙。","撕月份牌到十月六日。請沈青蘅去找顧長生。開店門。最後請景行點喜偶的眼睛。"];
+HINTS.c5k2=["眼睛亮了，還差名字。","挽月來叫。拜的時候，師傅先。","點蘇挽月，再點顧長生，最後點沈青蘅。"];
 HINTS.c5l0=["天亮了，有人在外面。","敲了兩下。","點店門。"];                                                                                 /* [增] */
 HINTS.c5l=["一步一步來，沒有錯的。","先用空筆走一遍。","研硃砂、空筆、寫名、月份牌翻到十二月六日、翻面、貼上店門。"];
 HINTS.c5m=["有人伸著手。","它一直想要的東西，在身上。","選喜糖，點櫃檯上的紙人小孩。"];                                                       /* [增] */
 function current5(f){
   if(f.stuck)return "c5m";if(f.doorOk)return "c5l";if(f.dawn)return "c5l0";
-  if(f.q10)return "c5k";if(f.wallOk)return "c5j";if(f.pinOk)return "c5i2";if(f.offIn)return "c5i";
-  if(f.meOk)return "c5go2";if(f.pullOk)return "c5h";if(f.roadIn)return "c5g";if(f.seven)return "c5go";
+  if(f.q10)return f.eyes?"c5k2":"c5k";if(f.wallOk)return "c5j";if(f.pinOk)return "c5i2";if(f.offIn)return "c5i";
+  if(f.meOk)return "c5go2";if(f.pullOk)return f.rubOk?"c5h2":"c5h";if(f.roadIn)return "c5g";if(f.seven)return "c5go";
   if(!f.sixOk)return "c5a";if(!f.witOk)return "c5b";if(!f.asked)return "c5b2";if(!f.inOk)return "c5b3";if(!f.noOk)return "c5b4";
   if(!f.q3)return "c5c";
   if(S.scene==="bst"&&!f.q5)return "c5e";
@@ -89,18 +91,22 @@ function current5(f){
   return !f.q4?"c5d":!f.q5?"c5e":"c5f";
 }
 function goal5(f){
-  if(f.stuck)return "";
+  if(f.stuck)return has("candy5")?"它伸著手。":"";
   if(f.doorOk)return "寫一張我們自己的。";
-  if(f.dawn)return "";
-  if(f.q10)return "日子沒有過。缺了什麼，補起來。";
+  if(f.dawn)return "天亮了。去開門。";
+  if(f.bye)return "";
+  if(f.q10)return f.called?"吉時到了。":f.eyes?"還沒有人叫他們的名字。":"日子沒有過。缺了什麼，補起來。";
   if(f.wallOk)return "契是怎麼寫上去的，就怎麼退掉。";
+  if(f.pinOk)return "兩下，是人。牆後面是誰？";
   if(f.offIn)return "兩個人，都是娘的聲音。";
   if(f.meOk)return "八個，都寫了。去接她。";
-  if(f.pullOk)return "別人有門框。他的來處，在哪裡？";
+  if(f.pullOk)return f.rubOk?"這一次，自己寫。":f.tried?"他的名字，最早寫在哪裡？":"名冊只剩最後一行。";
   if(f.seven)return "只剩景行。去渡口，陸家的船。";
   if(f.q3)return "一家一家來。別答應任何一句話。";
-  if(f.street)return "找到他們的門。敲兩下。";
-  if(f.witOk)return "我不能當掌櫃。那誰可以帶我進去？";
+  if(f.street)return "找到他們的門。";
+  if(f.knotOk)return "它要我們答應。我們自己寫。";
+  if(f.asked)return "我不能當掌櫃。那誰可以帶我進去？";
+  if(f.witOk)return "叫他們自己寫。先問他們肯不肯。";
   if(f.sixOk)return "「他們」是誰？帳本裡，有沒有人這樣出來過？";
   return "他藏了六張紙。先看清楚，上面寫了什麼。";
 }
@@ -488,7 +494,7 @@ function knotMount5(box,f){
     threadSnd();rope5(q,{l:1,r:1});
     after3(700,function(){
       f.knotOk=true;S.view="c5no";showCloseup("c5no");renderHotspots();S.history=[];updateBack();
-      say(tale5("knot2"),function(){markPoint("寫「不替」以前");respGo5()});
+      updateObjective();say(tale5("knot2"),function(){markPoint("寫「不替」以前");respGo5()});
     });
   });
 }
@@ -614,7 +620,7 @@ function hand1_5(t,sel){
       paperSnd();$("closeupItems").classList.add("wetr5");after3(800,function(){$("closeupItems").classList.remove("wetr5");
         var m=miss2("h1",0,1);say(m?j2("程先生一整天都在寫黑板。"):j2("放手！").concat(f.pullB?[]:[n2("他一把抽了回來。")]));f.pullB=true});return;
     }
-    f.q3=true;successSnd();showCloseup("c5door");renderCloseupItems();
+    f.q3=true;(f.told=f.told||{}).visit=1;successSnd();showCloseup("c5door");renderCloseupItems();
     say(tale5("d1ok"),function(){lampShow5(1,false,function(){out5();checkSeven5()})});return;
   }
   dropSel1();
@@ -626,6 +632,8 @@ var HAND5={burn:["scene_hand_burn","手背上好幾點舊燙疤。指甲縫是�
 var ROOM5=[["rice","窗戶很高，看下去是別人家的屋頂。地板縫裡卡著幾粒白白的東西。"],["tea","床邊放著三個空碗，疊在一起。窗子外面，就是街口的鐘。"],["smith","牆壁燻得好黑。床邊的水桶裡，泡著一把鐵鉗。"],["tailor","滿地都是碎布，每一塊都剪過，沒有一塊剪成東西。"]];
 ROOM5.forEach(function(r){TALE5["rm_"+r[0]]=["n"+r[1]]});
 TALE5.rmAll=["W床上都有個小小的影子。我不敢看太久。"];
+var swT5=null;
+function swpOff5(f){clearTimeout(swT5);swT5=setTimeout(function(){if(!S||S.flags!==f)return;f.swp=null;Array.prototype.forEach.call(document.querySelectorAll("#closeupItems .sq5.on5"),function(e){e.classList.remove("on5")})},900)}
 function fx5(i){return 19+i*20.5}
 function fourView5(f){
   var a=f.hands=f.hands||["burn","needle","steam","herb"],h=ci1('<div class="dkb5"></div>',50,50,130,130,"flat3");
@@ -645,7 +653,7 @@ function fourMount5(box,f){
     if(p){
       var a=+p.slice(1),b=+t.slice(1),v=f.hands[a];if(t==="mid"||a===b)return;
       f.hands[a]=f.hands[b];f.hands[b]=v;f.swp=[a,b];steps4(4);renderCloseupItems();
-      setTimeout(function(){if(S&&S.flags===f)f.swp=null},900);
+      swpOff5(f);
       if(!f.swapped){f.swapped=true;say(lines("石頭（門後）",["借過。"]))}return;
     }
     var i=+t.slice(1),k=t.charAt(0);
@@ -655,7 +663,14 @@ function fourMount5(box,f){
 }
 function giveFour5(){
   var f=S.flags;
-  if(f.hands.join()!=="herb,steam,burn,needle"){paperSnd();tight4();shakeEl('[data-target="mid"]');say(miss2("four",w2("有人坐錯了。"),w2("房間是二十年前的。手，是現在的。")));return}
+  if(f.hands.join()!=="herb,steam,burn,needle"){
+    paperSnd();tight4();shakeEl('[data-target="mid"]');
+    var ls=miss2("four",w2("有人坐錯了。"),w2("房間是二十年前的。手，是現在的。")),c=f.miss.four,g=["herb","steam","burn","needle"],i,j;
+    /* 第六次起，每錯三次，有一個人自己換到對的門 */
+    if(c>=6&&c%3===0){i=0;while(f.hands[i]===g[i])i++;j=f.hands.indexOf(g[i]);f.hands[j]=f.hands[i];f.hands[i]=g[i];f.swp=[i,j];steps4(4);renderCloseupItems();swpOff5(f);
+      ls=lines(["阿滿","桂花","石頭","秀英"][i]+"（門後）",[["米味從那邊來的。我換過去。","我摸到三個碗。這間是我的。","有鐵味。我坐那邊。","碎布在那邊。……是我家。"][i]])}
+    say(ls);return;
+  }
   f.q4=true;successSnd();
   say(tale5("fourOk",{"門框震了一下":knockHit}),function(){lampShow5(written5(f),false,function(){out5();checkSeven5()})});
 }
@@ -699,28 +714,40 @@ function bagMount5(box,f){
 var SLIP5=[["甲","六月廿二","蘇挽月","淡紅的直行格線浮出來。"],["乙","六月廿二","掌櫃　蘇挽月","沒有格線。「掌櫃」兩個字的墨還亮著。"],["丙","十一月三日","蘇挽月","沒有格線。日期是十一月三日。"],["丁","六月廿二","蘇挽月","沒有格線。日期六月廿二，收件人蘇挽月。"]];
 var SORD5=[2,0,3,1];
 function slipCard5(i,lit,big){var s=SLIP5[i];return '<div class="slp5'+(big?" big5s":"")+(lit?" lit5":"")+(lit&&i===0?" gr5":"")+(lit&&i===1?" wt5":"")+'"><b>回條</b><span>'+s[1]+"</span><span>收件人　<u>"+s[2]+"</u></span><span>簽收　□</span></div>"}
+var newBall5=-1;   /* 剛縮起來的那一張 */
 function tableView5(f){
-  return SORD5.map(function(i,n){return tg1("s"+i,[42.5,75,31,66][n],[46,48,65,68][n],32,18,"回條，"+SLIP5[i][1]+"，收件人"+SLIP5[i][2],slipCard5(i))}).join("");
+  var L=!!f.tabL,g=f.gone6||[];
+  return SORD5.map(function(i,n){var x=[42.5,75,31,66][n],y=[46,48,65,68][n];if(g.indexOf(i)>=0)return ci1('<i class="ball5'+(newBall5===i?" new5":"")+'"></i>',x,y,10,6,"flat3");
+    return tg1("s"+i,x,y,32,18,"回條，"+SLIP5[i][1]+"，收件人"+SLIP5[i][2]+(L?"。"+SLIP5[i][3]:""),slipCard5(i,L))}).join("")+(L?ci1(artImg("item_lantern"),17,38,17,13,"flat3"):"")+benchBtn("lamp",L?"把燈拿開":"提燈照著",50,84);
 }
 function tableMount5(box,f){
+  function lampT(){f.tabL=!f.tabL;creakSnd();renderCloseupItems()}
+  onAct(box,"lamp",function(){dropSel1();lampT()});
   wirePieces(box,function(p,t){
-    dropSel1();if(f.q6)return;var i=+t.slice(1);
+    var sel=S.selected;dropSel1();if(f.q6)return;if(sel==="lantern5"){if(!f.tabL)lampT();return}
+    var i=+t.slice(1);
     function card(lit){
-      zoom3(slipCard5(i,lit,true),"slipz5",'<div class="row4">'+(lit?'<p class="cap5">'+SLIP5[i][3]+"</p>":'<button class="choice-btn" id="sLamp">用提燈照</button>')+'<button class="choice-btn paper-strip" id="sSign">在這張簽名</button></div>');
-      if($("sLamp"))$("sLamp").addEventListener("click",function(){clickSnd();creakSnd();closeModal();card(true)});
+      zoom3(slipCard5(i,lit,true),"slipz5",'<div class="row4">'+(lit?'<p class="cap5">'+SLIP5[i][3]+"</p>":"")+'<button class="choice-btn paper-strip" id="sSign">在這張簽名</button></div>');
       $("sSign").addEventListener("click",function(){clickSnd();closeModal();sign6(i)});
     }
-    card(false);
+    card(!!f.tabL);
   });
   function sign6(i){
     if(i!==3){
-      box.classList.add("crawl5");noiseBurst(.6,.14,1500);after3(1200,function(){box.classList.remove("crawl5");say(miss2("slip",j2("不是這張。"),j2("紙要對，日子要對，名字也要對。")))});return;
+      box.classList.add("crawl5");noiseBurst(.6,.14,1500);after3(1200,function(){box.classList.remove("crawl5");
+        var ls=miss2("slip",j2("不是這張。"),j2("紙要對，日子要對，名字也要對。")),c=f.miss.slip,g=f.gone6=f.gone6||[],x;
+        /* 第六次起，每錯三次，有一張假的縮成紙團 */
+        if(c>=6&&c%3===0){x=[0,1,2].filter(function(k){return g.indexOf(k)<0});if(x.length>1){g.push(x[0]);paperSnd();newBall5=x[0];renderCloseupItems();newBall5=-1}}
+        say(ls)});return;
     }
-    f.q6=true;successSnd();S.view="c5di";S.history=[{scene:"bst",view:null},{scene:"bmid",view:null}];showCloseup("c5di");renderHotspots();autosave(true);
+    f.q6=true;successSnd();S.view="c5di";S.history=[{scene:"bst",view:null},{scene:"bmid",view:null}];showCloseup("c5di");renderHotspots();autosave(true);diEnd5();
+  }
+}
+function diEnd5(){
+    var f=S.flags;
     say(tale5("diOk",{"我把回條從門底下":paperSnd,"腳步聲走遠了":function(){steps4(4,true)},"外面傳來很急的跑步聲":function(){steps4(7);setTimeout(function(){noiseBurst(.4,.3,1500);tone(1800,.5,"sine",.06,1700)},2200)},"敲得又輕又規矩":two5,"他寫得一筆一筆":function(){$("closeupItems").insertAdjacentHTML("beforeend",ci1(artImg("scene_hand_ink"),50,44,40,36,"flat3"))}}),function(){
       lampShow5(written5(f),false,function(){out5();checkSeven5()});
     });
-  }
 }
 
 /* ================= 紙藥鋪 ================= */
