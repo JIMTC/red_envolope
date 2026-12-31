@@ -329,7 +329,7 @@ function hsYard(f){
   hs1(21,42,"晾紙架",tell1("yardRack"),42,27);
   hs1(42.5,43,"內房門",innerDoorCh1,17,33);
   hs1(77.5,48,"神龕",shrineTalkCh1,35,37);
-  if(!f.bambooJoined)hs1(69.5,73.5,"石桌",stoneTable,33,15);
+  if(!f.bambooJoined)hs1(65.2,73.5,"石桌",stoneTable,24.4,15);
   if(!f.wellDone)hs1(22,83.4,"水井",wellPuzzle,41,14);
   if(!f.shrineKeyTaken)hs1(55,85,"活板門",function(){enterCloseup("trap")},20,10);
   if(!f.bambooTaken)hs1(86,72.5,"竹籃",basketPuzzle,15,29);
@@ -513,7 +513,7 @@ function clockMechanism(){
   setTimeout(doorOpenSnd,1150);
   setTimeout(function(){noiseBurst(.3,.2,700);tone(110,.4,"triangle",.14,70)},2100);
   setTimeout(function(){
-    S.busy=false;
+    S.busy=false;ambScene();
     say(tale1("clockDone"),
       function(){goBack();renderHotspots();updateObjective()});
   },2900);
@@ -624,10 +624,10 @@ function standSeat(){
     takeIntoInventory("candleLit",1,50,40,function(){say(j1("別走太快。"))});return;
   }
   if(!f.candlePlaced){
-    if(sel==="candle"){take("candle");f.candlePlaced=true;noiseBurst(.06,.14,1200);renderHotspots();say(j1("立得住。這裡背風。"));return}   /* [增] */
+    if(sel==="candle"){placeItem("candle",50,45.6,26,function(){smp("thud",.3,1.25)||noiseBurst(.06,.14,1200)},function(){take("candle");f.candlePlaced=true;renderHotspots();say(j1("立得住。這裡背風。"))});return}   /* [增] */
     say(j1(sel==="matches"?"沒有燭，光擦火沒有用。":sel?"放不上去。":"空的燭座，留著一圈舊蠟。"));return;       /* [增] */
   }
-  if(sel==="matches"){take("matches");f.matchesOut=true;f.matchLit=false;paperSnd();renderHotspots();return}
+  if(sel==="matches"){placeItem("matches",25,76,26,function(){smp("wood2",.2,1.4)||paperSnd()},function(){take("matches");f.matchesOut=true;f.matchLit=false;renderHotspots()});return}
   say(j1(sel?"這個點不著。":"燭立好了。差一點火。"));                                                    /* [增] */
 }
 /* 香和閣樓都用過了，燭也燒完 */
@@ -780,8 +780,13 @@ function doubleFace(){
   dropSel1();
   f.sawFace=true;
   if(!f.sawCuff||!f.sawHair){say(j1("先看清楚它是誰。"+(f.sawCuff?"頸後還沒看。":f.sawHair?"袖口還沒看。":"袖口、頸後，都還沒看。")));return}
-  take("paperFace");f.facePut=true;paperSnd();
-  say(tale1("put"),function(){
+  /* 閉著眼睛按上去：先說話，再動手，睜眼才看清楚 */
+  say(tale1("put",null,0,1),function(){placeItem("paperFace",49,29,30,function(){smp("cloth",.35,.9)||paperSnd()},putFace1,true)});
+}
+function putFace1(){
+  var f=S.flags;
+  take("paperFace");f.facePut=true;
+  say(tale1("put",null,1),function(){
     S.busy=true;showCloseup("double");renderHotspots();tone(92,2.2,"sine",.12,70);
     setTimeout(function(){
       S.busy=false;renderProgress();
@@ -828,7 +833,7 @@ function layPole(){
   var f=S.flags,sel=S.selected;
   if(f.poleOut)return;dropSel1();
   if(sel!=="bambooShort"){say(j1(sel==="rope"?"先把竹竿放上來。":"桌面是空的。竹竿放上來才好接。"));return}    /* [增] */
-  take("bambooShort");f.poleOut=true;f.joinSeen=true;noiseBurst(.09,.2,900);renderHotspots();
+  placeItem("bambooShort",50,58,44,function(){smp("wood",.45,.8)||noiseBurst(.09,.2,900)},function(){take("bambooShort");f.poleOut=true;f.joinSeen=true;renderHotspots()});
 }
 /* 大場景石桌上的縮小版 */
 function poleSet(f){
@@ -837,7 +842,7 @@ function poleSet(f){
 }
 function wraps(n){var h="";for(var i=0;i<n;i++)h+=ci1(artImg("scene_rope_wrap"),45+i*5,53.1,6,9,"fill");return h}
 function joinView(f){
-  if(!f.poleOut)return "";
+  if(!f.poleOut||f.bambooJoined)return "";
   var h=ci1(artImg("scene_pole_a"),36,52,52,6),w=f.joinWrap||0;
   if(f.joinOver)h+=ci1(artImg("scene_pole_b"),64,54,52,6);
   else h+=tg1("seat",60,52,58,13,"竹竿的斷口")+pc1("poleB",artImg("scene_pole_b"),62,70,52,6,"另一截竹竿","glow");
@@ -848,27 +853,28 @@ function joinView(f){
   else if(f.ropeOut)h+=pc1("rope",itemIcon("rope"),25,63,24,14,"麻繩","glow");
   return h;
 }
+function ropeSnd1(){smp(Math.random()<.5?"rope":"rope2",.45)||paperSnd()}
 function joinMount(box,f){
   if(!f.poleOut||f.joinTight)return;
   /* 空的桌面：選著麻繩點哪裡都能先放下 */
   var pad=document.createElement("button");pad.className="bt slabpad";pad.setAttribute("aria-label","石桌桌面");
   pad.addEventListener("click",function(){if(!S||S.busy)return;audio();clickSnd();if(S.selected==="rope")dropRope()});
   box.insertBefore(pad,box.firstChild);
-  function dropRope(){take("rope");f.ropeOut=true;noiseBurst(.1,.14,700);renderCloseupItems()}
+  function dropRope(){take("rope");f.ropeOut=true;smp("rope",.45)||noiseBurst(.1,.14,700);renderCloseupItems()}
   wirePieces(box,function(p,t){
     if(!p&&S.selected==="rope"){dropRope();p="rope"}
     else if(!p&&S.selected){dropSel1();say(j1("這個綁不住。"));return}                                    /* [增] */
-    if(p==="poleB"){f.joinOver=true;noiseBurst(.07,.22,1300);tone(420,.2,"triangle",.1);renderCloseupItems();return}
+    if(p==="poleB"){f.joinOver=true;smp("wood",.5)||(noiseBurst(.07,.22,1300),tone(420,.2,"triangle",.1));renderCloseupItems();return}
     if(p==="rope"){
       if(!f.joinOver){failSnd();noiseBurst(.2,.14,800);say(j1("繩子滑開了。兩截竹竿還沒碰在一起。","師傅說，扎紙先扎骨。骨不正，紙再好也站不穩。"));return}
-      f.joinWrap=1;f.ropeOut=false;paperSnd();renderCloseupItems();return;
+      f.joinWrap=1;f.ropeOut=false;ropeSnd1();renderCloseupItems();return;
     }
     if(t==="tail"){
       if((f.joinWrap||0)<3){failSnd();say(j1("還鬆著。多繞幾圈再拉。"));return}                             /* [增] */
-      f.joinTight=true;crackSnd();successSnd();renderHotspots();return;
+      f.joinTight=true;smp("rope2",.6,.85)||crackSnd();successSnd();renderHotspots();return;
     }
     if(t==="joint"&&f.joinWrap){
-      if(f.joinWrap<3){f.joinWrap++;paperSnd();renderCloseupItems()}
+      if(f.joinWrap<3){f.joinWrap++;ropeSnd1();renderCloseupItems()}
       else say(j1("夠了。拉緊它。"));                                                                      /* [增] */
       return;
     }
@@ -966,7 +972,7 @@ function trapPuzzle(){
     }).join("");
     S.busy=true;
     slots.forEach(function(_,i){
-      setTimeout(function(){noiseBurst(.08,.28,2400);tone(1320-i*160,.12,"triangle",.09)},620+i*280);
+      setTimeout(function(){smp("coin",.45,1.06-i*.06)||(noiseBurst(.08,.28,2400),tone(1320-i*160,.12,"triangle",.09))},620+i*280);
     });
     setTimeout(function(){
       anim.innerHTML="";S.busy=false;successSnd();noiseBurst(.3,.25,700);
@@ -1054,7 +1060,7 @@ function innerLockPuzzle(){
 function boxStep(){
   var f=S.flags;dropSel1();
   if(!f.boxOut){f.boxOut=true;drawerSnd();renderHotspots();say(tale1("box"));return}      /* [增] */
-  f.boxOpen=true;noiseBurst(.12,.2,800);showCloseup("underbed");renderHotspots();say(j1("沒有上鎖。裡面是信。"));   /* [增] */
+  f.boxOpen=true;smp("hinge",.4)||noiseBurst(.12,.2,800);showCloseup("underbed");renderHotspots();say(j1("沒有上鎖。裡面是信。"));   /* [增] */
 }
 function brideFigureTalk(){
   var f=S.flags,tail=[];
@@ -1228,7 +1234,7 @@ function shrinePuzzle(){
     S.selected=null;renderInv();
     var anim=$("useAnim");
     anim.innerHTML='<div class="anim-hand-item" style="left:44%;top:66%;width:20%">'+SCENE_ITEM_ART.invitation+"</div>";
-    S.busy=true;noiseBurst(.25,.1,1200);
+    S.busy=true;setTimeout(paperSnd,recOn()?650:0);
     setTimeout(function(){
       anim.innerHTML="";S.busy=false;
       take("invitation");f.invitationIn=true;renderHotspots();

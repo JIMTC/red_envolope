@@ -158,7 +158,7 @@ function buildShop(){
     grid.appendChild(b);
   });
 }
-$("coinPill").addEventListener("click",function(){audio();clickSnd();renderGold();$("shopScreen").hidden=false});
+$("coinPill").addEventListener("click",function(){if(S&&S.busy)return;audio();clickSnd();renderGold();$("shopScreen").hidden=false});
 $("shopClose").addEventListener("click",function(){
   clickSnd();$("shopScreen").hidden=true;
   /* a hint window may be waiting under the shop — refresh its balance */
@@ -448,7 +448,7 @@ var CLOSEUPS={
 function setSceneBg(){
   var sc=SCENES[S.scene],src=chap().bg?chap().bg(S.scene,S.flags):null;
   sceneEl.style.backgroundImage="url('"+(src||sc.img)+"')";
-  setTint();
+  setTint();ambScene();
 }
 /* 時段色調與目前視角（對話框邊色）都掛在 phone 上 */
 function setTint(){
@@ -644,9 +644,18 @@ function playKeyAnimation(item,kx,ky,cb){
   el.style.transformOrigin=(art.tipX*100)+"% "+(art.tipY*100)+"%";
   anim.innerHTML="";anim.appendChild(el);
   S.busy=true;
-  setTimeout(function(){noiseBurst(.07,.22,2600);tone(1180,.09,"triangle",.07)},1150);
-  setTimeout(function(){noiseBurst(.09,.3,1800);tone(760,.14,"triangle",.1);tone(196,.3,"triangle",.12,150)},1720);
+  setTimeout(function(){smp("metal",.35)||(noiseBurst(.07,.22,2600),tone(1180,.09,"triangle",.07))},1150);
+  setTimeout(function(){if(smp("lock",.6)||smp("latch",.6))return;noiseBurst(.09,.3,1800);tone(760,.14,"triangle",.1);tone(196,.3,"triangle",.12,150)},1720);
   setTimeout(function(){anim.innerHTML="";S.busy=false;if(cb)cb()},2420);
+}
+/* 用道具：從手邊移到目標，碰到的那一刻才出聲、才改變（第一章）。x、y 是圖片座標，w 是寬度 %。
+   道具要等 cb 才扣，演到一半重新整理就回到還沒放的樣子 */
+function placeItem(item,x,y,w,snd,cb,keep){   /* keep：放好以後留在畫面上，等下次換近照才收 */
+  if(S.busy)return;
+  var p=picPos(x,y),s=S;$("useAnim").innerHTML='<div class="place1" style="left:'+p.x+"%;top:"+p.y+"%;width:"+w+'%">'+itemIcon(item)+"</div>";
+  S.busy=true;
+  setTimeout(function(){if(S===s&&snd)snd()},560);
+  setTimeout(function(){if(!keep||S!==s)$("useAnim").innerHTML="";if(S!==s)return;S.busy=false;cb()},700);
 }
 function playUseAnimation(html,cls,dur,cb){
   var anim=$("useAnim");
@@ -659,19 +668,22 @@ function flyToInventory(item,fromX,fromY,cb){
   var ph=$("phone"),W=ph.clientWidth,H=ph.clientHeight;
   var el=document.createElement("div");
   el.className="fly-item";
-  el.innerHTML=itemIcon(item);
+  var kind=recOn()?KIND1[item]||"soft":"",lag=kind?340:0;
+  el.innerHTML=kind?'<div class="grab grab-'+kind+'">'+itemIcon(item)+"</div>":itemIcon(item);
+  if(kind)grabSnd(kind);
   el.style.left=(fromX/100*W-32)+"px";
   el.style.top=(fromY/100*H-32)+"px";
   ph.appendChild(el);
-  S.busy=true;
-  requestAnimationFrame(function(){requestAnimationFrame(function(){
+  var s=S;S.busy=true;
+  function go(){
     el.style.transform="translate("+(W*0.16-fromX/100*W)+"px,"+(H-52-fromY/100*H)+"px) scale(.55)";
     el.style.opacity=".85";
-  })});
+  }
+  if(lag)setTimeout(go,lag);else requestAnimationFrame(function(){requestAnimationFrame(go)});
   setTimeout(function(){
-    el.remove();S.busy=false;
-    if(cb)cb();
-  },720);
+    el.remove();if(S!==s)return;   /* 途中回標題或換章 */
+    S.busy=false;if(cb)cb();
+  },720+lag);
 }
 /* every pickup: the item flies into the inventory, the item window
    pops over the scene, and the pickup dialogue (cb) only runs after
