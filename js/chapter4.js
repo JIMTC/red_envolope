@@ -25,7 +25,7 @@ item2("kid4","紙人小孩","穿著程硯秋的小汗衫，和他一樣高。臉
 item2("lantern4","提燈","老掌櫃走夜路用的提燈，提把被手磨得發亮。","item_lantern","燈提低，不照人臉。夜路的規矩，寫在手記裡。");
 item2("key4","小鑰匙","只有指甲那麼長的小鑰匙，還留著手心的溫度。","item_small_key","鎖孔只有米粒那麼大的，是哪一格？");
 item2("ring4","銅扳指","歷代掌櫃傳下來的印，刻著一個「生」字。","item_ring","契成，掌櫃用印。");
-item2("page4","帳本缺頁","從帳本撕下來的一頁，一邊是毛邊。","item_torn_page","再讀一次。念過的，和寫著的，一樣嗎？",{doc:"d4page"});
+item2("page4","帳本缺頁","從帳本撕下來的一頁，一邊是毛邊。","item_torn_page","再讀一次。念過的，和寫著的，一樣嗎？",{doc:"d4page",open:function(){if(S.flags.qing9&&!S.flags.omitOk)omit4();else openDoc("d4page")}});
 item2("card4","喜帖","顧長生和沈青蘅的喜帖。背面，寫著另一張契。","item_couple_card","放在名冊旁邊，墨會變。放到門檻外呢？",{red:true,doc:"d4card"});
 ITEM_FILES.ring4="item_ring";
 function itemHints4(k,f){
@@ -68,7 +68,9 @@ DOCS.d4rxc={style:"bill",title:"沈家藥鋪"};
 Object.defineProperty(DOCS.d4rxc,"body",{get:function(){var a=[hw3("q","程硯秋")+"　兩歲","柴胡　鉤藤　麥冬　各一錢","退熱、鎮驚、護心，按次序下。"];if(S.flags.shirtOff)a.push("{夜裡若不哭了，不是好了。立刻來敲門，幾更都行。}");return a.concat(["","民國三年九月",">"+hw3("q","青蘅")])}});
 DOCS.d4kid={style:"manual",title:"老掌櫃的手記　替病",body:["紙人替病，只替一夜。天亮就燒。","身長與病人齊。差一寸，病認錯門。","病人貼身的汗衫，借它認路。","{病可以借它，命不可以借它。}","髮是命，臉是命，名字也是命。沾一樣，它就不肯還。","眼睛不點。","","~（頁邊，另一種墨）宣統二年，我多給了一樣。"]};
 DOCS.d4road={style:"manual",title:"老掌櫃的手記　走夜路",body:["燈提低，不照人臉。","門敲兩下是人。敲三下的，{不許應，不許開。}","學話的，沒有自己的話。{只會學你們自己聽過的，一字不改，連聲氣也一樣。}","人在屋裡，會說屋裡的事。","遇上了，東西放門檻，退三步，不答話。它收了東西，就得放人。"]};
-DOCS.d4page={style:"manual",title:"借　壽",body:["借者以己之壽，抵他人之命。","{救一人，折兩年半。}","滿期身故。頭七夜，由徒弟一名，拜堂抵還。","","買路錢三文，方得神龕之鑰。敬天地人三香，方開喜房之門。","堂上要有兩人。一人不到，所救之人，照數收回。","不可強拉。自願來拜，方可作數。","借者親還，須有身。","","見證者，簽名作保。身故以後，魂留帳中，直到下一任掌櫃<b>親口應承</b>，接帳。","","立契用舊紙。紙上須先有借者之名，臨時添寫，不作數。{證者亦同。}","隔紙照名，覆其舊跡。","","契成，掌櫃用印，親口應承。帳就在他手上。"]};
+DOCS.d4page={style:"manual",title:"借　壽",body:["借者以己之壽，抵他人之命。","{救一人，折兩年半。}","滿期身故。頭七夜，由徒弟一名，拜堂抵還。","","買路錢三文，方得神龕之鑰。敬天地人三香，方開喜房之門。","堂上要有兩人。一人不到，所救之人，照數收回。","不可強拉。自願來拜，方可作數。","借者親還，須有身。","","見證者，簽名作保。身故以後，魂留帳中，直到下一任掌櫃<b>親口應承</b>，接帳。","","立契用舊紙。紙上須先有借者之名，臨時添寫，不作數。證者亦同。","隔紙照名，覆其舊跡。","","契成，掌櫃用印，親口應承。帳就在他手上。"]};
+/* 少念的四個字：題 9 找到以前，從哪裡讀都不變紅 */
+(function(b){Object.defineProperty(DOCS.d4page,"body",{get:function(){return S&&S.flags.omitOk?b.map(function(t){return t.replace("證者亦同。","{證者亦同。}")}):b}})})(DOCS.d4page.body);
 var ACC4=[["光緒三年","借 周德","證 周李氏，其妻","救三人","收回"],["光緒十一年","借 顧守義","證 何阿蓮，鄰","救二人","俱存"],["光緒二十年","借 陳福","證 陳祿，其弟，同灶","救四人","收回"],["光緒卅一年","借 方大","證 方二，其弟，已分家","救一人","俱存"],["宣統二年","借 吳錦","證 白玉枝，未過門","救二人","俱存"],["隔年正月","白玉枝過門","","二人","收回"]];
 DOCS.d4acc={style:"manual",title:"歷　代　帳"};
 Object.defineProperty(DOCS.d4acc,"body",{get:function(){
@@ -77,7 +79,7 @@ Object.defineProperty(DOCS.d4acc,"body",{get:function(){
 DOCS.d4cover={style:"manual",body:["~（封面內側）","帳前不寫虛言。","{說了因，就有人追。定了期，就有人等。}"]};
 
 /* ---------------- 三級提示與目標句 ---------------- */
-HINTS.c4a=["喜帖還攤在桌上。","把它斜過來看看，再放下。","點桌上的喜帖，看完按左上角離開。"];                                    /* [增] */
+HINTS.c4a=["喜帖還攤在桌上。","把它斜過來看看，再放下。","點桌上的喜帖，把帖子斜過來。"];                                    /* [增] */
 HINTS.c4b=["抽屜被人倒錯了，看藥，別看字。","三味藥都在旁邊那一格。小孩用大人的一半。","前胡格的柴胡、單鉤格的鉤藤、天冬格的麥冬，各一錢，依序下鍋。"];
 HINTS.c4c=["後院的脈案，寫了哭和不哭。","求得最急的，還有力氣。","陸家的船、北巷底、打鐵鋪。"];
 HINTS.c4go=["她畫的路，貼在門邊。","點門邊的街圖。","點街圖上的渡口。"];                                                                /* [增] */
@@ -90,10 +92,13 @@ HINTS.c4light=["外面沒有月亮。","老掌櫃走夜路，都帶著一樣東�
 HINTS.c4g=["門裡的話，你有沒有聽過？","真的人，會說屋裡的事。","阿滿、石頭交到手裡；秀英、阿桃放門檻，退三步，不答話。"];
 HINTS.c4h=["他手裡握著東西。","他不是要東西。「接了，就別放。」","把顧長生的手拖過去，按住不放。"];
 HINTS.c4h2=["鑰匙很小。","鎖孔也很小的，在櫃檯。","選小鑰匙，點櫃檯的暗屜，再拿扳指盒。"];                                                 /* [增] */
-HINTS.c4i=["缺頁寫了救一個人要幾年。","八個人。紙上要先有借的人的名字。","用喜帖背面，二十年，寫在「顧長生」的影子上。"];
-HINTS.c4j=["把缺頁再讀一次。她念過的，少了四個字。","見證人的名字，要先在紙上。","寫「沈青蘅」，落在影子上。"];
+HINTS.c4i=["不是每一張紙都能立契。","紙上要先有借的人的名字。","打開抽屜，用喜帖的背面。"];
+HINTS.c4i2=["名冊上的每一個，都要算。","還沒算到的，旁邊沒有記號。","八個名字各點一次，再按「就這個數」。"];
+HINTS.c4i3=["契要寫在哪裡，缺頁也說了。","隔紙照名。燈要在紙的後面。","研好硃砂，把燈移到喜帖後面，寫在「顧長生」的影子上。"];
+HINTS.c4omit=["把缺頁和我剛才念的，一句一句對。","燈花響的時候，我念到哪裡？","「不作數」後面那四個字，「證者亦同」。"];
+HINTS.c4j=["見證人的名字，要先在紙上。","把燈移到喜帖後面。","寫在「沈青蘅」的影子上。"];
 HINTS.c4seal=["契還少一樣東西。","缺頁寫了，契成，掌櫃用印。","點長桌上的喜帖，選銅扳指，按在契上。"];                                      /* [增] */
-HINTS.c4k=["先看誰剩的筆畫最少，最晚能等到第幾盞。","她的手可以代替旁邊的燈。第八盞的燈座有七道槽。","圍住程硯秋先點，接著阿桃、石頭，再點其他四盞；從七盞各取一絲給第八盞。"];
+HINTS.c4k=["先看誰剩的筆畫最少，最晚能等到第幾盞。","她的手可以代替旁邊的燈。第八盞的燈座有七道槽。","圍住程硯秋先點，接著阿桃、石頭，再點其他四盞；再點第八盞，七盞各點一下，各取一絲給它。"];
 HINTS.c4ros=["八盞都亮了。名冊呢？","翻開名冊看看。","點長桌上的名冊。"];                                                                  /* [增] */
 HINTS.c4card=["喜帖還收在抽屜裡。","就是十三那天，他收起來的那一格。","點櫃檯放喜帖的抽屜。"];                                             /* [增] */
 HINTS.c4l=["歷代帳裡，有一對人的結果變了。","看白玉枝過門前和過門後。","點「過門」那一行，再把喜帖和聘禮拿出門檻。"];
@@ -106,21 +111,26 @@ function current4(f){
   if(!f.boatIn)return "c4go";if(!f.drank)return "c4d";if(!f.chengIn)return "c4go2";
   if(!f.kidOk)return "c4e";if(!f.kidSet)return "c4e2";if(!f.d15)return "c4f";
   if(!f.alleyIn)return "c4light";if(!f.d16)return "c4g";
-  if(!f.keyGot)return "c4h";if(!f.pageGot)return "c4h2";if(!f.wroteG)return "c4i";if(!f.signed)return "c4j";
+  if(!f.keyGot)return "c4h";if(!f.pageGot)return "c4h2";if(!f.wroteG)return !f.cardOn?"c4i":f.yearOk?"c4i3":"c4i2";if(!f.signed)return f.omitOk?"c4j":"c4omit";
   if(!f.sealed)return "c4seal";if(!f.eightOk)return "c4k";if(!f.d19)return "c4ros";
   if(!f.cardOut)return "c4card";if(!f.houseOk)return "c4l";return "c4m";
 }
 function goal4(f){
-  if(f.now||f.cutOn)return "";
+  if(f.now)return "燈，斜著照。";
+  if(f.cutOn)return "這一行，不能讓她看見。";
   if(f.houseOk)return "讓他不追來。";
   if(f.d19)return f.cardOut?"喜帖一拿出來，墨就淡了。為什麼？":"還有十七天。";                                                           /* [增]：拿出喜帖以前 */
+  if(f.eightOk)return "名冊呢？";
   if(f.court)return "八盞燈。一盞都不能少。";
   if(f.qing9)return "有四個字，我沒念給他聽。";
   if(f.pageGot)return "契，要寫在哪張紙上？";
+  if(f.keyGot)return "這麼小的鑰匙。店裡哪個鎖孔也這麼小？";
   if(f.d16)return "下一頁是我爹撕的。他會放在哪？";
   if(f.d15)return "最後四份藥，今夜送完。";
   if(f.kidSet)return "太安靜了。";
+  if(f.kidOk)return "讓它坐到硯秋旁邊。";
   if(f.drank)return "硯秋還在燒。替他拖一夜。";
+  if(f.adultGot)return "這一碗，是大人的。";
   if(f.fed)return "藥在手上，孩子卻喝不下。";
   if(f.herbOk)return "今天只剩三份。先給誰？";
   if(f.bye)return "硯秋的藥，三味。";
@@ -327,7 +337,7 @@ var HS4={
 
 /* ================= 開場 ================= */
 function card0View4(f){
-  return ci1('<div class="card4front'+(f.tilt?" tilt4":"")+'"><p>吉時　下月初六</p><p class="big4">新娘　<b>沈青蘅</b></p><p>新郎　<b>顧長生</b></p>'+(f.tilt?'<i class="press4"></i>':"")+"</div>",50,40,58,44)+benchBtn("tilt",f.tilt?"放平":"把帖子斜過來",50,76);
+  return ci1('<div class="card4front'+(f.tilt?" tilt4":"")+'"><p>吉時　下月初六</p><p class="big4">新娘　<b>沈青蘅</b></p><p>新郎　<b>顧長生</b></p>'+(f.tilt?'<i class="press4"></i>':"")+"</div>",50,40,58,44)+(f.tilt?"":benchBtn("tilt","把帖子斜過來",50,76));
 }
 function knock4(){
   var f=S.flags;f.bye=true;renderHotspots();
@@ -391,8 +401,9 @@ function lookHerb4(i){
   (function draw(){
     var br=(f.hb||{})[i],on=(f.pan||[]).indexOf(i),k=HERB4[i][1];
     zoom3('<div class="herb4"><img src="'+art("scene_herb_"+k+(br?"_broken":""))+'" alt="" style="transform:rotate('+r+'deg)">'+(br&&/hu$/.test(k)?'<svg class="smell4" viewBox="0 0 100 60">'+(k==="qianhu"?[12,28,44,60,76,90]:[50]).map(function(x){return '<path d="M'+x+' 58Q'+(x-9)+" 44 "+x+" 32T"+x+' 6" style="stroke-width:'+(k==="qianhu"?5:1.6)+";opacity:"+(k==="qianhu"?.8:.4)+'"/>'}).join("")+"</svg>":"")+"</div>","herbz4",
-      '<div class="row4"><button class="choice-btn paper-strip" id="hbT">轉過來看</button>'+(HERB4[i][2]&&!br?'<button class="choice-btn paper-strip" id="hbB">掰開</button>':"")+'<button class="choice-btn" id="hbP">'+(on>=0?"從戥子拿下來":(f.pan||[]).length>2?"戥子滿了":"放上戥子")+"</button></div>");
+      (bcOn4?'<div class="bc4in">'+docHtml("d4bencao")+"</div>":"")+'<div class="row4 two4"><button class="choice-btn paper-strip" id="hbC">'+(bcOn4?"收起本草圖":"對本草圖")+'</button><button class="choice-btn paper-strip" id="hbT">轉過來看</button>'+(HERB4[i][2]&&!br?'<button class="choice-btn paper-strip" id="hbB">掰開</button>':"")+'<button class="choice-btn" id="hbP">'+(on>=0?"從戥子拿下來":(f.pan||[]).length>2?"戥子滿了":"放上戥子")+"</button></div>");
     $("hbT").addEventListener("click",function(){clickSnd();r+=60;$("modalCard").querySelector("img").style.transform="rotate("+r+"deg)"});
+    $("modalCard").classList.add("herbm4");$("hbC").addEventListener("click",function(){paperSnd();bcOn4=!bcOn4;draw()});
     if($("hbB"))$("hbB").addEventListener("click",function(){(f.hb=f.hb||{})[i]=1;crackSnd();draw()});
     $("hbP").addEventListener("click",function(){
       f.pan=f.pan||[];if(on<0&&f.pan.length>2)return;
@@ -403,6 +414,7 @@ function lookHerb4(i){
   })();
 }
 function herbMiss4(t){return miss2("herb",q4(t),q4("別信抽屜。信圖。"))}
+var bcOn4=false;   /* 看藥時，本草圖攤不攤開 */
 function cabMount4(box,f){
   wirePieces(box,function(p,t){
     dropSel1();var n=+t.slice(1);
@@ -462,10 +474,22 @@ function notesMount4(box,f){
     if(n===0){var m=f.told=f.told||{},a=m.heard?q4("聽見了。"):[["門外","求您先來！",function(){knockHit()}]].concat(q4("聽見了。"));m.heard=1;say(a)}
   });
 }
+var WAIT4={0:"整棟樓都聽得見。還有力氣。",2:"還喊得出熱。",5:"三碗水都喝得下。",3:"踢得動被子。"};
+/* 藥包從便條滑回空位 */
+function slip2_4(j){
+  function el(){return document.querySelector('#closeupItems [data-piece="k'+j+'"]')}
+  var a=el().getBoundingClientRect(),b;slide4();renderCloseupItems();b=el().getBoundingClientRect();
+  if(el().animate)el().animate([{transform:"translate("+(a.left-b.left)+"px,"+(a.top-b.top)+"px)"},{transform:"none"}],{duration:650,easing:"ease-in"});
+}
 function judgeNotes4(np){
   var f=S.flags;
   if(np.indexOf(-1)>=0){shakeEl('[data-target="pen"]');shakeEl('[data-target="tray"]');return}
-  if(np.slice().sort().join()!=="1,4,6"){say(miss2("notes",q4("……不對。"),q4("我爹寫過，誰會來敲門，誰不會。")));return}
+  if(np.slice().sort().join()!=="1,4,6"){
+    var ls=miss2("notes",q4("……不對。"),q4("我爹寫過，誰會來敲門，誰不會。")),c=f.miss.notes,j;
+    /* 第六次起，每錯三次有一包滑下來 */
+    if(c>=6&&c%3===0){for(j=0;j<3;j++)if([1,4,6].indexOf(np[j])<0){ls=q4(WAIT4[np[j]]);np[j]=-1;slip2_4(j);break}}
+    say(ls);return;
+  }
   f.notesOk=true;successSnd();S.history=[];S.view=null;hideCloseup();renderHotspots();renderProgress();
   say(tale4("ans2",{"紙上的墨動了":function(){tone(300,.9,"sine",.05,160)}}),function(){
     pick4("roster4",1,40,57,function(){pick4("medicine",3,50,57,function(){
@@ -688,23 +712,27 @@ function doorSay4(v,t,more){
     say([["門裡",t,function(){murmur4(v,t)}]].concat(more||[]),function(){$("useAnim").innerHTML=""});
   });
 }
+/* 藥包先暫放在門上，三戶都對才一起交出去。手上＋門上永遠是四份 */
 function packAt4(k,how){return how==="hand"?(k==="rice"?[37,58]:[50,51]):[50,70.5]}
 function doorView4(k){return function(f){
-  var put=(f.put||{})[k],last=(f.lastPut||{})[k],a=put?packAt4(k,put):[50,80],h=tg1("door",50,34,56,40,"敲門","");
-  h+=tg1("gap",50,53,22,15,"門縫，交到手裡",put?"":'<i class="dash4"></i>')+(k==="rice"?tg1("hole",33,58,14,9,"門板下的洞，交到手裡",""):"")+tg1("sill",50,71,58,8,"門檻，放在上面",put?"":'<i class="dash4"></i>');
-  if(last&&!put){var b=packAt4(k,last);h+=ci1(artImg("item_medicine"),b[0],b[1],15,8.5,"ghost4")}
-  return h+(put?tg1("got",a[0],a[1],17,9.6,"門上的藥包，拿回來",artImg("item_medicine")):pc1("pk",artImg("item_medicine"),a[0],a[1],17,9.6,"藥包"));
+  var put=(f.put||{})[k],a=put?packAt4(k,put):[50,80],h=tg1("door",50,34,56,40,"敲門","");
+  h+=tg1("gap",50,53,22,15,"門縫，交到手裡",put==="hand"?"":'<i class="dash4"></i>')+(k==="rice"?tg1("hole",33,58,14,9,"門板下的洞，交到手裡",""):"")+tg1("sill",50,71,58,8,"門檻，放在上面",put==="sill"?"":'<i class="dash4"></i>');
+  if(put)h+=tg1("back",50,82,40,9,"手邊，把藥拿回來","");
+  return h+pc1("pk",artImg("item_medicine"),a[0],a[1],17,9.6,put?"門上的藥包，點一下拿回來":"藥包");
 }}
 function doorMount4(k){return function(box,f){
   wirePieces(box,function(p,t){
     dropSel1();var put=f.put=f.put||{},hd=f.heard4=f.heard4||{};
-    if(t==="got"){delete put[k];give("medicine",1);paperSnd();renderCloseupItems();return}      /* 點一下，拿回手上 */
+    if(t==="back"){if(p&&put[k])back();return}
     if(!p){var n=hd[k]||0;hd[k]=n+1;doorSay4(DOOR4[k].v,DOOR4[k].l[n%2]);return}
     if(t==="door")t="gap";
     if(!hd[k]){say(g4("先聽。"));return}
     if(!put[k]&&S.inv.medicine>1)take("medicine");
     put[k]=t==="sill"?"sill":"hand";paperSnd();renderCloseupItems();
   });
+  function back(){delete f.put[k];give("medicine",1);paperSnd();renderCloseupItems()}
+  /* 已經放在門上的藥包：拖過去換位置，點一下拿回手上 */
+  if((f.put||{})[k]){var pk=box.querySelector('[data-piece="pk"]');pk.addEventListener("click",function(){if(!S.busy&&pk.isConnected&&pk.classList.contains("picked"))back()})}
 }}
 function deepGo4(){
   var f=S.flags,put=f.put||{},hd=f.heard4||{};dropSel1();
@@ -718,12 +746,14 @@ function deepGo4(){
       f.deepIn=true;S.history=[{scene:"alley",view:null}];S.view="c4deep";showCloseup("c4deep");renderHotspots();say(tale4("deep"));
     });return;
   }
-  /* 有一戶不對：只看得到那隻手，看不出是哪一扇門 */
-  f.lastPut=JSON.parse(JSON.stringify(put));f.put={};
+  /* 放法和上次一樣：不重演，也不算錯 */
+  var lp=f.lastPut;if(lp&&["rice","tailor","smith"].every(function(k){return lp[k]===put[k]})){say(g4("還是一樣。"));return}
+  /* 有一戶不對：只看得到那隻手，看不出是哪一扇門。藥包留在門上 */
+  f.lastPut=JSON.parse(JSON.stringify(put));
   $("useAnim").innerHTML='<div class="wethand4">'+artImg("scene_hand_wet")+"</div>";windGust(1.4);S.busy=true;
   var m=f.miss=f.miss||{};m.door=(m.door||0)+1;
   after3(1700,function(){
-    $("useAnim").innerHTML="";give("medicine",4-S.inv.medicine);failSnd();
+    $("useAnim").innerHTML="";failSnd();
     say((m.door===1?[n2("我猛地把手收回來。")]:[]).concat([[GS,"有一戶不對。"]]),function(){if(m.door%3===0)hush4("ear")});
   });
 }
@@ -734,9 +764,9 @@ function deepView4(f){
   $("closeupBg").style.transform="scale("+sc+")";
   h+='<div class="deep4" style="transform:scale('+sc+')">'+tg1("door",50,40,54,46,f.dput?"門":"敲門","");
   if(!f.dput)h+=tg1("gap",50,53,20,14,"門縫","")+tg1("sill",50,70,58,8,"門檻，放在上面",'<i class="dash4"></i>');
-  if(f.dput&&!f.dgone)h+=(f.step?ci1(artImg("item_medicine"),50,70,14,8):tg1("got",50,70,18,10,"門檻上的藥",artImg("item_medicine")));
+  if(f.dput&&!f.dgone)h+=(f.step?ci1(artImg("item_medicine"),50,70,14,8,"slip4"):tg1("got",50,70,18,10,"門檻上的藥",artImg("item_medicine")));
   h+="</div>"+'<div class="gloom4 g'+(f.step||0)+'"></div>';
-  if(!f.dput)h+=pc1("pk",artImg("item_medicine"),50,80,17,9.6,"藥包");
+  if(!f.dput)h+=pc1("pk",artImg("item_medicine"),50,83,17,9.6,"藥包");
   else if((f.step||0)<3)h+=benchBtn("back","往後退一步",50,80);
   return h;
 }
@@ -764,6 +794,8 @@ function deepMount4(box,f){
 /* 操作權還在玩家手上：約五秒不碰門，才往下 */
 function wait4(){
   var f=S.flags;clearTimeout(hold4);S.history=[];updateBack();
+  /* 等的時候，藥一寸一寸往門縫裡移 */
+  var sl=document.querySelector("#closeupItems .slip4");if(sl){sl.classList.remove("creep4");void sl.offsetWidth;sl.classList.add("creep4");[900,1900,2900,3900].forEach(function(t){setTimeout(function(){if(S&&S.flags===f&&sl.isConnected&&f.step===3&&isIdle())noiseBurst(.18,.035,700)},t)})}
   hold4=setTimeout(function again(){
     if(!S||S.flags!==f||S.view!=="c4deep"||f.step!==3||f.dgone)return;
     if(!isIdle()){hold4=setTimeout(again,1200);return}

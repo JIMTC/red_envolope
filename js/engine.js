@@ -372,7 +372,7 @@ function openItemDetail(k,opts){
   $("mClose").addEventListener("click",function(){
     clickSnd();closeModal();if(opts.onClose)opts.onClose();
   });
-  if($("itemDocBtn"))$("itemDocBtn").addEventListener("click",function(){clickSnd();openDoc(it.doc)});
+  if($("itemDocBtn"))$("itemDocBtn").addEventListener("click",function(){clickSnd();if(it.open)it.open();else openDoc(it.doc)});
   if(!seen)wireHintButtons("item",function(){
     S.itemHintSeen[k]=true;S.hintsUsed++;saveHints();successSnd();
     $("itemHintZone").innerHTML='<div class="hint-text">'+itemHint(k)+"</div>";

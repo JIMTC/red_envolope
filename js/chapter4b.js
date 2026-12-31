@@ -74,8 +74,10 @@ function hs4b(f){
 }
 
 /* ================= 題 7：他不肯放手 ================= */
-var FIST4=[["ros","名冊",19,60,18,10],["cord","麻線",81,60,18,9],["bam","竹篾",20,76,20,7],["bowl","藥碗",81,76,18,9]];
-function fistArt4(k){return {ros:function(){return artImg("item_roster")},cord:function(){return '<svg viewBox="0 0 100 70"><ellipse cx="50" cy="36" rx="38" ry="22" fill="none" stroke="#b79a66" stroke-width="13"/><ellipse cx="50" cy="34" rx="34" ry="18" fill="none" stroke="#7c6238" stroke-width="3" stroke-dasharray="7 4"/><path d="M84 46Q98 56 88 66" stroke="#b79a66" stroke-width="5" fill="none"/></svg>'},bam:function(){return bamboo4(0)+bamboo4(1)},bowl:function(){return artImg("item_adult_medicine")}}[k]()}
+var FIST4=[["ros","名冊",19,60,18,10],["cloth","擰乾的濕布",81,60,20,10],["water","水碗，沾濕他的嘴唇",81,76,18,9]];
+function fistArt4(k){return {ros:function(){return artImg("item_roster")},
+  cloth:function(){return '<svg viewBox="0 0 120 70"><path d="M8 30Q30 6 58 16T112 22Q116 44 100 58Q70 48 46 60T10 54Z" fill="#c9c4b2" stroke="#3d382c" stroke-width="4"/><path d="M22 34Q48 22 98 30M20 46Q52 36 94 46" fill="none" stroke="#8f8a78" stroke-width="3"/></svg>'},
+  water:function(){return '<svg viewBox="0 0 120 74"><path d="M10 22H110Q104 66 60 68Q16 66 10 22Z" fill="#b9b09a" stroke="#241c12" stroke-width="4"/><ellipse cx="60" cy="22" rx="50" ry="14" fill="#5e7780" stroke="#241c12" stroke-width="4"/><path d="M34 20Q56 12 84 20" stroke="#cfe0e2" stroke-width="3" fill="none" opacity=".7"/></svg>'}}[k]()}
 function fistView4(f){
   return tg1("fist",50,31,44,34,f.hand7?"兩隻手，按住不放":"老掌櫃的手",f.hand7?'<div class="over7">'+artImg("scene_hand_gu")+'<i class="hold4"></i></div>':"")+tg1("thumb",37,20,12,7,"他的拇指","")+
     FIST4.map(function(a){return pc1(a[0],fistArt4(a[0]),a[2],a[3],a[4],a[5],a[1])}).join("")+(f.hand7?"":pc1("hand",artImg("scene_hand_gu"),50,69,24,28,"顧長生的手"));
@@ -92,7 +94,11 @@ function fistMount4(box,f){
     if(p==="hand"){stop();dropSel1();f.hand7=true;cupSnd();renderCloseupItems();toast("按住，別放開");return}
     if(f.hand7&&!p){if(++taps>=3)done();return}
     dropSel1();
-    if(p==="cord"||p==="bam"){shakeEl('[data-target="fist"]');hint([[OLD4,"……不是。"]]);return}
+    /* 兒子會做的事：不算按錯鍵，但一樣數次數，第三次才給方向 */
+    if(p==="cloth"||p==="water"){
+      noiseBurst(.25,.06,p==="cloth"?900:1700);var c=f.miss=f.miss||{},ls=seenT4(p+"7");c.fist=(c.fist||0)+1;
+      say(c.fist%3?ls:ls.concat(q4("長生。你把東西放下。")));return;
+    }
     if(p){tight4();shakeEl('[data-target="fist"]');hint([]);return}
     say(miss2("fist",q4("會痛的。"),q4("長生。你把東西放下。")));
   },{onMove:function(id,x,y){
@@ -136,7 +142,7 @@ function cardDrawer4(){
   if(f.cardOn){enterCloseup("c4write");return}
   takeCard4(function(){enterCloseup("c4write")});
 }
-function takeCard4(cb){var f=S.flags;drawerSnd();say(tale4("card8",{"鋪平":paperSnd}),function(){f.cardOn=true;renderHotspots();cb()})}
+function takeCard4(cb){var f=S.flags;drawerSnd();say(tale4("card8",{"鋪平":paperSnd}),function(){f.cardOn=true;renderHotspots();cb();updateObjective();say(tale4("count8"))})}
 /* 喜帖背面的字：row 是寫好的契，lamp 是燈在後面時透過來的影子 */
 function deed4(o){
   function col(x,top,name,cls){return ci1('<div class="deed4"><small>'+top+"</small></div>",x,23.5,9,12,"flat3")+(name?ci1('<div class="dname4 '+(cls||"")+'">'+name+"</div>",x,45,12,31,"flat3"):"")}
@@ -149,22 +155,28 @@ function deed4(o){
   return h;
 }
 function lampPiece4(f){return tg1("lamp",f.lampB?50:84,f.lampB?11:33,16,14,f.lampB?"把燈移回來":"把燈移到喜帖後面",'<div class="lampt4">'+LAMP4SVG+"</div>")}
-function abacus4(f){
-  function rod(n,x){var s='<path d="M'+x+' 4V96" stroke="#2a180b" stroke-width="3"/><path d="M4 32H96" stroke="#2a180b" stroke-width="4"/>',up=n>=5,lo=n%5,i;
-    s+='<ellipse cx="'+x+'" cy="'+(up?24:12)+'" rx="13" ry="6.5" fill="#6d3c1a" stroke="#1c0d04" stroke-width="2"/>';
-    for(i=0;i<4;i++)s+='<ellipse cx="'+x+'" cy="'+(i<lo?41+i*12.5:52+i*12.5)+'" rx="13" ry="6" fill="#6d3c1a" stroke="#1c0d04" stroke-width="2"/>';return s}
-  var a=f.ab||[0,0];
-  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="2" y="2" width="96" height="96" rx="4" fill="#a37a42" stroke="#1c0d04" stroke-width="4"/>'+rod(a[0],30)+rod(a[1],70)+"</svg>";
+function abacus4(n){
+  function rod(n,x){var s='<path d="M'+x+' 4V96" stroke="#2a180b" stroke-width="3"/>',up=n>=5,lo=n%5,i;
+    s+='<ellipse cx="'+x+'" cy="'+(up?24:12)+'" rx="12" ry="6.5" fill="#6d3c1a" stroke="#1c0d04" stroke-width="2"/>';
+    for(i=0;i<4;i++)s+='<ellipse cx="'+x+'" cy="'+(i<lo?41+i*12.5:52+i*12.5)+'" rx="12" ry="6" fill="#6d3c1a" stroke="#1c0d04" stroke-width="2"/>';return s}
+  var t=n*25;   /* 每個孩子兩年半；三排是十、個、半 */
+  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="2" y="2" width="96" height="96" rx="4" fill="#a37a42" stroke="#1c0d04" stroke-width="4"/><path d="M4 32H96" stroke="#2a180b" stroke-width="4"/>'+rod(Math.floor(t/100),21)+rod(Math.floor(t/10)%10,50)+rod(t%10,79)+"</svg>";
 }
 var CN4="〇一二三四五六七八九";
-function year4(a){var n=a[0]*10+a[1];return (n<10?CN4[n]:(a[0]>1?CN4[a[0]]:"")+"十"+(a[1]?CN4[a[1]]:""))+"年"}
+function year4(c){var n=Math.floor(c*2.5),h=c%2?"半":"",o=n%10;return (n<10?(n===2?"兩":CN4[n]):(n>19?"二":"")+"十"+(o?CN4[o]:""))+"年"+h}
+/* 名冊攤在算盤旁邊：點一個名字，加兩年半。墨色不變，只在旁邊記一筆 */
+function countView4(f){
+  var c=f.cnt||[],h=ci1('<div class="ros11"></div>',50,40,80,36,"flat3"),k=ink4(f).a;
+  KIDS4.forEach(function(n,i){var on=c.indexOf(i)>=0;h+=tg1("n"+i,50+(3.5-i)*9.6,40,9.4,34,n+(on?"，算過了":""),'<div class="cnt4"><span style="opacity:'+(.42+k[i]*.5)+'">'+n+"</span>"+(on?"<i></i>":"")+"</div>")});
+  return h+ci1(abacus4(c.length),33,70,34,14,"flat3")+ci1('<b class="yr4">'+year4(c.length)+"</b>",33,79.6,34,4,"flat3")+benchBtn("year","就這個數",74,73);
+}
 function writeView4(f){
   if(!f.cardOn)return tg1("white",28,28,34,22,"一張白紙",paper4("","blank4"))+tg1("bill",71,28,34,22,"生記的送貨單",paper4("生記紙舖<br>送貨單","bill4"))+tg1("ros",28,55,34,20,"名冊",artImg("item_roster"))+tg1("draw",71,56,36,13,"抽屜",DRAWER4)+ci1(DISH4,50,75,24,9,"flat3");
   var h=deed4({lamp:f.lampB,gu:f.wroteG})+lampPiece4(f);
   if(f.wroteG)return h;
+  if(!f.yearOk)return countView4(f);
   h+=tg1("gu",69,45,17,32,"靠右的位置","")+tg1("qing",40,45,17,35,"靠左的位置","");
-  h+=tg1("dish",21,77,28,16,f.yearOk?"研硃砂":"一小碟硃砂",f.yearOk&&!f.ground?'<i class="grit4"></i>':"");
-  if(!f.yearOk)h+=ci1(abacus4(f),53,74,30,12,"flat3")+tg1("a0",47,74,13,12,"算盤，十位","")+tg1("a1",59,74,13,12,"算盤，個位","")+ci1('<b class="yr4">'+year4(f.ab||[0,0])+"</b>",53,82.6,24,4,"flat3")+benchBtn("year","就這個數",81,82);
+  h+=tg1("dish",21,77,28,16,"研硃砂",f.ground?"":'<i class="grit4"></i>');
   return h+pc1("brush",BRUSH4,82,71,13,13,"筆");
 }
 function writeMount4(box,f){
@@ -179,10 +191,13 @@ function writeMount4(box,f){
       m("paper",{white:"它不認。",bill:"這是店的名字，不是你的。",ros:"那是要救的人。"}[t],PP);return;
     }
     if(t==="lamp"){f.lampB=!f.lampB;creakSnd();renderCloseupItems();return}
-    if(t==="a0"||t==="a1"){var a=f.ab=f.ab||[0,0],i=+t.charAt(1);a[i]=(a[i]+1)%10;tickSnd(true);renderCloseupItems();return}
-    if(t==="dish"){if(!f.yearOk||f.ground)return;f.gr=(f.gr||0)+1;noiseBurst(.3,.12,1500);if(f.gr>2)f.ground=true;renderCloseupItems();if(f.ground)toast("硃砂研好了");return}
+    if(!f.yearOk){
+      var i=+t.slice(1),c=f.cnt=f.cnt||[];if(c.indexOf(i)>=0)return;
+      c.push(i);tickSnd(true);murmur4("g",KIDS4[i]);renderCloseupItems();toast(KIDS4[i]+"。");
+      var ls=(i===7?tale4("lu8"):[]).concat(c.length===4?tale4("four8"):[]);if(ls.length)say(ls);return;
+    }
+    if(t==="dish"){if(f.ground)return;f.ground=true;noiseBurst(.6,.12,1500);renderCloseupItems();toast("硃砂研好了");return}
     if(p!=="brush")return;
-    if(!f.yearOk){shakeEl('[data-act="year"]');return}
     if(!f.ground){shakeEl('[data-target="dish"]');return}
     if(!f.lampB){slide4();var ls=miss2("pos",[],q4("照名字寫。你的名字。"));if(ls.length)say(ls);return}
     if(t==="qing"){slide4();say(miss2("pos",g4("……不是這裡。"),q4("照名字寫。你的名字。")));return}
@@ -190,8 +205,7 @@ function writeMount4(box,f){
     after3(1500,function(){box.classList.remove("inkin4");say(tale4("ans8",{"把燈移開了":function(){f.lampB=false;creakSnd();renderCloseupItems()}}),steal4)});
   });
   onAct(box,"year",function(){
-    dropSel1();var a=f.ab||[0,0];
-    if(a[0]*10+a[1]!==20){m("year","再算。","一人兩年半。你算算。");return}
+    dropSel1();if((f.cnt||[]).length<8){say(q4("還沒完。名冊上還有人。"));return}
     f.yearOk=true;successSnd();renderCloseupItems();
   });
 }
@@ -199,33 +213,54 @@ function writeMount4(box,f){
 /* ================= 題 9：少念的四個字 ================= */
 function steal4(){
   var f=S.flags;S.view=null;S.history=[];hideCloseup();f.qing9=true;f.lampB=false;setPov("qing");renderHotspots();renderProgress();doorOpenSnd();
-  say(tale4("sign0",{"腳步聲往巷口走":function(){steps4(5,true)},"撞上了架子":function(){noiseBurst(.2,.2,500)}}),function(){renderHotspots();updateObjective()});
+  say(tale4("sign0",{"腳步聲往巷口走":function(){steps4(5,true)},"撞上了架子":function(){noiseBurst(.2,.2,500)}}).concat(tale4("open9",{"重新攤開":paperSnd})),function(){renderHotspots();updateObjective();omit4()});
 }
+/* 找出沒念的那一句：缺頁一句一句可以點，翻過去是剛才念的 */
+function omit4(){
+  var f=S.flags,side=0,top=[0,0],msg="";
+  function page(){return DOCS.d4page.body.map(function(l){return l?"<p>"+l.replace(/[{}]/g,"").replace(/<\/?b>/g,"").match(/[^。]+。/g).map(function(s){return '<button class="omit4s">'+s+"</button>"}).join("")+"</p>":'<p class="doc-gap"></p>'}).join("")}
+  function said(){return TALE4.recite9.map(function(s){return s.charAt(0)==="n"?'<p class="doc-note">（'+s.slice(1)+"）</p>":"<p>"+s.slice(1)+"</p>"}).join("")}
+  (function draw(){
+    openModal('<div class="doc doc-manual" id="docPaper">'+(side?'<h3 class="doc-title">我剛才念的</h3>'+said():'<h3 class="doc-title">借　壽</h3>'+page())+'</div><p class="omit4m" id="omM" aria-live="polite">'+(side?"":msg||"少念的，是哪一句？")+'</p><div class="omit4b"><button class="choice-btn paper-strip" id="omF">'+(side?"看缺頁":"我剛才念的")+'</button><button class="card-x" id="mClose" aria-label="放回去">✕</button></div>',true);
+    var card=$("modalCard"),paper=$("docPaper"),done=false;card.classList.add("doc-card");paper.scrollTop=top[side];
+    $("omF").addEventListener("click",function(){if(done)return;paperSnd();top[side]=paper.scrollTop;side=1-side;draw()});
+    $("mClose").addEventListener("click",function(){if(done)return;clickSnd();closeModal();renderHotspots()});
+    Array.prototype.forEach.call(paper.querySelectorAll(".omit4s"),function(b){b.addEventListener("click",function(){
+      if(done)return;
+      if(b.textContent!=="證者亦同。"){
+        var m=f.miss=f.miss||{};m.omit=(m.omit||0)+1;failSnd();
+        msg="沈青蘅："+(m.omit%3?"這句念了。":"我念完「不作數」，燈花響了。");$("omM").textContent=msg;
+        b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");return;
+      }
+      done=true;f.omitOk=true;f.doc_d4page=true;b.classList.add("hit4s");$("omM").textContent="";tone(300,.7,"sine",.05,190);
+      after3(1500,function(){closeModal();renderHotspots();if(S.view)renderCloseupItems();updateObjective();say(tale4("page9"),libo4)});
+    })});
+  })();
+}
+/* 漏句找到、燈也在後面：紙上只有兩個名字 */
+function libo4(){var f=S.flags;if(f.liboSaid||!f.omitOk||!f.lampB||S.view!=="c4sign")return;f.liboSaid=true;say(tale4("libo9"))}
 function signView4(f){
   if(f.signOn){
     var n=f.tn||0,h='<div class="dim4"></div>';
     for(var i=0;i<n;i++)h+=ci1('<div class="done4c mir4x">'+"沈青蘅"[i]+"</div>",30+i*20,68,14,8,"flat3");
     return h+(n<3?ci1('<canvas class="tr4" role="button" tabindex="0" aria-label="沿著影子寫「'+"沈青蘅"[n]+'」"></canvas>',50,40,62,34.9):"");
   }
-  return deed4({lamp:f.lampB,gu:1})+lampPiece4(f)+tg1("cell",40,45,17,34,"見證人那一格",'<i class="dash4"></i>')+pc1("brush",BRUSH4,82,71,13,13,"筆")+benchBtn("wait","等他回來",50,77);
+  return deed4({lamp:f.lampB,gu:1})+lampPiece4(f)+tg1("cell",40,45,17,34,"見證人那一格",'<i class="dash4"></i>')+tg1("other",69,45,17,34,"立契人那一格","")+pc1("brush",BRUSH4,82,69,13,13,"筆")+(f.omitOk?"":benchBtn("page","再看缺頁",27,81))+benchBtn("wait","等他回來",f.omitOk?50:66,81);
 }
 function signMiss4(ls){return miss2("sign",ls,q4("這張紙上，還有誰的名字？"))}
 function signMount4(box,f){
   if(f.signOn){traceMount4(box,f);return}
   wirePieces(box,function(p,t){
     dropSel1();
-    if(t==="lamp"){f.lampB=!f.lampB;creakSnd();renderCloseupItems();return}
+    if(t==="lamp"){f.lampB=!f.lampB;creakSnd();renderCloseupItems();libo4();return}
     if(p!=="brush"){shakeEl('[data-piece="brush"]');return}
-    if(!f.lampB){say(signMiss4(q4("看不清楚。")));return}
-    openModal('<div class="modal-title">見證人</div><button class="choice-btn paper-strip" id="sgA">李伯</button><button class="choice-btn paper-strip" id="sgB">老掌櫃</button><button class="choice-btn paper-strip" id="sgC">沈青蘅</button><button class="card-x" id="mClose" aria-label="先不寫">✕</button>');
-    function no(){clickSnd();closeModal();slide4();say(signMiss4(q4("不收。")))}
-    $("sgA").addEventListener("click",no);$("sgB").addEventListener("click",no);
-    $("mClose").addEventListener("click",function(){clickSnd();closeModal()});
-    $("sgC").addEventListener("click",function(){
-      clickSnd();closeModal();markPoint("題 9・簽名以前");
-      say(tale4("pre9"),function(){f.signOn=true;f.tn=0;f.tr=[];renderHotspots()});
-    });
+    if(!f.omitOk){say(q4("再看一次。"),omit4);return}
+    if(!f.lampB){slide4();say(signMiss4(q4("看不清楚。")));return}
+    if(t==="other"){slide4();say(signMiss4(q4("不收。")));return}
+    markPoint("題 9・簽名以前");
+    say(tale4("pre9"),function(){f.signOn=true;f.tn=0;f.tr=[];renderHotspots()});
   });
+  onAct(box,"page",function(){dropSel1();omit4()});
   onAct(box,"wait",function(){dropSel1();say(seenT4("wait9",{"哭到一半":function(){babyCry4()}}))});
 }
 /* 沿著影子寫：墨只落在筆畫上，寫滿一個字就停 */
@@ -341,9 +376,11 @@ function lampsView4(f){
 function lampsMount4(box,f){
   function back(){var lp=f.lp,c;while(!solv4(lp.lit,lp.hand)&&lp.back.length){c=lp.back.pop();lp.lit=c[0];lp.hand=c[1]}autosave(true)}
   function miss(ls,cls,i){
-    var lp=f.lp,t=box.querySelector('[data-target="l'+i+'"]');if(t)t.classList.add(cls);if(cls==="out4c")$("useAnim").innerHTML="";
+    var lp=f.lp,t=box.querySelector('[data-target="l'+i+'"]');if(t)t.classList.add(cls);
+    /* 這一步已經來不及救誰：先讓那個名字閃，再退回 */
+    if(!solv4(lp.lit,lp.hand)){var w=-1;lp.lit.forEach(function(v,j){if(!v&&(w<0||stroke4(lp,j)<stroke4(lp,w)))w=j});t=box.querySelector('[data-target="l'+w+'"]');if(t)t.classList.add("blur4c")}
     ls=miss2("lamp",ls,q4("剩兩筆的，能等到第幾盞？"));S.busy=true;
-    after3(900,function(){back();renderCloseupItems();say(ls)});
+    after3(1500,function(){back();renderCloseupItems();say(ls)});
   }
   wirePieces(box,function(p,t){
     dropSel1();var lp=f.lp;if(!lp||t==="long")return;
@@ -358,10 +395,14 @@ function lampsMount4(box,f){
     if(a[i])return;
     if(i>3&&!nb4(a,i)&&lp.hand!==i){noiseBurst(.4,.14,1600);miss(q4("再來。"),"out4c",i);return}
     for(var j=0;j<7;j++)if(j!==i&&!a[j]&&LAMP4[j][1]-lit4(a)-1<1){tone(300,.6,"sine",.06,150);miss(q4("停！"),"blur4c",j);return}
-    var n=lit4(a);lp.back.push([a.slice(),lp.hand]);a[i]=1;strikeSnd();babyCry4(500);renderCloseupItems();autosave(true);
-    if(lit4(a)===7)f.lp7=true;
+    var n=lit4(a);lp.back.push([a.slice(),lp.hand]);a[i]=1;if(lit4(a)===7)f.lp7=true;   /* 先記下，這時重新整理才接得到第八盞 */
+    strikeSnd();babyCry4(500);renderCloseupItems();autosave(true);
     after3(900,function(){
-      var ls=n?i===6?tale4("yanLit"):[]:i===6?tale4("firstYan"):tale4("first");
+      /* 每個孩子的一句只說一次；退回重點不重說 */
+      var m=f.litSaid=f.litSaid||{},kk=["kid6","kid5b","kid3","kid4","kid1","kid2"][i],ls=[];
+      if(i===6){if(!m[6])ls=n||m.first?tale4("yanLit"):tale4("firstYan")}
+      else ls=(n||m.first?[]:tale4("first")).concat(m[i]?[]:tale4(kk));
+      m[i]=m.first=1;
       if(f.lp7)ls=ls.concat(tale4("seven"));
       renderCloseupItems();if(ls.length)say(ls,renderHotspots);
     });
@@ -370,17 +411,18 @@ function lampsMount4(box,f){
 /* 後半：第八盞 */
 /* 燈座圖上七道淺槽的外端和內端 */
 var GROOVE4=[[25.7,36.9,45,36.9],[27.5,41.6,45.6,38.1],[34.4,46.3,46.2,39.6],[49.8,48.3,50,39.9],[65.3,46.3,53.6,39.4],[72.4,41.7,54.5,38],[73.9,36.9,55,36.9]];
+var newWk4=-1;   /* 剛抽出來的那一絲，畫它落進淺槽 */
 function eightView4(f){
   var wk=f.wk||[],h="",all=wk.length===7&&lit4(wk.map(function(v){return v===2}))===7;
-  h+=tg1("long",12,60,14,18,"長明燈",artImg("scene_long_lamp"))+ci1('<div class="base4 b84">陸景行。未滿月，無芯，不計筆。</div>',50,68,60,4,"flat3");
-  if(!f.twist)h+=ci1('<svg class="full3" viewBox="0 0 100 100" preserveAspectRatio="none">'+GROOVE4.map(function(g,i){return wk[i]===2?'<path d="M'+g[0]+" "+g[1]+"L"+g[2]+" "+g[3]+'" stroke="#f4e8c8" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linecap="round" fill="none"/>':""}).join("")+"</svg>",50,50,100,100,"flat3");
+  h+=tg1("long",17,60,14,18,"長明燈",artImg("scene_long_lamp"))+ci1('<div class="base4 b84">陸景行。未滿月，無芯，不計筆。</div>',50,68,60,4,"flat3");
+  if(!f.twist)h+=ci1('<svg class="full3" viewBox="0 0 100 100" preserveAspectRatio="none">'+GROOVE4.map(function(g,i){return wk[i]===2?'<path d="M'+g[0]+" "+g[1]+"L"+g[2]+" "+g[3]+'" stroke="#f4e8c8" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linecap="round" fill="none"'+(i===newWk4?' class="wkin4"':"")+"/>":""}).join("")+"</svg>",50,50,100,100,"flat3");newWk4=-1;
   h+=tg1("plate",50,36.5,74,32,"第八盞的燈座","");
   h+=tg1("bowl",50,33,16,9,"燈座中間",f.twist?'<svg viewBox="0 0 40 60"><path d="M20 58Q12 46 20 36T20 14" stroke="#f4e8c8" stroke-width="6" fill="none"/></svg>':"");
   LAMP4.forEach(function(a,i){var x=lx4(i);
     h+=tg1("s"+i,x,77.6,11.6,9,a[0]+"的燈"+(wk[i]?"，抽過一絲":""),'<div class="lamp4c sm4c on4">'+FIRE4+artImg("scene_small_lamp")+"<b>"+a[0]+"</b>"+(wk[i]?'<i class="nick4"></i>':"")+"</div>");
-    if(wk[i]!==2)h+=pc1("w"+i,'<svg viewBox="0 0 20 60" class="'+(wk[i]?"":"in4w")+'"><path d="M10 4Q4 20 10 32T10 58" stroke="#f4e8c8" stroke-width="'+(wk[i]?5:3)+'" fill="none" stroke-linecap="round"/></svg>',x+(wk[i]?3.6:0),wk[i]?70.6:72.6,8.6,5.4,a[0]+"的燈芯，一絲")});
+  });
   if(all&&!f.twist)h+=benchBtn("twist","捻成一條",50,57);
-  return h+pc1("fire",'<div class="torch4 t84">'+FIRE4+"</div>",86,59,15,12,"火");
+  return h+pc1("fire",'<div class="torch4 t84">'+FIRE4+"</div>",82,59,15,12,"火");
 }
 function eightMount4(box,f){
   function no(ls){say(miss2("wick",ls,q4("他的衣服，是七家的布。燈芯也一樣。")))}
@@ -398,12 +440,10 @@ function eightMount4(box,f){
         blackSay(black4("lit8","eight4",{"站住了。":{lock:400},"然後，他哭了":{snd:function(){babyCry4()},lock:500},"此起彼落":{snd:function(){babyCry4();babyCry4(700);babyCry4(1500)}}}),function(){S.view=null;S.history=[];hideCloseup();renderHotspots();renderProgress();updateObjective()});
       });return;
     }
-    if(p&&p.charAt(0)==="w"){
-      /* 放到燈座哪裡都行，燈芯自己落進朝著它那盞燈的槽 */
-      if(t!=="bowl"&&t!=="plate")return;
-      wk[+p.slice(1)]=2;threadSnd();renderCloseupItems();return;
-    }
-    if(t.charAt(0)==="s"&&wk[+t.slice(1)]){shakeEl('[data-target="'+t+'"]');no(g4("拿過了。"))}
+    if(t.charAt(0)!=="s")return;
+    /* 點一盞燈就抽一絲，自己落進朝著它的槽 */
+    if(!wk[+t.slice(1)]){newWk4=+t.slice(1);wk[newWk4]=2;threadSnd();renderCloseupItems();return}
+    {shakeEl('[data-target="'+t+'"]');no(g4("拿過了。"))}
   });
   onAct(box,"twist",function(){dropSel1();f.twist=true;threadSnd();renderCloseupItems()});
 }
@@ -421,7 +461,8 @@ function roster10_4(){
 /* ================= 九月十九：前鋪 ================= */
 function day19_4(){
   var f=S.flags;f.d19=true;S.inv={roster4:1};S.selected=null;renderInv();setPov("qing");go4("shop");renderProgress();
-  say(tale4("s7",{"粥匙輕輕碰著碗":cupSnd}),function(){renderHotspots();updateObjective()});
+  (f.told=f.told||{}).cradle=1;   /* 陸嬸的事一定會聽到；之後再點搖籃，只說最後一句 */
+  say(tale4("s7",{"粥匙輕輕碰著碗":cupSnd}).concat(tale4("hum7"),tale4("cradle")),function(){renderHotspots();updateObjective()});
 }
 function hsMorn4(f){
   hs3(24,78,"搖籃",tell4("cradle"),38,18);
@@ -498,6 +539,7 @@ function houseMount4(box,f){
 
 /* ================= 題 12：退婚書與三下 ================= */
 var BYE4=["見字，勿來。","因我作了見證。","我不喜歡你了。","沈青蘅，退顧長生婚約。","聘禮奉還。","等孩子大了，再說。"];
+var BYEX4={1:"看見這句，他今天就會追來。",2:"墨不沾。它知道我在說謊。",5:"他會等。他真的會等。"};
 function byeView4(f){
   var bs=f.bs||[],h=tg1("sheet",42,35,62,35,"退婚書",paper4("","sheet4"+(f.byeOk?"":"")));
   bs.forEach(function(i,n){h+=tg1("p"+i,42,24+n*11,54,8.6,"紙上的「"+BYE4[i]+"」，拿下來",'<div class="stp4 on4">'+hw3("q",BYE4[i])+"</div>")});
@@ -512,7 +554,11 @@ function byeMount4(box,f){
     if(t!=="pen")return;
     if(bs.length<3){shakeEl('[data-target="sheet"]');return}
     if(bs.slice().sort().join()!=="0,3,4"){
-      box.classList.add("blot4b");after3(1100,function(){box.classList.remove("blot4b");f.bs=[];renderCloseupItems();say(miss2("bye",q4("……留不住。"),q4("理由、假話、日子。哪一樣都不能給他。")))});return;
+      box.classList.add("blot4b");after3(1100,function(){box.classList.remove("blot4b");
+        /* 紙條留在原位。第六次起，每錯三次有一張洇掉 */
+        var ls=miss2("bye",q4("……留不住。"),q4("理由、假話、日子。哪一樣都不能給他。")),c=f.miss.bye,x;
+        if(c>=6&&c%3===0){x=bs.filter(function(v){return BYEX4[v]})[0];bs.splice(bs.indexOf(x),1);ls=q4(BYEX4[x])}
+        renderCloseupItems();say(ls)});return;
     }
     f.bs=[3,4,0];successSnd();renderCloseupItems();
     after3(900,function(){
@@ -523,6 +569,7 @@ function byeMount4(box,f){
 var kn4=0,knT4=null;
 function outView4(f){return f.near?"":tg1("frame",13,45,26,62,"門框，敲門","")+ci1('<b class="sign3">門框</b>',12,47,14,3,"flat3")+tg1("sill",56,82,70,8,"門檻，回店裡",'<b class="sign3 mid4">回店裡</b>')}
 function outMount4(box,f){
+  clearTimeout(knT4);kn4=0;   /* 離開再回來，從頭數 */
   wirePieces(box,function(p,t){
     dropSel1();if(f.near)return;
     if(t==="sill"){clearTimeout(knT4);kn4=0;goBack();return}
@@ -599,6 +646,17 @@ function fin4(){
   blackSay(black4("fin","finger4",{"聲音不在門外":{over:nm,snd:function(){knockSequence?[0,620,1240].forEach(function(t){setTimeout(knockHit,t)}):knockHit()},lock:1500},"門外有風":{bg:"night4",snd:function(){windGust(1.4)}},"護指套已經滑落":{bg:"finger4",over:nm,snd:dropSnd,lock:700},"多了兩個字":{over:q7(),lock:900},"鑼響了一聲":{snd:gong,over:q7("tear4"),lock:1400},"〈借壽〉完":{bg:null}}),endChapter);
 }
 
+/* 2026-12-31 改版以前的存檔：把改過的幾題接上 */
+function old4(f){
+  /* 題 6：送錯以後退回手上的藥，照上次的放法放回門上 */
+  if(f.lastPut&&f.d15&&!f.three){f.put=f.put||{};["rice","tailor","smith"].forEach(function(k){if(f.lastPut[k]&&!f.put[k]&&S.inv.medicine>1){f.put[k]=f.lastPut[k];S.inv.medicine--}})}
+  if(f.yearOk){f.cnt=[0,1,2,3,4,5,6,7];if(f.gr)f.ground=true}
+  if(f.signOn||f.signed)f.omitOk=true;
+  if(f.wk)f.wk=f.wk.map(function(v){return v?2:0});
+}
+/* 舊的「簽名以前」存檔點，是選了自己的名字才留的 */
+(function(){var c=(SAVE.checks||{})[4],p=c&&c["題 9・簽名以前"];if(p&&p.flags&&!p.flags.r7){p.flags.omitOk=true;p.flags.r7=true}})();
+
 /* ================= 登記 ================= */
 CHAPTERS[4]={
   label:"第四章〈借壽〉",title:"〈借壽〉",endSub:"第 四 章 完",endHtml:'<div class="end-names">見證人　沈青蘅<small>七七</small></div>',
@@ -616,13 +674,16 @@ CHAPTERS[4]={
     return v;
   },
   resume:function(f){
+    if(!f.r7){old4(f);f.r7=true;renderInv();renderHotspots();if(S.view)renderCloseupItems();updateObjective()}
+    if(S.view==="c4card0"&&f.tilt&&!f.bye)goBack();
+    if(f.lp&&lit4(f.lp.lit)===7&&!f.lp7){f.lp7=true;renderHotspots();if(S.view)renderCloseupItems()}   /* 舊存檔：七盞都亮，第八盞沒出現 */
     if(S.view==="c4breath"&&f.stripsOk)swap3("c4shirt");   /* 舊存檔停在比完的紙條上 */
     if(S.view==="c4deep"&&f.step===3&&!f.dgone)wait4();
   },
   over:{c4acc:function(f){return !!f.accOk},c4notes:function(f){return !!f.notesOk}},
   views:{
     shirtB4:{art:"cu_kid_bare"},cardB4:{art:"cu_card_back"},palm4:{art:"cu_palm"},near4:{art:"cu_door_outside_near"},
-    c4card0:{art:"cu_desk",html:card0View4,mount:function(b,f){onAct(b,"tilt",function(){f.tilt=!f.tilt;paperSnd();renderCloseupItems()})}},
+    c4card0:{art:"cu_desk",html:card0View4,mount:function(b,f){onAct(b,"tilt",function(){f.tilt=true;paperSnd();renderCloseupItems();after3(1100,function(){say(tale4("tilt0"),goBack)})})}},
     c4map:{art:"cu_desk",html:mapView4,mount:mapMount4},
     c4cab:{art:"cu_cabinet",html:cabView4,mount:cabMount4},c4pot:{art:"cu_stove",html:potView4,mount:potMount4},
     c4notes:{art:"cu_notes_door",html:notesView4,mount:notesMount4},
@@ -640,7 +701,7 @@ CHAPTERS[4]={
     c4cut:{art:"cu_desk",html:cutView4,mount:cutMount4},c4now:{art:"cu_paper_finger",html:nowView4,mount:nowMount4}
   },
   start:function(skip){
-    S.pov="qing";S.flags.r6=true;kn4=0;clearTimeout(knT4);clearTimeout(hold4);go4("shop");
+    S.pov="qing";S.flags.r6=S.flags.r7=true;bcOn4=false;newWk4=-1;kn4=0;clearTimeout(knT4);clearTimeout(hold4);go4("shop");
     if(skip)return;
     blackSay(black4("op","twenty4",{}),renderHotspots);
   }
@@ -651,7 +712,7 @@ Object.defineProperty(CHAPTERS[4].portraits,"紙人小孩",{get:function(){retur
 
 /* ---------------- 測試捷徑（網址加 #test） ---------------- */
 var CH4_STEPS=[["cardSeen","bye","herbOk"],["notesOk","sent"],["boatIn","in_boat","fed","oldIn","in_old1","bowlSeen","adultGot","drank"],["chengIn","cordOk","boxTaken","in_work","kidStep","kidOk"],["kidSet","dawn","breathSeen","stripsOk","shirtOff","d15"],["lanternGot","alleyIn","in_alley","three","deepIn","dgone","d16"],
-  ["in_old7","hand7","keyGot"],["drawOpen","ringing","pageGot","cardOn","yearOk","ground","wroteG","qing9"],["signed","court","sealed"],["lp7","eightOk","rosDone","kidUp","d19"],["cardOut","accOk","houseOk"],["penOn","byeOk"]];
+  ["in_old7","hand7","keyGot"],["drawOpen","ringing","pageGot","cardOn","yearOk","ground","wroteG","qing9"],["omitOk","signed","court","sealed"],["lp7","eightOk","rosDone","kidUp","d19"],["cardOut","accOk","houseOk"],["penOn","byeOk"]];
 function jumpCh4(n,scene,inv,pov,extra){
   startChapter(4,true);var f=S.flags;
   CH4_STEPS.slice(0,n).forEach(function(a){a.forEach(function(k){f[k]=true})});
