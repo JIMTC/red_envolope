@@ -59,10 +59,10 @@ HINTS.shrineCard=["鑰匙放好了，還差一樣。","鎖孔另一半是喜帖�
 HINTS.shrine=["結解開了，鑰匙也有了。","神龕鎖孔一半是鑰匙，一半是喜帖。兩樣都在你的物品欄裡。","點神龕靠近看鎖，選神龕鑰匙點鎖，再選紅色喜帖點鎖。次序不拘。"];
 HINTS.photo=["神龕已經開了。","裡面是一張照片。照片有正面，也有背面。","點照片，把它翻過來。"];
 HINTS.invitation=["敲門之後，門縫塞進來一張紅紙。","紅紙在店門前的地上，從櫃檯後面看得到。","在前鋪的話，先點左邊的櫃檯；再點門前地上的喜帖。"];
-HINTS.double=["櫃檯後面的扎紙手記，有一段講替身要哪三樣。","袖口是衣，頸後是髮。缺的是臉。師傅的櫃子裡有一張。","掀開白布，看過左右任一邊袖口、頸後和空白的臉，再把紙臉放到臉上，最後解開腰上的麻繩。"];
+HINTS.double=["櫃檯後面的扎紙手記，有一段講替身要哪三樣。","袖口是衣，頸後是髮。缺的是臉。師傅的櫃子裡有一張。","掀開白布，移動燭火，照到左右任一邊袖口、頸後和空白的臉，各點一下；再選紙臉，點它的臉，最後解開腰上的麻繩。"];
 HINTS.bambooJoin=["一截竹竿太短，要有繩子才接得起來。","竹竿在天井的竹籃，麻繩在閣樓紙人的腰上。拿到石桌上接。","點石桌，選竹竿放上去，把兩截疊一小段；再把麻繩放到相疊的地方，點三圈，拉緊繩尾，最後拿起長竿。"];
 HINTS.inner=["靈堂香爐底座裡的銅鑰匙，還沒用過。","銅鑰匙開的是內房的門。","選銅鑰匙，點天井中間那扇格子門靠近看鎖，再點近照裡的銅鎖。"];
-HINTS.mirror=["鏡面上的灰手擦不掉。邊上那道痕跡，像是紙角刮出來的。","用喜帖擦開銅鏡。鏡上的字是反的，桌上還有一面小手鏡。","選喜帖，在鏡面上來回擦，擦乾淨後把手鏡拖到鏡前。糊掉的兩個字，看床底木盒裡的信。"];
+HINTS.mirror=["鏡面上的灰手擦不掉。邊上那道痕跡，像是紙角刮出來的。","用喜帖擦開銅鏡。鏡上的字是反的，桌上還有一面小手鏡。","選喜帖，在鏡面上來回擦，擦乾淨後拿起手鏡，對著鏡上的字一行一行照過去。糊掉的兩個字，看床底木盒裡的信。"];
 HINTS.knot=["鏡子上糊掉兩個字，挽月的信裡寫了她怎麼打結。","她左手先動，右手留到最後。","把左邊線頭往外拉，再拉右邊線頭，最後把中間的紅線往下輕拉。"];
 function bothKeys(f){return !!(f.knotDone&&f.shrineKeyTaken)}
 /* 三條線同時開著：先給目前這個地點能做的，再照順序找下一個 */
@@ -778,12 +778,44 @@ function memLantern(){
 }
 
 /* ================= 謎題五：閣樓紙人 ================= */
+/* 掀開白布到貼上臉以前，只有燭光照到的一圈看得見。lamp1 是光的位置（圖片座標），離開再回來還在原處 */
+var lamp1={x:38,y:56},LAMP_R=.25;
+function lampOn(f){return !!(f.clothOff&&!f.facePut)}
 function doubleView(f){
-  return f.clothOff&&!f.ropeTaken?ci1(artImg("scene_waist_rope"),51,58,37,8,f.facePut?"take":""):"";
+  var h=f.clothOff&&!f.ropeTaken?ci1(artImg("scene_waist_rope"),51,58,37,8,f.facePut?"take":""):"";
+  if(!lampOn(f))return h;
+  var p=picPos(lamp1.x,lamp1.y);
+  return h+'<div class="dark1" style="--lx:'+p.x+"%;--ly:"+p.y+'%"></div><div class="lamp1" style="left:'+p.x+"%;top:"+p.y+'%">'+artImg("item_candle_lit")+"</div>";
+}
+/* 整張近照蓋一層觸控：拖動移動燭火；點暗處是把火移過去，點亮處才是查看 */
+function lampPad(){
+  var pad=document.createElement("div"),ph=$("phone"),W=ph.clientWidth,H=ph.clientHeight,o=picPos(0,0),e1=picPos(100,100),from,run=0;
+  function px(){var p=picPos(lamp1.x,lamp1.y);return [p.x/100*W,p.y/100*H]}
+  function put(x,y){
+    x=Math.max(W*.08,Math.min(W*.92,x));y=Math.max(H*.14,Math.min(H*.8,y));
+    lamp1={x:(x/W*100-o.x)/(e1.x-o.x)*100,y:(y/H*100-o.y)/(e1.y-o.y)*100};
+    var d=$("closeupItems").querySelector(".dark1"),l=$("closeupItems").querySelector(".lamp1");if(!d)return;
+    d.style.setProperty("--lx",x+"px");d.style.setProperty("--ly",y+"px");l.style.left=x+"px";l.style.top=y+"px";
+  }
+  function go(x,y){
+    var a=px(),t0=Date.now(),id=++run;
+    (function st(){if(id!==run||!pad.isConnected)return;var t=Math.min(1,(Date.now()-t0)/380);put(a[0]+(x-a[0])*t,a[1]+(y-a[1])*t);if(t<1)setTimeout(st,16)})();
+  }
+  pad.className="lamp-pad";hotEl.appendChild(pad);
+  dragPull(pad,{mute:true,start:function(){run++;from=px()},move:function(dx,dy){put(from[0]+dx,from[1]+dy)},
+    tap:function(e){
+      var b=ph.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,p=px(),best=null,ba=1e9;
+      if(Math.hypot(x-p[0],y-p[1])>LAMP_R*W){go(x,y);return}
+      Array.prototype.forEach.call(hotEl.querySelectorAll(".hotspot"),function(h){
+        var r=h.getBoundingClientRect(),s=r.width*r.height;
+        if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&s<ba){ba=s;best=h}
+      });
+      if(best)best.click();
+    }});
 }
 function detailDouble(f){
   if(!f.clothOff){hs1(50,50,"白布",function(){
-    dropSel1();f.clothOff=true;sweepSnd();showCloseup("double");renderHotspots();
+    dropSel1();f.clothOff=true;lamp1={x:38,y:56};sweepSnd();showCloseup("double");renderHotspots();
     say(tale1("cloth"));
   },70,60);return}
   if(f.ropeTaken)return;   /* 解完就結束，近照只看不說 */
@@ -792,6 +824,7 @@ function detailDouble(f){
   hs1(59,46,"頸後",function(){dropSel1();f.sawHair=true;say(seenT1("hair"),lack1)},14,18);
   hs1(49,29,"紙人的臉",doubleFace,26,18);
   hs1(50,58,"腰上的麻繩",untieRope,40,10);
+  if(lampOn(f))lampPad();
 }
 function cuff1(){dropSel1();S.flags.sawCuff=true;say(seenT1("cuff"),lack1)}
 /* 三處都看過，還沒有紙臉：說出缺什麼 */
@@ -1127,7 +1160,7 @@ function memKnot(){
 
 /* ================= 謎題十：銅鏡 ================= */
 var MIRROR_COLS=["結從心起","線從手來","先鬆▓","後放▓","紅線引路","門自開"];
-function mirrorCols(){return '<div class="glass-text">'+MIRROR_COLS.map(function(t){return "<span>"+t.replace("▓",'<em>▓</em>')+"</span>"}).join("")+"</div>"}
+function mirrorCols(read){return '<div class="glass-text">'+MIRROR_COLS.map(function(t,i){return "<span"+(read&&read.indexOf(i)>=0?' class="read1"':"")+">"+t.replace("▓",'<em>▓</em>')+"</span>"}).join("")+"</div>"}
 function mirrorView(){
   var f=S.flags;dropSel1();
   enterCloseup("mirrorBig");
@@ -1137,8 +1170,8 @@ function mirrorView(){
 function mirrorHtml(f){
   if(!f.mirrorWiped)return ci1('<canvas class="glass-fog" role="button" tabindex="0" aria-label="銅鏡鏡面"></canvas>',56,37.3,47,44)+ci1(artImg("item_hand_mirror"),24,76,25,17);
   var h=ci1('<div class="bride-crop"></div>',69,41,22,27,"glass-bride");
-  if(!f.mirrorDone)return h+ci1('<div class="flip">'+mirrorCols()+"</div>",53,37,38,30)+
-    (function(){var p=fr1(56,37.3,47,44),q=fr1(24,76,25,17);return target("glass",p[0],p[1],p[2],p[3],"銅鏡鏡面")+piece("hand",artImg("item_hand_mirror"),q[0],q[1],q[2],q[3],"小手鏡","glow")})();
+  if(!f.mirrorDone)return h+ci1('<div class="flip">'+mirrorCols(f.mirCols)+"</div>",53,37,38,30,"base1")+
+    (function(){var p=fr1(56,37.3,47,44),q=fr1(24,76,25,17);return target("glass",p[0],p[1],p[2],p[3],"銅鏡鏡面")+'<button class="bp glow hand1" aria-label="小手鏡" style="left:'+q[0]+"%;top:"+q[1]+"%;width:"+q[2]+"%;height:"+q[3]+'%">'+artImg("item_hand_mirror")+"</button>"})();
   return h+ci1('<div class="hand-glass">'+mirrorCols()+"</div>",54,40,56,34);
 }
 /* 用喜帖一塊一塊擦。擦過的點記在 fogPts，離開再回來仍是乾淨的 */
@@ -1209,11 +1242,64 @@ function mirrorClean(cv){
 function mirrorMount(box,f){
   if(!f.mirrorWiped){fogMount(box.querySelector(".glass-fog"),f);return}
   if(!f.mirrorWiped||f.mirrorDone)return;
-  wirePieces(box,function(p){
-    if(p!=="hand"){dropSel1();say(j1("反的。得拿什麼再照一次。"));return}                              /* [增] */
-    f.mirrorDone=true;successSnd();renderHotspots();renderProgress();
-    say(tale1("glass").concat(docRead("letter")?[[J1N,"鏡裡缺的……就是信上這兩個字。"],EIGHT1]:j1("是挽月的字。她做事一定留兩手，另一手在哪裡？")));
-  });
+  wirePieces(box,function(){dropSel1();say(j1("反的。得拿什麼再照一次。"))});                          /* [增] */
+  handMirror(box,f);
+}
+/* 拿著手鏡照。手指握在鏡柄，鏡圈在左上方，不會被手擋住。
+   鏡圈裡的字是正的；一行照滿 0.25 秒，銅鏡上那一行就轉正。六行都轉正就解開 */
+function handMirror(box,f){
+  var h=box.querySelector(".hand1"),ph=$("phone"),W=ph.clientWidth,H=ph.clientHeight,r=W*.175,size=r/.254,
+    held=null,s=S,cx=0,cy=0,lag=[0,0],dwell=[0,0,0,0,0,0],home,last=0,auto=null,leanT=0,bc=fr1(68.5,34,1,1),br=[bc[0]/100*W,bc[1]/100*H];
+  var spans=box.querySelectorAll(".base1 span"),off=ph.getBoundingClientRect();
+  var cols=Array.prototype.map.call(spans,function(e){var q=e.getBoundingClientRect();return [q.left+q.width/2-off.left,q.top+q.height/2-off.top]});
+  f.mirCols=f.mirCols||[];
+  function at(x,y){
+    cx=Math.max(r*.6,Math.min(W-r*.6,x));cy=Math.max(r*.8,Math.min(H*.8,y));
+    held.style.transform="translate("+(cx-size*.453)+"px,"+(cy-size*.357)+"px)";
+    held.querySelector(".lens-in").style.transform="translate("+(r-cx)+"px,"+(r-cy)+"px)";
+  }
+  function lift(x,y){
+    held=document.createElement("div");held.className="held1";held.style.width=held.style.height=size+"px";
+    held.innerHTML=artImg("item_hand_mirror")+'<div class="lens1" style="width:'+2*r+"px;height:"+2*r+"px;left:"+(size*.453-r)+"px;top:"+(size*.357-r)+'px"><div class="lens-in" style="width:'+W+"px;height:"+H+'px">'+
+      ci1('<div class="upright">'+mirrorCols()+"</div>",53,37,38,30)+ci1('<div class="bride-crop"></div>',69,41,22,27,"lens-bride"+(f.mirBride?" lean1":""))+"</div></div>";
+    box.appendChild(held);h.style.visibility="hidden";at(x,y);lag=[cx,cy];last=Date.now();smp("wood2",.15,1.4);tick();
+  }
+  function drop(){if(held)held.remove();held=null;h.style.visibility=""}
+  function tick(){
+    if(S!==s||!held||!held.isConnected)return;
+    var now=Date.now(),dt=Math.min(60,now-last);last=now;
+    if(auto)auto(now);
+    /* 鏡裡的新娘慢一拍：手停了，它還在動 */
+    lag[0]+=(cx-lag[0])*dt/420;lag[1]+=(cy-lag[1])*dt/420;
+    var b=held.querySelector(".lens-bride");b.style.marginLeft=(lag[0]-cx)*.45+"px";b.style.marginTop=(lag[1]-cy)*.2+"px";
+    if(!f.mirBride&&Math.hypot(cx-br[0],cy-br[1])<r*.9){   /* 照到它的臉 */
+      f.mirBride=true;leanT=now;duck(2.4);
+      setTimeout(function(){if(S===s&&b.isConnected){b.classList.add("lean1");creakSnd()}},650);
+    }
+    for(var i=0;i<cols.length;i++){
+      if(f.mirCols.indexOf(i)>=0)continue;
+      if(Math.abs(cx-cols[i][0])<r*.42&&Math.abs(cy-cols[i][1])<r*.55)dwell[i]+=dt;else dwell[i]=0;
+      if(dwell[i]>=250){f.mirCols.push(i);spans[i].classList.add("read1");smp("coin",.08,1.7)}
+    }
+    if(f.mirCols.length>=cols.length){finish();return}
+    setTimeout(tick,16);
+  }
+  function finish(){
+    S.busy=true;
+    setTimeout(function(){
+      if(S!==s)return;S.busy=false;drop();
+      f.mirrorDone=true;f.mirCols=null;successSnd();renderHotspots();renderProgress();
+      say(tale1("glass").concat(docRead("letter")?[[J1N,"鏡裡缺的……就是信上這兩個字。"],EIGHT1]:j1("是挽月的字。她做事一定留兩手，另一手在哪裡？")));
+    },Math.max(900,leanT+2900-Date.now()));   /* 等鏡裡的它動完 */
+  }
+  function grip(dx,dy){return [home[0]+dx-size*.328,home[1]+dy-size*.483]}
+  dragPull(h,{start:function(){dropSel1();var q=h.getBoundingClientRect(),o=ph.getBoundingClientRect();home=[q.left+q.width/2-o.left,q.top+q.height/2-o.top]},
+    move:function(dx,dy){var p=grip(dx,dy);if(!held)lift(p[0],p[1]);else at(p[0],p[1])},
+    end:drop,cancel:drop,
+    tap:function(){   /* 點一下：自己從頭照到尾 */
+      var a=cols[0],z=cols[5],t0=Date.now();S.busy=true;lift(a[0]-r*.4,a[1]);
+      auto=function(now){var t=Math.min(1,(now-t0)/3600);at(a[0]-r*.4+(z[0]-a[0]+r*.4)*t,a[1]);if(t===1&&now-t0>6000){S.busy=false;auto=null;drop()}};
+    }});
 }
 
 /* ================= 謎題十一：同心結 ================= */

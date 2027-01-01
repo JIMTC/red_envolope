@@ -79,7 +79,7 @@ function dragPull(el,o){
   var st=null;
   el.addEventListener("pointerdown",function(e){
     if(!S||S.busy||st||(e.button&&e.button>0))return;audio();
-    st={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};o.start();
+    st={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};o.start(e);
     try{el.setPointerCapture(e.pointerId)}catch(x){}
     e.preventDefault();
   });
@@ -96,7 +96,7 @@ function dragPull(el,o){
     if(!S||S.busy||!el.isConnected||!isIdle())return;
     if(cancel){if(o.cancel)o.cancel()}
     else if(m){if(o.end)o.end()}
-    else{clickSnd();o.tap()}
+    else{if(!o.mute)clickSnd();o.tap(e)}
   }
   el.addEventListener("pointerup",function(e){end(e,false)});
   el.addEventListener("pointercancel",function(e){end(e,true)});
