@@ -50,7 +50,7 @@ HINTS.lightPut=["燭要先立穩，才好點。","櫃檯上兩本冊子中間，
 HINTS.lightFire=["燭立好了，還差火。","火柴對著燭台上的白燭用。","選火柴，點燭台上的白燭；把火柴往盒邊一劃，再移到燭芯。"];
 HINTS.lightTake=["燭已經點著了，還留在櫃檯上。","帶著它走，靈堂和閣樓都用得到。","點櫃檯上的燭台，再點那支亮著的白燭。"];
 HINTS.clock=["戌時怎麼換算成鐘點？有人在紙上寫過。","夜街的尋人啟事寫著，戌時一刻就是七點一刻。","把古鐘撥到七點四十五分。"];
-HINTS.incense=["櫃檯後面的扎紙手記，寫了守靈點香的次序。","遮頭的是傘，踏腳的是鋤頭，牽手的是紅線。","先點右邊，再點左邊，最後點中間。底座彈開後拿銅鑰匙。"];
+HINTS.incense=["櫃檯後面的扎紙手記，寫了守靈點香的次序。","遮頭的是傘，踏腳的是鋤頭，牽手的是紅線。","用燭火先點右邊，再點左邊，最後點中間。底座彈開後拿銅鑰匙。"];
 HINTS.cabinet=["師傅的日記說，鎖用的是「那一夜」的日子。牆上的剪報寫了那一夜。","報頭看年和月，內文看哪一夜。別用報紙出刊的日子。","撥到三年、九月、十六日，再拉櫃門。"];
 HINTS.cabOpen=["師傅的櫃子已經開了。裡面的東西看完了嗎？","上層壓著一張單子，下層有一個布包。","先把帳單讀到最後，再拿下層的布包。"];
 HINTS.letter=["內房不只有鏡子。床邊看過了嗎？","喜床底下露出一角木盒。","點喜床，把床底的木盒拉出來、打開，再把信讀到最後。"];
@@ -63,7 +63,7 @@ HINTS.double=["櫃檯後面的扎紙手記，有一段講替身要哪三樣。",
 HINTS.bambooJoin=["一截竹竿太短，要有繩子才接得起來。","竹竿在天井的竹籃，麻繩在閣樓紙人的腰上。拿到石桌上接。","點石桌，選竹竿放上去，把兩截疊一小段；再把麻繩放到相疊的地方，點三圈，拉緊繩尾，最後拿起長竿。"];
 HINTS.inner=["靈堂香爐底座裡的銅鑰匙，還沒用過。","銅鑰匙開的是內房的門。","選銅鑰匙，點天井中間那扇格子門靠近看鎖，再點近照裡的銅鎖。"];
 HINTS.mirror=["鏡面上的灰手擦不掉。邊上那道痕跡，像是紙角刮出來的。","用喜帖擦開銅鏡。鏡上的字是反的，桌上還有一面小手鏡。","選喜帖，在鏡面上來回擦，擦乾淨後把手鏡拖到鏡前。糊掉的兩個字，看床底木盒裡的信。"];
-HINTS.knot=["鏡子上糊掉兩個字，挽月的信裡寫了她怎麼打結。","她左手先動，右手留到最後。","先點左邊線頭，再點右邊線頭，最後輕拉紅線。"];
+HINTS.knot=["鏡子上糊掉兩個字，挽月的信裡寫了她怎麼打結。","她左手先動，右手留到最後。","把左邊線頭往外拉，再拉右邊線頭，最後把中間的紅線往下輕拉。"];
 function bothKeys(f){return !!(f.knotDone&&f.shrineKeyTaken)}
 /* 三條線同時開著：先給目前這個地點能做的，再照順序找下一個 */
 var TODO1=[
@@ -202,7 +202,7 @@ function sceneItemsCh1(f){
   if(has("candleLit"))h+=sceneItem('<div class="warm-glow"></div>',50,96,150,58,"glowbox");   /* 燭在身上，光跟著走 */
   if(s==="shop"){
     h+=it1('<b class="wy-note">紅糖別跟硃砂放一起</b>',30,75,6,7);
-    [[42,73.2,"#7d1712"],[51,75.6,"#8a3a3c"],[39,79.6,"#5e2618"]].forEach(function(p,i){if(i<2||!f.sugarTaken)h+=it1(powderPack(p[2]),p[0],p[1],9.5,3.8)});
+    PACK1.forEach(function(p,i){if(i<2||!f.sugarTaken)h+=it1(powderPack(p[2]),p[0],p[1],9.5,3.8)});
   }
   if(s==="front"){
     if(f.clockDone)h+=it1(artImg("scene_ladder"),80,33,17,56);
@@ -359,7 +359,7 @@ function detailCh1(v,f){
   }
   if(v==="hallIncense"){
     if(!f.incenseDone)hs1(50,64,"香爐",incenseTalk,56,26);
-    if(!f.incenseDone)STICKS1.forEach(function(s){hs1(s.x,33,s.label,function(){tapIncense(s.k)},10.4,40)});
+    if(!f.incenseDone&&!has("candleLit"))STICKS1.forEach(function(s){hs1(s.x,33,s.label,function(){tapIncense(s.k)},10.4,40)});
     if(f.incenseOpen&&!f.copperKeyTaken)hs1(40,68,"香爐底座裡的銅鑰匙",takeCopperKey,34,18);
   }
   if(v==="drawer"){
@@ -531,44 +531,64 @@ function powderPuzzle(){
   if(f.sugarDone)return;
   if(!f.powderIntro){
     f.powderIntro=true;
-    say(tale1("paints"),
-      openPowders);
+    say(tale1("paints"),function(){enterCloseup("powders")});
     return;
   }
-  openPowders();
+  enterCloseup("powders");
 }
-function openPowders(){
-  openModal(modalHead("顏料桌","三包紅粉長得一模一樣。逐包聞一聞、沾水看反應，辨出哪一包是紅糖。",art("bg_shop_night"))+
-    POWDERS.map(function(p,i){
-      return '<button class="choice-btn" data-powder="'+i+'"><span class="swatch '+p.sw+'"></span>第'+["一","二","三"][i]+'包紅粉</button>';
-    }).join("")+closeBtnHtml());
-  wireClose();
-  Array.prototype.forEach.call(document.querySelectorAll("[data-powder]"),function(btn){
-    btn.addEventListener("click",function(){examinePowder(+btn.getAttribute("data-powder"))});
+/* 把大場景的一角放大當近照：圖片座標 → 畫面座標 */
+function zp1(v,x,y){var z=CHAPTERS[1].views[v].zoom,p=$("phone");return {x:50+(x-z.x)*z.k,y:z.ty+(y-z.y)*z.k*16/9*p.clientWidth/p.clientHeight}}
+/* 解完就離開近照，回到大場景 */
+function leaveCu1(){S.history.pop();S.view=null;hideCloseup();renderHotspots()}
+var PACK1=[[42,73.2,"#7d1712"],[51,75.6,"#8a3a3c"],[39,79.6,"#5e2618"]],NO1=["一","二","三"],powderFresh=false;
+function openPack(c){return '<svg viewBox="0 0 200 130" aria-hidden="true"><path d="M8 74L70 10L192 42L136 122Z" fill="#94835a" stroke="#1a1009" stroke-width="4" stroke-linejoin="round"/><path d="M70 10L96 66L8 74M96 66L192 42M96 66L136 122" stroke="#4b3d22" stroke-width="2.5" fill="none" opacity=".6"/><ellipse cx="98" cy="70" rx="50" ry="25" fill="'+c+'" stroke="#1a1009" stroke-width="3"/><path d="M62 66q16-16 36-14q24 0 36 14q-34 12-72 0z" fill="#fff" opacity=".13"/></svg>'}
+/* 水碗：硃砂沉底、胭脂浮面、紅糖化開。結果看得見，不靠文字 */
+function bowlWater(n,fresh){
+  var g="",i,a,r;
+  if(n===0)g='<ellipse class="pw-sink" cx="100" cy="42" rx="44" ry="9" fill="#9c1d16"/><ellipse class="pw-sink" cx="100" cy="39" rx="27" ry="5" fill="#c8301f"/>';
+  if(n===1)for(i=0;i<46;i++){a=i*2.4;r=Math.sqrt(i/46);g+='<ellipse class="pw-float" cx="'+(100+Math.cos(a)*r*74).toFixed(1)+'" cy="'+(30+Math.sin(a)*r*17).toFixed(1)+'" rx="'+(5+i%4*2)+'" ry="'+(2+i%3)+'" fill="#d98292" opacity="'+(.55+i%4*.12)+'"/>'}
+  if(n===2)g='<ellipse class="pw-melt" cx="100" cy="30" rx="86" ry="23" fill="#6b3012" opacity=".92"/><path class="pw-melt" d="M52 30q24-14 48 0t48 0" stroke="#a65a26" stroke-width="3" fill="none" opacity=".7"/>';
+  return '<svg class="pw-water'+(fresh?" fresh":"")+'" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="100" cy="30" rx="88" ry="25" fill="#39494a" stroke="#141a1a" stroke-width="3"/>'+g+'<path d="M36 22q30-13 66-11" stroke="#dfeae6" stroke-width="2.5" fill="none" opacity=".5"/></svg>';
+}
+function powdersView(f){
+  var b=zp1("powders",22.7,73.2),k=f.pwHand,h=bx(bowlWater(f.pwBowl,powderFresh),b.x,b.y,24,5.2);
+  powderFresh=false;
+  PACK1.forEach(function(p,i){
+    if(i===k)return;var q=zp1("powders",p[0],p[1]);
+    h+=piece("p"+i,powderPack(p[2]),q.x,q.y,23,8,"第"+NO1[i]+"包紅粉");
   });
+  h+=target("bowl",b.x,b.y,32,13,"一碗清水");
+  if(k!=null)h+=piece("p"+k,openPack(PACK1[k][2]),50,68,50,17,"手上的第"+NO1[k]+"包紅粉","glow")+benchBtn("take","拿走這包",50,80.5);
+  return h;
 }
-function examinePowder(i){
-  var p=POWDERS[i],seen=[];
-  function draw(){
-    openModal(modalHead("第"+["一","二","三"][i]+"包紅粉",seen.length?seen.map(function(k){return "陸景行：「"+p[k]+"」"}).join("<br>"):"怎麼分？",art("bg_shop_night"))+
-      '<div class="tri">'+[["look","看一看"],["smell","聞一聞"],["water","沾點水"]].map(function(b){return '<button class="choice-btn'+(seen.indexOf(b[0])>=0?" picked":"")+'" data-try="'+b[0]+'">'+b[1]+"</button>"}).join("")+"</div>"+
-      '<button class="choice-btn" id="powderTake">拿走這包</button>'+
-      '<button class="choice-btn paper-strip" id="powderBack">放回去，再看別的</button>');
-    Array.prototype.forEach.call(document.querySelectorAll("[data-try]"),function(b){
-      b.addEventListener("click",function(){clickSnd();var k=b.getAttribute("data-try");if(k==="water")dropSnd();if(seen.indexOf(k)<0)seen.push(k);draw()});
-    });
-    $("powderBack").addEventListener("click",function(){clickSnd();openPowders()});
-    $("powderTake").addEventListener("click",function(){
-      closeModal();
-      var f=S.flags;
-      if(p.no){failSnd();say(j1.apply(null,p.no));return}
-      f.sugarDone=true;f.sugarTaken=true;renderHotspots();renderProgress();
-      takeIntoInventory("sugar",1,20.5,82.5,function(){
-        say(tale1("sugar").concat(tale1(f.childSeen?"sugarHeard":"sugarNew")),updateObjective);
-      });
-    });
-  }
-  draw();
+function powdersMount(box,f){
+  /* 點一下：拿到眼前看、聞；再點一下放回去。拖到碗裡：沾水 */
+  wirePieces(box,function(p,t){
+    dropSel1();
+    var i=p?+p.slice(1):f.pwHand;
+    if(i==null){say(j1("怎麼分？"));return}
+    wetPowder(i);
+  },{onTap:function(p){
+    var i=+p.slice(1);dropSel1();
+    if(f.pwHand===i){f.pwHand=null;paperSnd();renderCloseupItems();return true}
+    var seen=f.pwSeen=f.pwSeen||{},w=POWDERS[i],again=seen["a"+i];
+    f.pwHand=i;seen["a"+i]=1;paperSnd();renderCloseupItems();
+    say(again?j1(w.smell):j1(w.look,w.smell));return true;
+  }});
+  onAct(box,"take",takePowder);
+}
+function wetPowder(i){
+  var f=S.flags,s=S;
+  f.pwBowl=i;powderFresh=true;renderCloseupItems();dropSnd();
+  S.busy=true;setTimeout(function(){if(S!==s)return;S.busy=false;say(j1(POWDERS[i].water))},1000);
+}
+function takePowder(){
+  var f=S.flags,i=f.pwHand;if(i==null||f.sugarDone)return;dropSel1();
+  if(POWDERS[i].no){failSnd();say(j1.apply(null,POWDERS[i].no),function(){f.pwHand=null;renderCloseupItems()});return}
+  f.sugarDone=true;f.sugarTaken=true;f.pwHand=f.pwBowl=f.pwSeen=null;leaveCu1();renderProgress();
+  takeIntoInventory("sugar",1,20.5,82.5,function(){
+    say(tale1("sugar").concat(tale1(f.childSeen?"sugarHeard":"sugarNew")),updateObjective);
+  });
 }
 
 /* ================= 抽屜、燈籠、燭台 ================= */
@@ -648,9 +668,15 @@ function incenseView(f){
     var t=picPos(s.x,s.y);
     h+='<div class="incense-smoke" style="left:'+t.x+'%;top:'+t.y+'%"></div><div class="incense-flame" style="left:'+t.x+'%;top:'+t.y+'%"></div>';
   });
+  /* 手上有火：把燭火移到香頭，或直接點那炷香 */
+  if(!f.incenseDone&&has("candleLit"))h+=STICKS1.map(function(s){return tg1(s.k,s.x,33,10.4,40,s.label)}).join("")+pc1("flame",artImg("item_candle_lit"),82,62,24,20,"點著的白燭","glow");
   if(f.incenseOpen)h+=ci1(DARK_HOLE,40,69,30,15,"compartment-open");
   if(f.incenseOpen&&!f.copperKeyTaken)h+=ci1(SCENE_ITEM_ART.copperKey,40,68,20,15,"take");
   return h;
+}
+function incenseMount(box,f){
+  if(f.incenseDone||!has("candleLit"))return;
+  wirePieces(box,function(p,t){tapIncense(t)},{tip:function(p){var r=p.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.16]}});
 }
 function incenseTalk(){
   var f=S.flags;dropSel1();
@@ -926,28 +952,7 @@ function childPuzzle(){
 function wellPuzzle(){
   var f=S.flags;
   if(f.wellDone){dropSel1();return}
-  if(S.selected==="bambooShort"){
-    S.selected=null;renderInv();
-    f.shortTried=true;say(tale1("wellShort"));
-    return;
-  }
-  if(S.selected==="bamboo"){
-    S.selected=null;renderInv();
-    var anim=$("useAnim");
-    var wp=picPos(28,84);
-    anim.innerHTML='<div class="ripple" style="left:'+wp.x+"%;top:"+wp.y+'%"><i></i><i></i></div><div class="anim-bamboo" style="left:17%;top:30%;width:22%;height:56%">'+itemIcon("bamboo")+"</div>";
-    S.busy=true;smp("wood",.3,.7)||noiseBurst(.4,.12,500);
-    setTimeout(function(){if(smp("splash",.5,.85))return;noiseBurst(.3,.16,700);tone(520,.2,"triangle",.08)},1050);
-    setTimeout(function(){
-      anim.innerHTML="";S.busy=false;successSnd();
-      /* the long pole leans back by the well — used items leave the inventory */
-      take("bamboo");
-      f.wellDone=true;f.wellCoinsReady=true;renderHotspots();renderProgress();
-      say(tale1("wellDone"),
-        function(){renderHotspots();updateObjective()});
-    },1750);
-    return;
-  }
+  if(S.selected==="bambooShort"||S.selected==="bamboo"){dropSel1();enterCloseup("well");return}
   if(S.selected){S.selected=null;renderInv()}
   if(has("bambooShort")&&!f.bambooJoined){
     say(tale1("wellTwo"));
@@ -958,6 +963,49 @@ function wellPuzzle(){
     return;
   }
   say(seenT1("well"));
+}
+/* 井口近照：拖著竹竿往下放。短的碰不到水；長的碰到銅錢以後，再慢慢提上來 */
+function wellView(f){
+  var w=zp1("well",28,83.4),long=has("bamboo"),on=long||has("bambooShort"),
+    h=bx('<i class="well-glint"></i>',w.x,w.y,9,2.6,"well-coins"+(f.wellHook?" up":""))+'<div class="well-rip" style="left:'+w.x+"%;top:"+w.y+'%"></div>';
+  if(!on)return h;
+  var p='<i class="pole-a" style="background-image:url('+art("scene_pole_a")+')"></i>';
+  return h+'<div class="pole-clip" style="height:'+w.y+'%"><div class="pole '+(long?"long":"short")+'" style="left:'+w.x+'%">'+(long?p+p+'<b>'+artImg("scene_rope_knot")+"</b>":p)+'<em class="pole-coin">'+SCENE_ITEM_ART.coinPair+"</em></div></div>"+
+    '<button class="bp pole-grip" aria-label="'+(long?"接好的長竹竿":"短竹竿")+'" style="left:'+w.x+'%;top:26%;width:30%;height:52%"></button>';
+}
+function wellMount(box,f){
+  var g=box.querySelector(".pole-grip");if(!g)return;
+  var H=$("phone").clientHeight,pole=box.querySelector(".pole"),rip=box.querySelector(".well-rip"),
+    long=has("bamboo"),water=zp1("well",28,83.4).y/100,top=.3,max=(long?water+.11:water-.07)-top,at=f.wellHook?max:0,from=0,wet=at>water-top;
+  function set(v){
+    at=Math.max(0,Math.min(max,v));
+    pole.style.transform="translate(-50%,"+((top+at)*H)+"px) translateY(-100%)";
+    pole.classList.toggle("has-coin",!!f.wellHook);
+    g.style.top=Math.max(20,Math.min((top+at)*100-20,water*100-18))+"%";
+    var w=at>water-top;if(w!==wet){wet=w;rip.innerHTML='<div class="ripple now"><i></i><i></i></div>';smp("splash",w?.3:.45,w?1.15:.85)||noiseBurst(.2,.12,700)}
+  }
+  function check(){
+    if(!long&&at>=max-.004){smp("wood",.25,.8);f.shortTried=true;say(tale1("wellShort"),function(){glide(0)});return true}
+    if(long&&!f.wellHook&&at>=max-.004){f.wellHook=true;box.querySelector(".well-coins").classList.add("up");set(at);smp("coin",.25,.8);say(tale1("wellDone",null,0,3));return true}
+    if(f.wellHook&&at<=max*.45){wellGot();return true}
+  }
+  function glide(to){
+    var s=S,a=at,t0=Date.now();S.busy=true;
+    (function st(){
+      if(S!==s)return;
+      if(!pole.isConnected){S.busy=false;return}
+      var t=Math.min(1,(Date.now()-t0)/650);set(a+(to-a)*t);
+      if(t<1)setTimeout(st,16);else{S.busy=false;check()}
+    })();
+  }
+  set(at);
+  dragPull(g,{start:function(){from=at;dropSel1()},move:function(dx,dy){set(from+dy/H);return check()},
+    tap:function(){dropSel1();glide(f.wellHook?0:max)}});
+}
+function wellGot(){
+  var f=S.flags;if(f.wellDone)return;
+  take("bamboo");f.wellHook=null;f.wellDone=true;f.wellCoinsReady=true;successSnd();leaveCu1();renderProgress();
+  say(tale1("wellDone",null,3),function(){renderHotspots();updateObjective()});
 }
 function trapShort(n){return "要三枚銅錢。還差"+["三","兩","一"][n]+"枚。"}
 function trapPuzzle(){
@@ -1174,47 +1222,72 @@ function shrineTalkCh1(){
   if(f.knotDone||f.shrineDone){enterCloseup("shrine");return}
   dropSel1();
   if(!f.shrineSeen){f.shrineSeen=true;
-    say(tale1("shrine"),function(){if(f.mirrorDone)openKnot()});return}
+    say(tale1("shrine"),function(){if(f.mirrorDone)enterCloseup("knot")});return}
   if(!f.mirrorDone){say(j1("挽月繫的結。硬拉只會越拉越死。"));return}
-  openKnot();
+  enterCloseup("knot");
 }
-/* 結身三個樣子：綁緊、左邊鬆開、兩邊都鬆 */
-function knotSvg(n){
-  function th(d){return '<path d="'+d+'" stroke="#4a0a0c" stroke-width="11"/><path d="'+d+'" stroke="#b8292c" stroke-width="7"/><path d="'+d+'" stroke="#e0685c" stroke-width="1.6" opacity=".6"/>'}
-  return '<svg class="knot-svg" viewBox="0 0 400 130" fill="none" stroke-linecap="round" aria-hidden="true">'+
-    th(n>0?"M20 20C90 24 128 40 176 62C150 86 118 100 96 124":"M20 20C80 24 110 60 150 40C190 14 206 64 176 66C132 68 130 18 184 48")+
-    th(n>1?"M380 20C310 24 272 40 224 62C250 86 282 100 304 124":"M380 20C320 24 290 60 250 40C210 14 194 64 224 66C268 68 270 18 216 48")+
-    (n>1?th("M176 62Q200 74 224 62"):'<g transform="translate(200 54)">'+th("M-22 -14Q0 18 22 -14M-22 14Q0 -18 22 14")+"</g>")+
-    th("M200 "+(n>1?68:66)+"Q"+(n>1?"200 96 200 126":"206 92 198 126"))+"</svg>";
-}
-function openKnot(){
-  var seq=[];
-  function q(t){return "陸景行：「"+t+"」"}
-  function draw(status){
-    openModal(modalHead("同心結",status||"結上繫著一根紅線，一頭連向神龕，一頭垂向地面，沿石板縫延伸回內房方向。",art("bg_courtyard_funeral"))+
-      knotSvg(seq.length)+
-      '<button class="choice-btn'+(seq.indexOf("left")>=0?" picked":"")+'" id="knotLeft">鬆開左邊線頭</button>'+
-      '<button class="choice-btn'+(seq.indexOf("right")>=0?" picked":"")+'" id="knotRight">放開右邊線頭</button>'+
-      '<button class="choice-btn" id="knotPull">順著紅線輕拉</button>'+
-      '<button class="choice-btn paper-strip" id="knotHard">用力硬拉紅線</button>'+closeBtnHtml());
-    wireClose();
-    function fail(t){seq=[];failSnd();noiseBurst(.18,.14,900);draw("結身收緊，紅線輕輕顫動。<br>"+q(t))}
-    $("knotLeft").addEventListener("click",function(){clickSnd();if(seq.length)return;seq.push("left");tone(520,.25,"triangle",.1);draw(q("先鬆左。"))});
-    $("knotRight").addEventListener("click",function(){
-      clickSnd();if(seq.length===2)return;
-      if(!seq.length){fail("收緊了。……我又只顧看她右手。");return}
-      seq.push("right");tone(640,.25,"triangle",.1);draw(q("後放右。"));
-    });
-    $("knotPull").addEventListener("click",function(){
-      clickSnd();
-      if(seq.length<2){fail("還沒到拉的時候。");return}                                              /* 沿用 */
-      closeModal();
-      var f=S.flags;f.knotDone=true;renderProgress();successSnd();noiseBurst(.4,.08,2400);
-      say(tale1("knot").concat(f.shrineKeyTaken?j1("都齊了。開神龕。"):[]),updateObjective);
-    });
-    $("knotHard").addEventListener("click",function(){clickSnd();fail("不能拉斷。這是她親手繫的。")});
+/* 結身跟著手指變：a、b 是左右兩邊鬆開的程度，t 是收緊的程度，d 是正在拉的那一頭的位移 */
+var KT1=[84,210,70,150,100,110,150,100,190,74,206,124,176,126,132,128,130,78,184,108],KL1=[84,210,74,170,96,140,130,128,150,118,165,117,176,122,150,90,110,70,80,60];
+function knot1Svg(a,b,t,d){
+  function th(p){return '<path d="'+p+'" stroke="#3a0709" stroke-width="15"/><path d="'+p+'" stroke="#b8292c" stroke-width="10"/><path d="'+p+'" stroke="#e0685c" stroke-width="2" opacity=".6"/>'}
+  function side(k,flip,e){
+    var v=KT1.map(function(n,i){var r=n+(KL1[i]-n)*k;if(i>3&&t)r=i%2?108+(r-108)*(1-t*.3):190+(r-190)*(1-t*.3);return r});
+    if(flip)v=v.map(function(n,i){return i%2?n:400-n});
+    v[0]+=e[0];v[1]+=e[1];v[2]+=e[0]*.6;v[3]+=e[1]*.6;
+    v=v.map(function(n){return n.toFixed(1)});
+    return th("M"+v[0]+" "+v[1]+"C"+v.slice(2,8).join(" ")+"C"+v.slice(8,14).join(" ")+"C"+v.slice(14,20).join(" "))+'<circle cx="'+v[0]+'" cy="'+v[1]+'" r="11" fill="#b8292c" stroke="#3a0709" stroke-width="4"/>';
   }
-  draw();
+  var z=[0,0],l=d.L||z,r=d.R||z,p=d.P||z,c=1-t*.25,x=200+p[0],y=318+p[1];
+  return '<svg viewBox="0 0 400 360" fill="none" stroke-linecap="round" aria-hidden="true">'+
+    th("M200 128Q"+(204+p[0]*.3)+" "+(210+p[1]*.3)+" "+x+" "+y)+'<path d="M'+(x-10)+" "+y+"l-5 32M"+x+" "+y+"v36M"+(x+10)+" "+y+'l5 32" stroke="#b8292c" stroke-width="5"/>'+
+    side(a,false,l)+side(b,true,r)+
+    (b<1?'<g transform="translate(200 114) scale('+c+')" opacity="'+(1-b)+'">'+th("M-26 -17Q0 22 26 -17M-26 17Q0 -22 26 17")+"</g>":th("M176 122Q200 136 224 122"))+"</svg>";
+}
+function knotView(f){
+  var n=f.knotSeq||0;
+  function grip(k,x,y,l){return '<button class="knot-grip" data-knot="'+k+'" aria-label="'+l+'" style="left:'+x+"%;top:"+y+'%"></button>'}
+  return '<div class="knot1"><div class="knot1-art">'+knot1Svg(n>0?1:0,n>1?1:0,0,{})+"</div>"+grip("L",21,58,"左邊線頭")+grip("R",79,58,"右邊線頭")+grip("P",50,90,"往下垂的紅線")+"</div>";
+}
+function knotMount(box,f){
+  var wrap=box.querySelector(".knot1"),pic=box.querySelector(".knot1-art"),n=f.knotSeq||0;
+  function draw(a,b,t,d){pic.innerHTML=knot1Svg(a,b,t,d)}
+  function rest(){draw(n>0?1:0,n>1?1:0,0,{})}
+  function bad(t){f.knotSeq=0;failSnd();noiseBurst(.18,.14,900);draw(0,0,1,{});say(j1(t),renderCloseupItems);return true}
+  function good(k,t){f.knotSeq=k;smp("rope",.45)||tone(520,.25,"triangle",.1);renderCloseupItems();say(j1(t));return true}
+  /* q 從 0 到 1，拉到 1 才算數。回傳 true 代表這次拉動有了結果 */
+  function pull(k,q,d,far){
+    var e={};e[k]=d;
+    if(k==="L"){if(n)return;draw(q,0,0,e);return q>=1&&good(1,"先鬆左。")}
+    if(k==="R"){
+      if(n>1)return;
+      if(!n){draw(0,0,q,e);return q>=1&&bad("收緊了。……我又只顧看她右手。")}
+      draw(1,q,0,e);return q>=1&&good(2,"後放右。");
+    }
+    if(n>1){draw(1,1,0,e);return q>=1&&untie1()}
+    draw(n>0?1:0,0,q,e);if(far)return bad("不能拉斷。這是她親手繫的。");
+  }
+  Array.prototype.forEach.call(box.querySelectorAll("[data-knot]"),function(g){
+    var k=g.getAttribute("data-knot"),q=0;
+    dragPull(g,{start:function(){q=0;dropSel1()},
+      move:function(dx,dy){var u=400/wrap.clientWidth,len=Math.hypot(dx,dy);q=Math.min(1,len/64);return pull(k,q,[dx*u,dy*u],len>130)},
+      end:function(){if(k==="P"&&n<2&&q>.6){bad("還沒到拉的時候。");return}rest()},
+      cancel:rest,
+      tap:function(){   /* 點一下等於拉一次 */
+        var s=S,i=0;S.busy=true;
+        (function st(){
+          if(S!==s)return;
+          if(!pic.isConnected){S.busy=false;return}
+          if(++i===10){S.busy=false;if(k==="P"&&n<2)bad("還沒到拉的時候。");else if(!pull(k,1,[0,0],false))rest();return}
+          pull(k,i/10,[k==="L"?-i*2:k==="R"?i*2:0,i*3],false);setTimeout(st,26);
+        })();
+      }});
+  });
+}
+function untie1(){
+  var f=S.flags;if(f.knotDone)return true;
+  f.knotDone=true;f.knotSeq=null;leaveCu1();renderProgress();successSnd();noiseBurst(.4,.08,2400);
+  say(tale1("knot").concat(f.shrineKeyTaken?j1("都齊了。開神龕。"):[]),updateObjective);
+  return true;
 }
 
 /* ================= 謎題十二：神龕與結尾 ================= */
@@ -1312,13 +1385,16 @@ CHAPTERS[1]={
     return v;
   },
   views:{
-    hallIncense:{art:"cu_hall_incense",html:incenseView},
+    hallIncense:{art:"cu_hall_incense",html:incenseView,mount:incenseMount},
     cabLock:{art:"cu_cabinet_lock",html:cabLockView,mount:cabLockMount},
     cabInside:{art:"cu_cabinet_inside",html:cabInsideView},
     double:{art:"cu_double_cover",html:doubleView},
     doubleCoverArt:{art:"cu_double_cover"},doubleBlankArt:{art:"cu_double_blank"},doubleFaceArt:{art:"cu_double_face"},doubleTurnArt:{art:"cu_double_turn"},
     drawer:{art:"cu_drawer",html:drawerView},drawer2:{art:"cu_drawer2",html:function(){return ""}},
     lantern:{art:"cu_lantern_open",html:lanternView},lanternShut:{art:"bg_street",size:"330%",pos:"82% 23%"},
+    powders:{art:"bg_shop_night",zoom:{k:2.2,x:34,y:75.5,ty:50},html:powdersView,mount:powdersMount},
+    well:{art:"bg_courtyard_funeral",zoom:{k:2.5,x:23,y:80,ty:62},html:wellView,mount:wellMount},
+    knot:{img:"assets/base/cu_shrine_closed.webp",html:knotView,mount:knotMount},
     stand:{art:"cu_candle_stand",html:standView,mount:standMount},
     join:{art:"cu_join_table",html:joinView,mount:joinMount},
     underbedShut:{art:"cu_underbed_shut"},

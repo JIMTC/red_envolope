@@ -300,7 +300,7 @@ var resizeTimer;
 window.addEventListener("resize",function(){
   if(!S)return;renderInv();
   /* 熱區依畫面比例換算，尺寸變了要重排 */
-  clearTimeout(resizeTimer);resizeTimer=setTimeout(function(){if(S&&isIdle()){setTint();renderHotspots()}},180);
+  clearTimeout(resizeTimer);resizeTimer=setTimeout(function(){if(S&&isIdle()){setTint();var zv=S.view&&(chap().views||{})[S.view];if(zv&&zv.zoom)zoomBg(zv.zoom);renderHotspots()}},180);
 });
 /* 用選取的道具：比對並清掉選取 */
 function useSel(k){if(S.selected!==k)return false;S.selected=null;renderInv();return true}
@@ -468,9 +468,16 @@ function showCloseup(viewId){
     bg.style.backgroundSize=w+"px "+h+"px";
     bg.style.backgroundPosition=(.5*W-cfg.crop.x*w)+"px "+(cfg.crop.ty*H-cfg.crop.y*h)+"px";
   }
+  if(cfg.zoom)zoomBg(cfg.zoom);
   bg.style.animation="none";void bg.offsetWidth;bg.style.animation="";
   $("closeup").hidden=false;
   $("useAnim").innerHTML="";
+}
+/* 大場景的一角放大當近照：圖片的 (x,y)% 對到畫面中線、高度 ty% 的位置，圖寬是畫面的 k 倍 */
+function zoomBg(z){
+  var W=$("phone").clientWidth,H=$("phone").clientHeight,w=z.k*W,h=w*16/9,bg=$("closeupBg");
+  bg.style.backgroundSize=w+"px "+h+"px";
+  bg.style.backgroundPosition=(W/2-z.x/100*w)+"px "+(z.ty/100*H-z.y/100*h)+"px";
 }
 function hideCloseup(){
   $("closeup").hidden=true;
@@ -732,9 +739,9 @@ function wireClose(){var c=$("mClose");if(c)c.addEventListener("click",function(
    and the scene-hint window shows no objective or hint text for free
    before that. */
 var HINTS={
-  sugar:["三包紅粉看起來像，味道與沾水反應不同。","硃砂沉水無味，胭脂粉帶花香浮水，紅糖有甜香且入水化開。","點顏料桌逐包看，選結塊、有甜香、入水化開的那一包。"],
+  sugar:["三包紅粉看起來像，味道與沾水反應不同。","硃砂沉水無味，胭脂粉帶花香浮水，紅糖有甜香且入水化開。","點顏料桌，把紅粉一包一包移到水碗上試。點一下入水就化的那一包，再按「拿走這包」。"],
   child:["它要甜的。顏料桌上辨出的紅糖還在嗎？","把紅糖放進它手裡的紅包袋。","選紅糖的圖片，再點紙人小孩；它鬆手後點它手邊的銅錢拿起來。"],
-  well:["井底有反光。長竹竿的長度應該夠。","在水井邊使用長竹竿。","選長竹竿的圖片，再點水井，撈起井底兩枚銅錢並拿起來。"],
+  well:["井底有反光。長竹竿的長度應該夠。","在水井邊使用長竹竿。","選長竹竿的圖片，再點水井。把竹竿往下拉到底，再往上提，最後拿起井邊的銅錢。"],
   trap:["對聯說要三文錢。紙人小孩一枚，井底兩枚。","點地面小活板門，進入近照放銅錢。","把三枚銅錢依序放進三個錢槽，取得神龕鑰匙。"],
   shrine:["神龕鎖孔是喜帖形狀，旁邊還有鑰匙孔。","神龕鑰匙在活板門暗格裡，喜帖在物品欄中。","點神龕靠近看鎖，把神龕鑰匙與紅色喜帖依序放進神龕鎖孔。"]
 };

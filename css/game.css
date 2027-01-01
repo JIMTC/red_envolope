@@ -1141,3 +1141,22 @@ canvas.glass-fog:focus-visible{outline:2px solid rgba(220,238,255,.85);border-ra
 .place1 img,.place1 svg{width:100%;height:100%;object-fit:contain;display:block}
 @keyframes place1{0%{transform:translate(-50%,130%) scale(1.25);opacity:0}25%{opacity:1}65%{transform:translate(-50%,-62%) scale(1.06);animation-timing-function:ease-in}80%{transform:translate(-50%,-50%)}88%{transform:translate(-50%,-51.5%)}100%{transform:translate(-50%,-50%);opacity:1}}
 @media(prefers-reduced-motion:reduce){.grab,.place1{animation-duration:.01s}}
+
+/* ================= 第一章：親手做的四題 ================= */
+.pw-water.fresh .pw-sink{animation:pwsink .9s ease-in both}@keyframes pwsink{from{transform:translateY(-26px);opacity:.2}}
+.pw-water.fresh .pw-float{animation:pwfloat .9s ease-out both;transform-origin:100px 30px}@keyframes pwfloat{from{transform:scale(.12)}}
+.pw-water.fresh .pw-melt{animation:pwmelt 1s ease-out both;transform-origin:100px 30px}@keyframes pwmelt{from{transform:scale(.1);opacity:1}}
+.pole-clip{position:absolute;left:0;right:0;top:0;overflow:hidden;pointer-events:none;z-index:5}
+.pole{position:absolute;top:0;width:30px;filter:brightness(.66) saturate(.8) drop-shadow(5px 4px 5px rgba(0,0,0,.6))}
+.pole-a{display:block;width:240px;height:30px;background-size:100% 100%;transform-origin:0 0;transform:translateX(30px) rotate(90deg);margin-bottom:210px}
+.pole.long b{position:absolute;left:-9px;width:48px;top:214px}.pole.long b img{width:100%;display:block}
+.pole-coin{position:absolute;left:-17px;bottom:-12px;width:64px;opacity:0}.pole.has-coin .pole-coin{opacity:1}
+.pole-grip{touch-action:none}
+.well-coins.up{opacity:0}
+.well-rip{position:absolute;width:0;height:0;z-index:6}
+.ripple.now i{animation-delay:0s}.ripple.now i+i{animation-delay:.25s}
+.knot1{position:absolute;left:50%;top:41%;width:92%;max-width:430px;aspect-ratio:400/360;transform:translate(-50%,-50%)}
+.knot1-art{position:absolute;inset:0;filter:drop-shadow(0 8px 8px rgba(0,0,0,.75))}.knot1-art svg{width:100%;height:100%;overflow:visible;display:block}
+.knot-grip{position:absolute;width:26%;height:28%;transform:translate(-50%,-50%);border:0;background:none;padding:0;min-height:0;pointer-events:auto;touch-action:none;border-radius:50%}
+.knot-grip:focus-visible{outline:2px solid rgba(220,238,255,.85)}
+@media(prefers-reduced-motion:reduce){.pw-water.fresh *{animation-duration:.01s!important}}
