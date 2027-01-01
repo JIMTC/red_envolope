@@ -277,6 +277,8 @@ function renderInv(){
     b.addEventListener("click",function(){
       if(S.busy)return;audio();clickSnd();
       S.selected=S.selected===k?null:k;renderInv();
+      /* 近照裡已經拿在手上的道具，點道具欄也算動手 */
+      var ci=$("closeupItems");if(S.view&&S.selected&&isIdle()&&ci.onItem&&ci.querySelector(".pole-grip"))ci.onItem(k);
     });
     box.appendChild(b);
   });

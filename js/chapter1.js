@@ -997,14 +997,14 @@ function wellPuzzle(){
   }
   say(seenT1("well"));
 }
-/* 井口近照：拖著竹竿往下放。短的碰不到水；長的碰到銅錢以後，再慢慢提上來 */
+/* 井口近照：畫面任何地方都能拖或點，點道具欄的竹竿也會放下去；沒動手時竹竿輕輕晃，提示方向。拖著竹竿往下放。短的碰不到水；長的碰到銅錢以後，再慢慢提上來 */
 function wellView(f){
   var w=zp1("well",28,83.4),long=has("bamboo"),on=long||has("bambooShort"),
     h=bx('<i class="well-glint"></i>',w.x,w.y,9,2.6,"well-coins"+(f.wellHook?" up":""))+'<div class="well-rip" style="left:'+w.x+"%;top:"+w.y+'%"></div>';
   if(!on)return h;
   var p='<i class="pole-a" style="background-image:url('+art("scene_pole_a")+')"></i>';
   return h+'<div class="pole-clip" style="height:'+w.y+'%"><div class="pole '+(long?"long":"short")+'" style="left:'+w.x+'%">'+(long?p+p+'<b>'+artImg("scene_rope_knot")+"</b>":p)+'<em class="pole-coin">'+SCENE_ITEM_ART.coinPair+"</em></div></div>"+
-    '<button class="bp pole-grip" aria-label="'+(long?"接好的長竹竿":"短竹竿")+'" style="left:'+w.x+'%;top:26%;width:30%;height:52%"></button>';
+    '<button class="bp pole-grip" aria-label="'+(long?"接好的長竹竿":"短竹竿")+'" style="left:50%;top:50%;width:100%;height:100%"></button>';
 }
 function wellMount(box,f){
   var g=box.querySelector(".pole-grip");if(!g)return;
@@ -1014,7 +1014,6 @@ function wellMount(box,f){
     at=Math.max(0,Math.min(max,v));
     pole.style.transform="translate(-50%,"+((top+at)*H)+"px) translateY(-100%)";
     pole.classList.toggle("has-coin",!!f.wellHook);
-    g.style.top=Math.max(20,Math.min((top+at)*100-20,water*100-18))+"%";
     var w=at>water-top;if(w!==wet){wet=w;rip.innerHTML='<div class="ripple now"><i></i><i></i></div>';smp("splash",w?.3:.45,w?1.15:.85)||noiseBurst(.2,.12,700)}
   }
   function check(){
@@ -1022,18 +1021,21 @@ function wellMount(box,f){
     if(long&&!f.wellHook&&at>=max-.004){f.wellHook=true;box.querySelector(".well-coins").classList.add("up");set(at);smp("coin",.25,.8);say(tale1("wellDone",null,0,3));return true}
     if(f.wellHook&&at<=max*.45){wellGot();return true}
   }
+  function cue(on){pole.classList.toggle("cue",on&&!f.wellHook);pole.classList.toggle("cue-up",on&&!!f.wellHook)}
+  function auto(){dropSel1();cue(false);glide(f.wellHook?0:max)}
   function glide(to){
     var s=S,a=at,t0=Date.now();S.busy=true;
     (function st(){
       if(S!==s)return;
       if(!pole.isConnected){S.busy=false;return}
       var t=Math.min(1,(Date.now()-t0)/650);set(a+(to-a)*t);
-      if(t<1)setTimeout(st,16);else{S.busy=false;check()}
+      if(t<1)setTimeout(st,16);else{S.busy=false;if(!check())cue(true)}
     })();
   }
-  set(at);
-  dragPull(g,{start:function(){from=at;dropSel1()},move:function(dx,dy){set(from+dy/H);return check()},
-    tap:function(){dropSel1();glide(f.wellHook?0:max)}});
+  set(at);cue(true);
+  box.onItem=function(k){if(k==="bamboo"||k==="bambooShort")auto()};
+  dragPull(g,{start:function(){from=at;cue(false);dropSel1()},move:function(dx,dy){set(from+dy/H);if(check()){cue(true);return true}},
+    end:function(){cue(true)},cancel:function(){cue(true)},tap:auto});
 }
 function wellGot(){
   var f=S.flags;if(f.wellDone)return;

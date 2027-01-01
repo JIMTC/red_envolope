@@ -20,7 +20,8 @@ button{font-family:inherit;cursor:default;min-height:36px}
 .game-wrap{flex:0 0 auto;width:min(430px,100vw - 0px)}
 @media(max-width:560px){.layout{padding:0}.game-wrap{width:100vw}}
 .phone{position:relative;width:100%;aspect-ratio:9/16;max-height:calc(100vh - 40px);margin:0 auto;background:#000;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.8)}
-@media(max-width:560px){.phone{border:none;max-height:none;height:calc(100dvh - 0px);aspect-ratio:auto}}
+/* 手機整頁就是遊戲：底部安全距離由道具欄自己留，body 不再加一次，否則整頁會往上捲、切掉上緣。測試頁的跳關面板在遊戲下方，仍要能捲 */
+@media(max-width:560px){body{padding-bottom:0}html:has(#testPanel[hidden]){overflow:hidden;overscroll-behavior:none}.phone{border:none;max-height:none;height:calc(100dvh - 0px);aspect-ratio:auto}}
 .scene{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .6s, filter .6s}
 .scene.dusk{filter:sepia(.45) hue-rotate(-18deg) brightness(1.12) saturate(1.15)}
 /* pickable items live in the scene as their own layer — picked up, they are gone */
@@ -1152,6 +1153,9 @@ canvas.glass-fog:focus-visible{outline:2px solid rgba(220,238,255,.85);border-ra
 .pole.long b{position:absolute;left:-9px;width:48px;top:214px}.pole.long b img{width:100%;display:block}
 .pole-coin{position:absolute;left:-17px;bottom:-12px;width:64px;opacity:0}.pole.has-coin .pole-coin{opacity:1}
 .pole-grip{touch-action:none}
+.pole.cue{animation:poleCue 1.9s ease-in-out .5s infinite}.pole.cue-up{animation:poleCue 1.9s ease-in-out .5s infinite reverse;--cue:-16px}
+@keyframes poleCue{0%,60%,100%{translate:0 0}30%{translate:0 var(--cue,18px)}}
+@media(prefers-reduced-motion:reduce){.pole.cue,.pole.cue-up{animation:none}}
 .well-coins.up{opacity:0}
 .well-rip{position:absolute;width:0;height:0;z-index:6}
 .ripple.now i{animation-delay:0s}.ripple.now i+i{animation-delay:.25s}
