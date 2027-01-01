@@ -497,7 +497,7 @@ function goBack(){
      go straight back to the courtyard scene */
   if(prev.view==="innerLock"&&S.flags.innerUnlocked)prev.view=null;
   S.view=prev.view;
-  if(prev.scene!==S.scene){S.scene=prev.scene;setSceneBg()}
+  if(prev.scene!==S.scene){if(chap().moved)chap().moved(S.scene,prev.scene);S.scene=prev.scene;setSceneBg()}
   if(prev.view)showCloseup(prev.view);else hideCloseup();
   renderHotspots();updateObjective();
   if(chap().entered)chap().entered();
@@ -507,6 +507,7 @@ $("backBtn").addEventListener("click",function(){
   audio();clickSnd();goBack();
 });
 function goScene(id,push){
+  if(chap().moved&&S.scene&&S.scene!==id)chap().moved(S.scene,id);
   if(push&&S.scene&&S.scene!==id)pushHistory();
   S.scene=id;S.view=null;hideCloseup();
   setSceneBg();

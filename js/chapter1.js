@@ -181,6 +181,7 @@ function turnHead(f){
   var left=2;
   function ready(){
     if(--left)return;
+    if(S&&S.flags===f&&S.scene==="attic"&&!S.view)duck(2.6);   /* 轉頭前先靜下來 */
     setTimeout(function(){
       if(!S||S.flags!==f||S.scene!=="attic"||S.view||f.headTurned)return;
       f.headTurned=true;creakSnd();renderSceneItems();
@@ -511,7 +512,7 @@ function clockMechanism(){
   if(dial)dial.classList.add("mechanism");
   mechanismSnd();
   setTimeout(doorOpenSnd,1150);
-  setTimeout(function(){noiseBurst(.3,.2,700);tone(110,.4,"triangle",.14,70)},2100);
+  setTimeout(function(){if(smp("wood",.4,.6)){setTimeout(function(){smp("thud",.45,.6)},130);return}noiseBurst(.3,.2,700);tone(110,.4,"triangle",.14,70)},2100);
   setTimeout(function(){
     S.busy=false;ambScene();
     say(tale1("clockDone"),
@@ -729,12 +730,12 @@ function pullCabinet(){
   if(y===3&&m===9&&d===16){
     f.cabOpen=true;S.busy=true;mechanismSnd();renderProgress();
     setTimeout(function(){
-      S.busy=false;doorOpenSnd();S.view="cabInside";showCloseup("cabInside");renderHotspots();
+      S.busy=false;smp("door",.42,.78)||doorOpenSnd();S.view="cabInside";showCloseup("cabInside");renderHotspots();
       say(tale1("cab"));
     },1500);
     return;
   }
-  failSnd();noiseBurst(.1,.2,900);
+  failSnd();smp("doorLatch",.3,.9)||noiseBurst(.1,.2,900);
   say(j1(y===3&&m===9&&d===19?"這是報紙印出來的日子。不是那一夜。":"沒開。輪子很滑，常有人撥。"));
 }
 function cabInsideView(f){return ci1(artImg("scene_bill"),50,39.6,46,18,"bill1")+(f.faceTaken?"":ci1(artImg("item_paper_face"),50,78.5,40,23,"take"))}
@@ -790,7 +791,7 @@ function putFace1(){
     S.busy=true;showCloseup("double");renderHotspots();tone(92,2.2,"sine",.12,70);
     setTimeout(function(){
       S.busy=false;renderProgress();
-      say(tale1("putDone",{"往前傾了一點":function(){$("closeupBg").classList.add("lean");noiseBurst(.2,.1,1400)}}).concat(j1(docRead("manual")?"三樣都到齊了。它站得住。不用再綁了。":"……它自己站得住。那這條繩子，不用再綁了。")));
+      say(tale1("putDone",{"往前傾了一點":function(){$("closeupBg").classList.add("lean");smp("page2",.3,.7)||noiseBurst(.2,.1,1400)}}).concat(j1(docRead("manual")?"三樣都到齊了。它站得住。不用再綁了。":"……它自己站得住。那這條繩子，不用再綁了。")));
     },2300);
   });
 }
@@ -935,8 +936,8 @@ function wellPuzzle(){
     var anim=$("useAnim");
     var wp=picPos(28,84);
     anim.innerHTML='<div class="ripple" style="left:'+wp.x+"%;top:"+wp.y+'%"><i></i><i></i></div><div class="anim-bamboo" style="left:17%;top:30%;width:22%;height:56%">'+itemIcon("bamboo")+"</div>";
-    S.busy=true;noiseBurst(.4,.12,500);
-    setTimeout(function(){noiseBurst(.3,.16,700);tone(520,.2,"triangle",.08)},1050);
+    S.busy=true;smp("wood",.3,.7)||noiseBurst(.4,.12,500);
+    setTimeout(function(){if(smp("splash",.5,.85))return;noiseBurst(.3,.16,700);tone(520,.2,"triangle",.08)},1050);
     setTimeout(function(){
       anim.innerHTML="";S.busy=false;successSnd();
       /* the long pole leans back by the well — used items leave the inventory */
@@ -975,7 +976,7 @@ function trapPuzzle(){
       setTimeout(function(){smp("coin",.45,1.06-i*.06)||(noiseBurst(.08,.28,2400),tone(1320-i*160,.12,"triangle",.09))},620+i*280);
     });
     setTimeout(function(){
-      anim.innerHTML="";S.busy=false;successSnd();noiseBurst(.3,.25,700);
+      anim.innerHTML="";S.busy=false;successSnd();smp("plate",.45,.72)||noiseBurst(.3,.25,700);
       f.trapDone=true;f.trapOpen=true;renderHotspots();renderProgress();
       say([["陸景行",docRead("bill")?"買路錢三文，先付。……帳單上寫過。":"一文買路。"],
            ["陸景行","二文。鐵板鬆了。"]
@@ -1049,7 +1050,7 @@ function innerLockPuzzle(){
   playKeyAnimation("copperKey",50,51.5,function(){
     /* the key stays in the lock — used items leave the inventory */
     take("copperKey");
-    f.innerUnlocked=true;successSnd();noiseBurst(.3,.18,600);
+    f.innerUnlocked=true;successSnd();recOn()||noiseBurst(.3,.18,600);
     renderHotspots();
     say(tale1("innerOpen"),
       /* no history push: the lock is open, so the back key from the
@@ -1284,7 +1285,7 @@ function pact1(name){return [['<div class="pact1"><b>徒弟</b><i>'+(name?"蘇�
 function turnPhoto(){
   dropSel1();paperSnd();
   blackSay(black1("back","photo_back").concat(black1("pact","photo_back").map(function(l,i){l[3]={over:pact1(i>1)};return l})),function(){
-    say(tale1("end"),function(){
+    say(tale1("end",{"風停了":function(){S.flags.windStop=true;ambScene()}}),function(){
       jumpscareThen(function(){blackSay(black1("fin","town1"),endChapter)},true);
     });
   });
@@ -1302,7 +1303,7 @@ CHAPTERS[1]={
     f.ropeLook=true;var t=tale1("ropeLook");say([t[0],t[f.shortTried?1:2]]);
   },
   current:currentCh1,goal:goalCh1,hintGoal:hintGoal1,resume:function(f){if(S.scene==="attic"&&f.facePut&&!f.headTurned)turnHead(f)},
-  bg:bgCh1,tint:tintCh1,entered:enteredCh1,
+  bg:bgCh1,tint:tintCh1,entered:enteredCh1,moved:moveSnd1,
   viewAlias:function(v,f){
     if(v==="shrine"&&f.shrineOpen)return "shrineOpen";
     if(v==="lantern"&&!f.lanternOpen)return "lanternShut";

@@ -4,7 +4,7 @@ var sceneEl=$("scene"),hotEl=$("hotspots"),dlgEl=$("dialogue"),spkEl=$("speaker"
 
 /* ---------------- audio (synth) ---------------- */
 var AC=null,soundOn=true,scareOn=true,ambientNodes=null;
-function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=="running")AC.resume();loadSounds();return AC}
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=="running"&&!document.hidden)AC.resume();loadSounds();return AC}
 /* ---------------- 真人錄音（js/sounds.js） ----------------
    目前只在第一章用；其他章和還沒有的錄音，照舊用合成音。
    smp() 播得出來回傳 true，播不出來回傳 false，呼叫的地方就改放合成音 */
@@ -15,17 +15,17 @@ function loadSounds(){
   Object.keys(SOUND_DATA).forEach(function(k){
     try{
       var s=atob(SOUND_DATA[k]),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
-      var p=AC.decodeAudioData(u.buffer,function(b){SND[k]=k==="night"||k==="wind"?loopBuf(b):headCut(b);if(k==="night"||k==="tick"||k==="wind")ambScene()},function(){});
+      var p=AC.decodeAudioData(u.buffer,function(b){SND[k]=k==="night"||k==="river"||k==="wind"?loopBuf(b):headCut(b,k==="gong"||k==="splash"?.7:0);if(k==="night"||k==="tick"||k==="river")ambScene()},function(){});
       if(p&&p.catch)p.catch(function(){});
     }catch(e){}
   });
 }
 /* 剪檔時前面多留了一點，播放前去掉，聲音才會剛好在碰到的那一刻響；最後淡出，不會有喀聲 */
-function headCut(b){
+function headCut(b,tail){
   var d=b.getChannelData(0),n=d.length,pk=0,i,a=0,r=b.sampleRate;
   for(i=0;i<n;i++){var v=Math.abs(d[i]);if(v>pk)pk=v}
   while(a<n&&Math.abs(d[a])<pk*.1)a++;a=Math.max(0,a-Math.round(r*.004));
-  var m=Math.max(1,n-a),o=AC.createBuffer(1,m,r),x=o.getChannelData(0),fi=r*.003,fo=Math.min(m/2,r*.06),g=pk?.8/pk:1;
+  var m=Math.max(1,n-a),o=AC.createBuffer(1,m,r),x=o.getChannelData(0),fi=r*.003,fo=tail?m*tail:Math.min(m/2,r*.06),g=pk?.8/pk:1;
   for(i=0;i<m;i++)x[i]=d[a+i]*g*Math.min(1,i/fi)*Math.min(1,(m-i)/fo);
   return o;
 }
@@ -37,41 +37,106 @@ function loopBuf(b){
   return o;
 }
 function smp(k,gain,rate){
-  if(!soundOn||!recOn()||!SND[k])return false;var ac=audio();if(!ac)return false;
+  if(!soundOn||!recOn()||!SND[k])return false;if(document.hidden)return true;   /* 在背景就不出聲，也不叫醒聲音 */var ac=audio();if(!ac)return false;
   var s=ac.createBufferSource(),g=ac.createGain();s.buffer=SND[k];
   s.playbackRate.value=(rate||1)*(.97+Math.random()*.06);g.gain.value=gain||.4;
   s.connect(g).connect(ac.destination);s.start();return true;
 }
-/* 環境聲：同一種地方換近照不中斷，換地方才慢慢變。夜聲在屋裡悶，到街上和天井才清楚；鐘撥準以後才有滴答聲 */
-var AMB1={street:[1,6000],courtyard:[.85,4500],shop:[.4,650],front:[.4,650],attic:[.55,1100],hall:[.32,520],master:[.28,480],bride:[.14,360]},amb1=null;
+/* 第一章的環境聲。每個地方：夜聲 [大小, 悶不悶]、河水、後宅的冷風。
+   換近照不中斷，換地方才慢慢變。夜聲在屋裡悶，到街上和天井才清楚。
+   街上只有河水，沒有風：劇本寫霧一動也沒動。風從靈堂開始有，天井最清楚，照片翻過來那句「風停了」才停。
+   鐘撥準以後，前鋪和櫃檯才有滴答聲 */
+var AMB1={
+  shop:{night:[.4,650]},front:{night:[.4,650]},
+  street:{night:[1,6000],river:[.5,1100]},
+  hall:{night:[.26,520],wind:[.5,420]},
+  master:{night:[.28,480]},
+  attic:{night:[.55,1100]},
+  courtyard:{night:[.85,4500],wind:[1,620]},
+  bride:{night:[.14,360]}
+},AMB_LV={night:2.2,river:.36,wind:.1},amb1=null;
+/* 冷風：錄音還沒到之前用合成的。忽強忽弱，頭尾接得起來 */
+function windBuf(){
+  var r=AC.sampleRate,n=r*12,c=r*2,b=AC.createBuffer(1,n,r),x=b.getChannelData(0),d=new Float32Array(n+c),last=0,i;
+  for(i=0;i<n+c;i++){last=(last+.02*(Math.random()*2-1))/1.02;d[i]=last*3}
+  for(i=0;i<n;i++){var v=i<c?d[i]*Math.sqrt(i/c)+d[n+i]*Math.sqrt(1-i/c):d[i],t=i/n*6.2832;x[i]=v*(.5+.28*Math.sin(t)+.2*Math.sin(t*3+1))}
+  return b;
+}
+function ambGain(k){
+  var a=AMB1[S.scene]||{night:[.3,600]},f=S.flags;
+  if(k==="tick")return !f.clockDone?.0001:S.scene==="shop"?.075:S.scene==="front"?.045:.0001;
+  var v=a[k]?a[k][0]*AMB_LV[k]:.0001;
+  return f.windStop?(k==="wind"?.0001:v*.2):v;
+}
 function ambScene(){
   if(!ambientNodes||!AC)return;
   var on=recOn()&&!!S.scene&&!S.ended,t=AC.currentTime;
   ambientNodes.g.gain.setTargetAtTime(on?.014:.028,t,.6);
   if(!on){if(amb1)stopAmb1(1.2);return}
   if(!amb1)amb1={};
-  var a=AMB1[S.scene]||[.3,600];
-  if(SND.night&&!amb1.night){
+  var a=AMB1[S.scene]||{};
+  function layer(k,buf,cut){
+    if(!buf||amb1[k])return;
     var s=AC.createBufferSource(),h=AC.createBiquadFilter(),f=AC.createBiquadFilter(),g=AC.createGain();
-    s.buffer=SND.night;s.loop=true;h.type="highpass";h.frequency.value=150;f.type="lowpass";f.frequency.value=a[1];g.gain.value=.0001;
-    s.connect(h).connect(f).connect(g).connect(AC.destination);s.start();amb1.night={s:s,f:f,g:g};
+    s.buffer=buf;s.loop=true;h.type="highpass";h.frequency.value=k==="tick"?20:150;f.type="lowpass";f.frequency.value=cut;g.gain.value=.0001;
+    s.connect(h).connect(f).connect(g).connect(AC.destination);s.start();amb1[k]={s:s,f:f,g:g};
   }
-  if(amb1.night){amb1.night.g.gain.setTargetAtTime(a[0]*2.2,t,.5);amb1.night.f.frequency.setTargetAtTime(a[1],t,.4)}
+  layer("night",SND.night,650);
+  if(a.river)layer("river",SND.river,1100);
+  if(a.wind&&!S.flags.windStop)layer("wind",amb1.wind?null:SND.wind||windBuf(),420);
   if(SND.tick&&!amb1.tick){
     var r=SND.tick.sampleRate,b=AC.createBuffer(1,r*2,r),x=b.getChannelData(0),d=SND.tick.getChannelData(0);
     for(var i=0;i<d.length&&i<r*.9;i++){x[i]=d[i];x[r+i]=d[i]*.72}
-    var q=AC.createBufferSource(),w=AC.createGain();q.buffer=b;q.loop=true;w.gain.value=.0001;q.connect(w).connect(AC.destination);q.start();amb1.tick={s:q,g:w};
+    layer("tick",b,9000);
   }
-  if(amb1.tick)amb1.tick.g.gain.setTargetAtTime(!S.flags.clockDone?.0001:S.scene==="shop"?.075:S.scene==="front"?.045:.0001,t,.4);
+  Object.keys(amb1).forEach(function(k){
+    var q=amb1[k].g.gain;q.cancelScheduledValues(t);q.setTargetAtTime(ambGain(k),t,k==="wind"&&S.flags.windStop?.25:.5);
+    if(a[k])amb1[k].f.frequency.setTargetAtTime(a[k][1],t,.4);
+  });
+  farNext();
 }
 function stopAmb1(sec){
+  clearTimeout(farT);farS="";
   var a=amb1;amb1=null;if(!a)return;
   Object.keys(a).forEach(function(k){try{a[k].g.gain.cancelScheduledValues(AC.currentTime);a[k].g.gain.setTargetAtTime(.0001,AC.currentTime,(sec||.1)/3);a[k].s.stop(AC.currentTime+(sec||.1)+.1)}catch(e){}});
 }
-/* 突發的聲音來時，先把夜聲壓低 */
+/* 突發的聲音來之前，先把環境聲壓低，過後再慢慢回來 */
+var hushTill=0;
 function duck(sec){
-  if(!amb1||!amb1.night)return;var g=amb1.night.g.gain,t=AC.currentTime,a=AMB1[S.scene]||[.3];
-  g.setTargetAtTime(a[0]*.35,t,.12);g.setTargetAtTime(a[0]*2.2,t+sec,.8);
+  hushTill=Date.now()+(sec+4)*1000;
+  if(!amb1)return;var t=AC.currentTime;
+  Object.keys(amb1).forEach(function(k){var g=amb1[k].g.gain,v=ambGain(k);g.cancelScheduledValues(t);g.setTargetAtTime(v*.16,t,.12);g.setTargetAtTime(v,t+sec,.8)});
+}
+/* 隔很久才有一聲的小聲音，只在玩家自己看大場景時出現，近照和對話中沒有，不帶線索。
+   井水：銅錢撈起來以後就不滴了。閣樓的紙聲：那個紙人轉過頭以後就沒有了 */
+var FAR1={
+  shop:[28,55,function(){smp("board",.07,.62)}],
+  master:[18,38,function(){smp("board",.09,.55)}],
+  courtyard:[8,19,function(f){if(!f.wellDone)dripSnd()}],
+  attic:[9,20,function(f){if(!f.headTurned)smp(Math.random()<.5?"page":"page2",.08,.62)}]
+},farT=0,farS="";
+function farNext(again){
+  if(!again&&farS===S.scene)return;
+  clearTimeout(farT);farS=S.scene;var r=FAR1[farS];if(!r)return;
+  farT=setTimeout(function(){
+    if(!amb1||!S||S.scene!==farS)return;
+    if(isIdle()&&!S.view&&!document.hidden&&Date.now()>hushTill)r[2](S.flags);
+    farNext(true);
+  },(r[0]+Math.random()*(r[1]-r[0]))*1000);
+}
+/* 井底一滴水，帶一點回音 */
+function dripSnd(){[[0,.05],[210,.02],[430,.008]].forEach(function(p){setTimeout(function(){tone(980,.11,"sine",p[1],460)},p[0])})}
+/* 換地方：進門先響門扣再響門軸，退出來是關門；閣樓是踩梯子。前鋪和櫃檯中間沒有門，不出聲 */
+var DOOR1={hall:1,master:1.14,courtyard:.86,street:.74,bride:.8};
+function moveSnd1(from,to){
+  var deep=["shop","front","street","attic","hall","master","courtyard","bride"],
+      up={street:"front",attic:"front",hall:"shop",master:"hall",courtyard:"hall",bride:"courtyard"};
+  if(to==="attic"||from==="attic"){[[0,.8],[380,.95],[800,.74]].forEach(function(p){setTimeout(function(){smp("board",.2,p[1])},p[0])});return}
+  if(deep.indexOf(from)<0||deep.indexOf(to)<0)return;
+  var go=up[to]===from,d=go?to:up[from]===to?from:"";if(!d)return;
+  var r=DOOR1[d];
+  if(go){smp("doorLatch",.16,r);setTimeout(function(){smp("door",.2,r)},170)}
+  else{smp("door",.13,r*1.2);setTimeout(function(){smp("doorShut",.3,r)},560)}
 }
 /* 切到別的程式或鎖螢幕就靜音，回來再接著 */
 document.addEventListener("visibilitychange",function(){if(!AC)return;if(document.hidden)AC.suspend();else if(typeof S!=="undefined"&&S)AC.resume()});
@@ -120,15 +185,17 @@ function knockSequence(cb){
     if(cb)cb();
   },420+640*2+900);
 }
-function gong(){tone(196,2.6,"triangle",.34,190);tone(294,2.2,"sine",.2,288);tone(98,3,"sine",.3,94);noiseBurst(.5,.12,2400)}
-function clickSnd(){tone(880,.06,"triangle",.06)}
+function gong(){duck(4);if(smp("gong",.75,.92))return;tone(196,2.6,"triangle",.34,190);tone(294,2.2,"sine",.2,288);tone(98,3,"sine",.3,94);noiseBurst(.5,.12,2400)}
+/* 第一章的點擊、答對、答錯也用錄音，不用電子音，免得一直打斷氣氛 */
+function clickSnd(){if(smp("wood2",.05,2.1))return;tone(880,.06,"triangle",.06)}
 function pickupSnd(){if(recOn()&&SND.page){tone(660,.1,"triangle",.03);return}tone(660,.14,"triangle",.12);setTimeout(function(){tone(990,.2,"triangle",.12)},110)}
-function successSnd(){tone(523,.25,"triangle",.14);setTimeout(function(){tone(784,.4,"triangle",.14)},160)}
-function failSnd(){tone(160,.4,"sawtooth",.05,110)}
+function successSnd(){if(smp("bowl",.2,.72))return;tone(523,.25,"triangle",.14);setTimeout(function(){tone(784,.4,"triangle",.14)},160)}
+function failSnd(){if(smp("thud",.34,.74))return;tone(160,.4,"sawtooth",.05,110)}
 /* dragging the antique clock's hands: a dry ratchet tick per notch */
-function tickSnd(deep){noiseBurst(.035,deep?.22:.13,deep?1500:2400);tone(deep?420:760,.05,"triangle",deep?.09:.05)}
+function tickSnd(deep){if(smp("tick",deep?.34:.2,deep?.85:1.5))return;noiseBurst(.035,deep?.22:.13,deep?1500:2400);tone(deep?420:760,.05,"triangle",deep?.09:.05)}
 /* the hands reach the auspicious hour: a hard 喀嚓, gears engage */
 function mechanismSnd(){
+  if(smp("latch",.5,.8)){[[260,.3,.7],[820,.34,.62],[1450,.26,.7]].forEach(function(p){setTimeout(function(){smp("chain",p[1],p[2])},p[0])});return}   /* 牆裡的鐵鍊 */
   noiseBurst(.09,.5,1900);tone(180,.28,"triangle",.24,110);tone(1240,.12,"triangle",.12);
   for(var i=0;i<7;i++)(function(k){setTimeout(function(){noiseBurst(.045,.2,1400);tone(300+k*46,.07,"triangle",.07)},260+k*150)})(i);
 }
@@ -148,6 +215,7 @@ function doorOpenSnd(){
 }
 /* shrine padlock shackle popping, then the carved doors creaking wide */
 function shrineOpenSnd(){
+  if(recOn()&&SND.latch){setTimeout(function(){smp("latch",.5,1.1)},480);setTimeout(function(){smp("metal",.45,.8)},1000);setTimeout(doorOpenSnd,1050);return}
   setTimeout(function(){noiseBurst(.07,.42,2300);tone(980,.16,"triangle",.13,620)},520);
   setTimeout(function(){noiseBurst(.14,.3,900);tone(150,.3,"triangle",.16,96)},1000);
   setTimeout(function(){doorOpenSnd()},1050);
@@ -166,14 +234,14 @@ function softKnock(){for(var i=0;i<3;i++)(function(k){setTimeout(function(){nois
 function crackSnd(){noiseBurst(.06,.3,2600);setTimeout(function(){noiseBurst(.1,.18,1700)},70)}
 function paperSnd(){if(smp(Math.random()<.5?"page":"page2",.4))return;noiseBurst(.16,.12,3200)}
 function threadSnd(){tone(1500,.5,"sine",.05,900)}
-function sweepSnd(){if(recOn()&&smp("broom",.4))return;for(var i=0;i<4;i++)(function(k){setTimeout(function(){noiseBurst(.4,.09,1500)},k*620)})(i)}
+function sweepSnd(){if(smp("cloth",.45,.6)){setTimeout(function(){smp("cloth",.4,.5)},420);setTimeout(function(){smp("cloth",.25,.42)},1000);return}for(var i=0;i<4;i++)(function(k){setTimeout(function(){noiseBurst(.4,.09,1500)},k*620)})(i)}
 function rainSnd(){noiseBurst(3.6,.12,5200);noiseBurst(3.6,.07,900)}
 function coughSnd(){[0,260,900,1130].forEach(function(t){setTimeout(function(){noiseBurst(.13,.3,620);tone(150,.12,"sawtooth",.05,95)},t)})}
 function funeralSnd(){[0,700,1050,1750].forEach(function(t){setTimeout(function(){tone(392,.7,"triangle",.12,370);noiseBurst(.25,.1,3000)},t)})}
 /* 第一章修訂：抽屜、擦火柴、收傘、杯底、木架輕響 */
-function drawerSnd(){if(smp("drawer",.5))return;noiseBurst(.42,.2,620);tone(88,.36,"triangle",.1,66);setTimeout(function(){noiseBurst(.05,.26,1100)},360)}
+function drawerSnd(){if(smp("drawer",.42))return;noiseBurst(.42,.2,620);tone(88,.36,"triangle",.1,66);setTimeout(function(){noiseBurst(.05,.26,1100)},360)}
 function strikeSnd(){if(smp("match",.5))return;noiseBurst(.16,.2,6000);setTimeout(function(){noiseBurst(.42,.12,3400)},120)}
-function umbrellaSnd(){if(smp("umbrella",.5))return;noiseBurst(.09,.14,1800);setTimeout(function(){noiseBurst(.34,.22,1300)},130);setTimeout(function(){noiseBurst(.04,.34,2800);tone(620,.07,"triangle",.09,380)},470)}
+function umbrellaSnd(){if(smp("umbrella",.5))return;if(smp("cloth",.5,1.25)){setTimeout(function(){smp("cloth",.5,.9)},190);setTimeout(function(){smp("wood2",.34,1.5)},520);return}noiseBurst(.09,.14,1800);setTimeout(function(){noiseBurst(.34,.22,1300)},130);setTimeout(function(){noiseBurst(.04,.34,2800);tone(620,.07,"triangle",.09,380)},470)}
 function cupSnd(){if(smp("bowl",.4,1.25))return;tone(1760,.16,"triangle",.1,1500);tone(2640,.09,"sine",.05);noiseBurst(.03,.22,2600)}
 function creakSnd(){if(smp("creak",.4,.85))return;tone(118,.55,"sawtooth",.035,84);setTimeout(function(){tone(96,.4,"sawtooth",.028,124)},420)}
-function dropSnd(){tone(1250,.12,"sine",.08,500);setTimeout(function(){tone(700,.3,"sine",.06,320)},120)}
+function dropSnd(){smp("splash",.16,1.1);tone(1250,.12,"sine",.08,500);setTimeout(function(){tone(700,.3,"sine",.06,320)},120)}
