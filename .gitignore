@@ -1,0 +1,12 @@
+# 這個倉庫只放遊戲本體，其他檔案只留本機
+/docs/
+/AGENTS.md
+/.claude/
+/.ignore
+/assets/ch*/README.txt
+/assets/*.zip
+/assets_original/
+/*.html
+!/index.html
+!/night.html
+*.zip
