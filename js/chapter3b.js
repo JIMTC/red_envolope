@@ -413,6 +413,8 @@ var lamp3=null;   /* 燈的位置：[x%, y%, 放低了沒有]，圖上座標 */
 function floorView3(f){
   var h="",seen=f.back||{};
   h+=tg1("floor",50,58,96,56,"地板");   /* 放最底下，才不會蓋住腳印 */
+  /* 早上拼回去的三張紙還在原處，左腳印的前半在紙上 */
+  [0,2,4].forEach(function(i,n){h+=ci1('<div class="sheet1 night1">'+c1Sheet(c1(f),"abc".charAt(n))+"</div>",FOOT3[i][0],FOOT3[i][1]-3.3,13,7.3,"flat3")});
   FOOT3.forEach(function(p,i){h+=tg1("w"+i,p[0],p[1],8.6,8.6,"早上的腳印",'<div class="dry3">'+print3(i%2===0,f.shoeA===i?.95:Math.max(f.backSeen?.3:0,p[2]*.42),i%2?4:-4,f.shoeA===i?"lit3":"")+"</div>")});
   if(lamp3)f.lamp=lamp3;else if(f.lamp&&has("lantern3"))lamp3=f.lamp;   /* 重新整理後，燈還在原來的地方 */
   if(lamp3)h+=ci1('<div class="'+(lamp3[2]?"low3":"high3")+'"></div>',lamp3[2]?lamp3[0]:50,lamp3[2]?lamp3[1]:50,lamp3[2]?58:120,lamp3[2]?30:90,"flat3");
@@ -839,7 +841,7 @@ function handView3(f){return f.wellSeen?ci1('<b class="zhang3">掌</b>',33,42.5,
 CHAPTERS[3]={
   label:"第三章〈新帖〉",title:"〈新帖〉",endSub:"第 三 章 完",endHtml:'<div class="end-names">見證人　沈青蘅</div>',
   endText:"帖子退回去了。<br>兩個人，都活著。<br>帳本，卻寫完了。",
-  progress:["往外走的腳印","帳頁的壓痕","護住紙指","誰填的名字","繡繃背面","哪一件是她","解嫁衣","紙轎倒退","別看它，它才寫","問師傅","退帖","孩子們的畫"].map(function(t,i){return i<11?"謎題 "+(i+1)+"・"+t:"另有調查・"+t}),
+  progress:["半個腳印","帳頁的壓痕","護住紙指","誰填的名字","繡繃背面","哪一件是她","解嫁衣","紙轎倒退","別看它，它才寫","問師傅","退帖","孩子們的畫"].map(function(t,i){return i<11?"謎題 "+(i+1)+"・"+t:"另有調查・"+t}),
   extra:11,   /* 從這一項起是選做的，不算通關進度 */
   done:function(f){return ["paperOn","rosterDone","guardDone","cardDone","msgRead","found","freed","laneDone","noSeen","ringDone","retDone","drawTaken"].map(function(k){return !!f[k]})},
   current:current3,goal:goal3,itemHints:itemHints3,
@@ -854,7 +856,9 @@ CHAPTERS[3]={
   resume:function(f){
     if(f.night&&!f.riteTaken){f.riteTaken=true;renderSceneItems();renderHotspots()}                          /* 以前的存檔 */
     else if(f.veilTaken&&!f.riteTaken&&S.scene!=="study"){f.riteTaken=true}
+    c1Sel=c1Fx=null;
     if(S.view==="c3wall")startWall3();
+    else if(f.footOk&&!f.footSaid&&!f.tasselGot&&S.view==="c3foot")footSay3();
     else if(f.footOk&&f.tasselGot&&!f.paperOn){f.paperOn=true;if(S.view)goBack();renderHotspots();renderProgress()}
     else if(f.laneDone&&!f.night)laneTurn3();
     else if(f.laneDone&&!f.shopNight)walkHome3();
@@ -867,6 +871,7 @@ CHAPTERS[3]={
   views:{
     hoopB:{art:"cu_hoop_back"},altarB:{art:"cu_robe_open"},retB:{art:"cu_sedan_open"},
     c3foot:{art:"cu_threshold",html:footView3,mount:footMount3},
+    c3bit:{art:"cu_threshold",size:"260%",pos:"50% 76%",html:bitView3,mount:bitMount3},
     c3ledger:{art:"cu_ledger",html:ledgerView3,mount:ledgerMount3},
     c3roster:{art:"cu_ledger",html:rosterView3,mount:rosterMount3},
     c3table:{art:"cu_workbench",html:tableView3,mount:tableMount3},
@@ -891,9 +896,9 @@ CHAPTERS[3]={
     c3seal:{art:"cu_ledger",html:sealView3,mount:sealMount3}
   },
   start:function(skip){
-    S.pov="wanyue";S.flags.r5=true;fall3=lamp3=inkFx3=null;wellFx3=0;mirWait3=false;go3("shop");
+    S.pov="wanyue";S.flags.r5=true;c1Sel=c1Fx=null;fall3=lamp3=inkFx3=null;wellFx3=0;mirWait3=false;go3("shop");
     if(skip)return;
-    blackSay(black3("op","dawn3",{"捧起杯子":{bg:"dawn"},"把門拉開":{snd:doorOpenSnd},"霧從街上漫進來":{bg:null}}),renderHotspots);
+    blackSay(black3("op","dawn3",{"捧起杯子":{bg:"dawn"},"把門拉開":{snd:doorOpenSnd},"霧從街上漫進來":{bg:null},"全掀了起來":{snd:function(){windGust(.6);paperSnd()}}}),function(){S.flags.windSeen=true;renderHotspots()});
   }
 };
 /* ---------------- 測試捷徑（網址加 #test） ---------------- */

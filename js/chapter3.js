@@ -54,7 +54,7 @@ DOCS.d3plan={style:"letter",title:"教　案",body:["這個禮拜，每天都有
 DOCS.d3bue={style:"notice",body:["一平一凸，是。","兩凸，不是。","兩平，不答。"]};
 
 /* ---------------- 三級提示與目標句 ---------------- */
-HINTS.c3a=["看哪個腳印最濕。","鞋底的水越走越少。","第一步是櫃檯邊的，最後一步是門檻的。做完再點兩次門檻縫。"];
+HINTS.c3a=["磚上有半個印子。另一半能被風吹走嗎？","水痕接好後，看看哪隻腳一路帶著碎紙。","櫃檯放燕尾，中間放雲頭，門邊放花瓣。用鑷子補齊燕尾，從缺口沿左印追到門邊。"];   /* 依進度改，見 footHints3 */
 HINTS.c3b=["帳頁上有凹痕，拿炭條塗塗看。","「禾」在左邊，又是新郎。同一個人，名冊上有，慰問信底下也有。","顏料桌拿炭條，在帳頁上塗出字痕。打開名冊，掀開旁邊的慰問信，兩張紙都選程硯秋。"];
 HINTS.c3c=["手記有一頁寫傘和燈。","兩樣都要塗。先拿碎紙試，哪一種次序兩樣都擋得住。","先塗礬水，掛到線上晾乾，再塗桐油。碎紙試過，在套子上再做一次。"];
 HINTS.c3d=["新娘欄用眼睛看不到，屋裡有一面蓋著的鏡子。","兩個名字是兩個人寫的。牆上和桌上有他們的字。","照鏡後，新郎欄對藥方，新娘欄對嫁妝單子。"];
@@ -86,7 +86,7 @@ HINTS.c3o=["櫃檯上還有一塊糕。","他答應了三個月。","點櫃檯�
 var RET_HINT3=["選白小滿，再點轎簾。","選白小滿，再點紅蓋頭。","選白小滿，點硃砂筆，在右邊寫「不」；換程硯秋，在左邊寫「替」。","選程硯秋，再選新帖，點轎子裡面。","選陸景行，點轎門。","選陸景行扶一邊的轎槓，再選蘇挽月扶另一邊。","選蘇挽月，再選銅扳指，點帳本。"];
 function readyHoop3(f){return f.hoopBackSeen&&!f.msgRead}
 function current3(f){
-  if(!f.footDone)return "c3a";
+  if(!f.footDone){footHints3(f);return "c3a"}
   if(!f.rosterDone)return "c3b";
   if(!f.guardDone)return "c3c";
   if(f.bye)return "c3o";
@@ -123,7 +123,7 @@ function goal3(f){
   if(f.cardDone)return "她替他去了。她留下的東西，都在這間書房和繡坊。";
   if(f.rosterDone)return "帖子在程家。先去找新郎。";
   if(f.footDone&&f.dent)return "它走之前寫了東西。寫給誰？";
-  return "先看清楚，昨夜是誰進來過。";
+  return f.footOk?"門檻縫裡，夾著一點紅的。":"這串腳印，是進來的，還是出去的？";
 }
 
 /* ---------------- 走動與座標 ---------------- */
@@ -216,14 +216,14 @@ function time3(f){return f.ringDone?[7,45]:f.night?[7,5]:f.freed?[5,30]:f.msgRea
 function items3(f){
   var h="",s=S.scene;
   if(s==="shop"){
-    if(!f.night&&!f.paperOn)[0,1,2,3,4,5].forEach(function(i){h+=si3(print3(i%2===0,FOOT3[i][2]*.9,0),50+(i%2?3.5:0)+i*.5,69-[0,2.4,5,7.8,10.6,13][i],[5.4,5,4.6,4.1,3.6,3.1][i],[3.4,3.1,2.8,2.5,2.2,1.9][i],"flat3 wet3 squash3")});
+    if(!f.night&&!f.paperOn)h+=c1Mini(f);
     if(f.paperOn&&!f.paperOff)h+=si3(OILP3,62,61.5,34,10,"flat3");
     return h+(nightItems3?nightItems3(f):"");
   }
   if(s==="front"){
     h+=si3(BOOK3,84,78,16,4.6);
     h+=si3(BAR3,69.6,47,2.4,23);
-    if(!f.paperOn)h+=si3(print3(true,.5),50,63.5,3.4,2.6,"flat3 wet3")+si3(print3(false,.3),54,60,3.2,2.4,"flat3 wet3");
+    if(!f.paperOn)h+=si3(c1Right(),50,63.5,3.4,2.2,"flat3")+si3(c1Right(),54,60,3.2,2,"flat3");
     else if(!f.paperOff)h+=si3(OILP3,55,62.5,30,7,"flat3");
     if(f.night&&f.riteTaken)h+=si3('<div class="lie3">'+sheet3("#8e2522")+"</div>",28,82,15,4);
     return h;
@@ -292,46 +292,200 @@ function street3(){
   doorOpenSnd();go3("cross");
 }
 
-/* ================= 題 1：往外走的腳印 ================= */
+/* ================= 題 1：鞋底帶走了什麼 =================
+   題卡 docs/第三章_C01_鞋底帶走了什麼.md（2027-01-02）。三張紙樣 a 燕尾、b 雲頭、c 花瓣。
+   at：0～2 是三個左腳印（0 靠櫃檯、2 靠門檻），3～5 是散落的地方；r：1 代表上下顛倒；
+   fr：兩片碎紙，"s" 還黏在原處、"t" 挑起來了、0／1 放在缺口的內側／尖角；path：畫過的腳印。
+   紙的座標是 100 × 100，底邊（y=100）是和磚面相接的那一邊。 */
+var C1S=[[46,80],[46,61],[46,42],[23,70],[77,54],[23,40]],C1H=12.4,C1TILT=[0,0,0,-9,7,6];
+var C1NAME={a:"燕尾紙樣",b:"雲頭紙樣",c:"花瓣紙樣"},C1W={a:5,b:13,c:5};
+var C1REST="M0 0H64L59 18L66 30L57 46L54 64L68 60L76 66L88 56L100 60V100H0Z";
+var C1F={big:{d:"M66 30L57 46L54 64L68 60L76 66L88 56L100 60V22L82 30L76 24Z",x:77,y:44,w:46,h:44,host:"b",hx:50,hy:61,ha:128},tip:{d:"M64 0L59 18L66 30L76 24L82 30L100 22V0Z",x:79.5,y:15,w:41,h:30,host:"c",hx:51,hy:63,ha:-62}};
+var c1Sel=null,c1Fx=null,c1Moved=false;
+function c1(f){
+  if(f.footSel!==undefined){delete f.footSel;delete f.footLit}                                   /* 舊版只選過首尾：清掉 */
+  if(!f.c1)f.c1=f.footOk||f.footDone?{at:{a:0,b:1,c:2},r:{a:0,b:0,c:0},fr:{big:0,tip:1},path:[]}:{at:{a:4,b:5,c:3},r:{a:1,b:0,c:1},fr:{big:"s",tip:"s"},path:[]};
+  return f.c1;
+}
+function c1On(q,slot){return ["a","b","c"].filter(function(k){return q.at[k]===slot})[0]||null}
+function c1Papers(q){return [0,1,2].every(function(i){return c1On(q,i)==="abc".charAt(i)&&!q.r["abc".charAt(i)]})}
+function c1Joined(q){return q.fr.big===0&&q.fr.tip===1}
+function c1Ready(q){return c1Papers(q)&&c1Joined(q)}
+
+/* ---------------- 圖 ---------------- */
+var C1TOP="M30 101V62Q30 40 50 40Q70 40 70 62V101Z",C1BOT="M30 -1V18Q30 41 50 41Q70 41 70 18V-1Z",c1N=0;
+function c1Tread(y0,y1,c,o){var s="",y;for(y=y0;y<y1;y+=5)s+="M28 "+(y+5)+"L72 "+(y-5);return '<path d="'+s+'" stroke="'+c+'" stroke-width="1.1" opacity="'+o+'" fill="none"/>'}
+function c1Pat(k){
+  var s='fill="none" stroke="#9c3a2a" stroke-width="2.6" stroke-linejoin="round" opacity=".85"';
+  return '<path d="M5 5H95V95H5Z" fill="none" stroke="#9c3a2a" stroke-width="1" opacity=".4"/>'+
+    (k==="a"?'<path d="M12 12H46L40 50L29 36L18 50Z" '+s+'/><path d="M21 18V30M29 18V27M37 18V30" '+s+'/><circle cx="60" cy="46" r="13" '+s+' stroke-width="3.4"/><circle cx="60" cy="46" r="7.5" '+s+"/>":
+     k==="b"?'<path d="M10 34Q8 20 21 20Q24 8 37 12Q50 4 61 13Q76 8 79 21Q92 21 90 34Q82 38 78 30M21 20Q32 22 27 30M61 13Q52 18 58 26M79 21Q69 22 71 30M10 34Q19 38 22 31" '+s+"/>":
+     [0,72,144,216,288].map(function(a){return '<path d="M24 24Q13 14 24 5Q35 14 24 24" '+s+' transform="rotate('+a+' 24 24)"/><path d="M78 24Q69 16 78 8Q87 16 78 24" '+s+' transform="rotate('+a+' 78 24)"/>'}).join(""));
+}
+function c1Scrap(k,bare){   /* 一片碎紙，畫在燕尾紙樣的座標上 */
+  var id="s1_"+(++c1N);
+  return '<clipPath id="'+id+'"><path d="'+C1F[k].d+'"/></clipPath><path d="'+C1F[k].d+'" fill="#dccda2" stroke="#3d2d17" stroke-width="'+(bare?1:1.6)+'"/><g clip-path="url(#'+id+')"><path d="'+C1TOP+'" fill="#8b7a50" opacity=".5"/>'+c1Tread(36,104,"#4d4024",.7)+c1Pat("a")+"</g>";
+}
+/* fx：pulse 乾白處亮起，ghost 碎片又出現在那裡 */
+function c1Sheet(q,k,fx){
+  var n=++c1N,rest=k==="a",w=C1W[k],wet="#54472c",g="",f,own=k==="b"?"big":k==="c"?"tip":null;
+  g='<defs><clipPath id="p1_'+n+'"><path d="'+(rest?C1REST:"M0 0H100V100H0Z")+'"/></clipPath><clipPath id="q1_'+n+'"><path d="'+C1TOP+'"/></clipPath></defs>';
+  g+='<g clip-path="url(#p1_'+n+')"><path d="M0 0H100V100H0Z" fill="#cbb98b"/><path d="M0 40Q50 34 100 46M0 72Q40 66 100 76" stroke="#a8956a" stroke-width="1" fill="none" opacity=".6"/>'+c1Pat(k);
+  g+='<path d="'+C1TOP+'" fill="#8b7a50" opacity=".72" stroke="#6d5d38" stroke-width="1"/><g clip-path="url(#q1_'+n+')">'+c1Tread(36,104,"#4d4024",.6)+"</g>";
+  g+='<path d="M'+(50-w)+" 0V100M"+(50+w)+" 0V"+'100" stroke="'+wet+'" stroke-width="3.4"/>';
+  if(k==="a")g+='<ellipse cx="17" cy="100" rx="7.5" ry="15" transform="rotate(32 17 100)" fill="#120d09"/>';
+  if(k==="b")g+='<path d="M63 84Q72 90 75 101" stroke="'+wet+'" stroke-width="3.4" fill="none"/>';
+  if(k==="c")g+='<path d="M43 110L75 82" stroke="#e2d6b0" stroke-width="7"/>';
+  g+="</g>";
+  if(rest)g+='<path d="'+C1REST+'" fill="none" stroke="#3d2d17" stroke-width="1.6"/>';
+  else g+='<path d="M0 0H100V100H0Z" fill="none" stroke="#3d2d17" stroke-width="1.6"/>';
+  if(own){
+    f=C1F[own];var tr="translate("+f.hx+" "+f.hy+") rotate("+f.ha+") translate("+-f.x+" "+-f.y+")";
+    g+='<g clip-path="url(#q1_'+n+')"><path class="'+(fx&&fx.pulse?"dry1p":"")+'" d="'+f.d+'" transform="'+tr+'" fill="#efe6c8" stroke="#b7a679" stroke-width="1"/></g>';
+    if(q.fr[own]==="s"||fx&&fx.ghost)g+='<g class="'+(q.fr[own]==="s"?"":"ghost1p")+'"><g transform="'+tr+'">'+c1Scrap(own)+'</g><g clip-path="url(#q1_'+n+')"><path d="'+C1TOP+'" fill="#8b7a50" opacity=".42"/>'+c1Tread(36,104,"#4d4024",.75)+"</g></g>";
+  }
+  if(rest)["big","tip"].forEach(function(s){var p=q.fr[s];if(typeof p==="number"){var o=C1F[p?"tip":"big"];if(!(fx&&fx.noScrap===s))g+='<g transform="translate('+(o.x-C1F[s].x)+" "+(o.y-C1F[s].y)+')">'+c1Scrap(s,c1Joined(q))+"</g>"}});
+  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g'+(q.r[k]?' transform="rotate(180 50 50)"':"")+">"+g+'</g></svg>';
+}
+var C1CURL='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 36L36 10L34 34Z" fill="#8d7a4d" stroke="#3d2d17" stroke-width="1.6"/><path d="M10 36Q20 22 36 10" fill="none" stroke="#e9dcb4" stroke-width="2"/></svg>';
+/* 磚上的半個印子：viewBox 100 × 45，上緣接紙 */
+function c1Brick(i,lit){
+  var w=i===1?13:5,n=++c1N,c=lit?"#f0fbfd":"#c3d6da";
+  return '<svg class="brick1'+(lit?" lit1":"")+'" viewBox="0 0 100 45" preserveAspectRatio="none" aria-hidden="true"><clipPath id="b1_'+n+'"><path d="M-20 0H120V60H-20Z"/></clipPath><clipPath id="c1_'+n+'"><path d="'+C1BOT+'"/></clipPath><g clip-path="url(#b1_'+n+')">'+
+    '<path d="'+C1BOT+'" fill="#8fa9b0" opacity="'+(lit?.75:.42)+'"/><g clip-path="url(#c1_'+n+')">'+c1Tread(-4,48,"#1b2529",.55)+"</g>"+
+    '<path d="M'+(50-w)+" 0V44M"+(50+w)+' 0V44" stroke="'+c+'" stroke-width="3.4"/>'+
+    (i===0?'<ellipse cx="17" cy="0" rx="7.5" ry="15" transform="rotate(32 17 0)" fill="#050505" stroke="#a9b6b9" stroke-width="2"/><path d="M11.5 4L10 9" stroke="#e8f2f4" stroke-width="2" stroke-linecap="round"/>':"")+
+    (i===1?'<path d="M75 0Q77 12 74 26" stroke="'+c+'" stroke-width="3.4" fill="none"/>':"")+
+    (i===2?'<path d="M17 33L75 -18" stroke="#15100b" stroke-width="7"/><path d="M14.5 31L72 -19M19.5 36L78 -16" stroke="#57483a" stroke-width="1"/>':"")+"</g></svg>";
+}
+function c1Right(lit){var n=++c1N;return '<svg class="brick1'+(lit?" lit1":"")+'" viewBox="0 0 44 70" preserveAspectRatio="none" aria-hidden="true"><clipPath id="r1_'+n+'"><path d="M4 6Q22 0 40 6V64Q22 70 4 64Z"/></clipPath><path d="M4 6Q22 0 40 6V64Q22 70 4 64Z" fill="#8fa9b0" opacity="'+(lit?.75:.36)+'"/><g clip-path="url(#r1_'+n+')"><g transform="translate(-28 0)">'+c1Tread(-4,80,"#1b2529",.55)+"</g></g></svg>"}
+function c1Line(path){
+  var s="",i,a,b,m;
+  for(i=0;i<path.length;i++){a=C1S[path[i]];s+='<circle cx="'+(a[0]-8)+'" cy="'+a[1]*1.7778+'" r="1.5" fill="#dff3f6"/>';
+    if(i){b=C1S[path[i-1]];m=[30,(a[1]+b[1])/2*1.7778];s+='<path d="M'+(b[0]-8)+" "+b[1]*1.7778+"Q"+m[0]+" "+m[1]+" "+(a[0]-8)+" "+a[1]*1.7778+'" fill="none" stroke="#dff3f6" stroke-width="1" stroke-linecap="round" opacity=".85"/><path d="M-1.9 '+(a[1]<b[1]?1.4:-1.4)+"L0 "+(a[1]<b[1]?-1.2:1.2)+"L1.9 "+(a[1]<b[1]?1.4:-1.4)+'" transform="translate('+(m[0]+38)/2+" "+m[1]+')" fill="none" stroke="#dff3f6" stroke-width="1.1"/>'}}
+  return s+'<path id="c1live" fill="none" stroke="#dff3f6" stroke-width="1" opacity=".5"/>';
+}
+/* 大場景裡小小的樣子 */
+function c1Mini(f){
+  var q=c1(f),p=[[51,68.5,7],[52,63.6,6],[53,59,5],[45.5,61.4,6],[62,64,6.4],[61.5,58.4,5]],h="";
+  [0,1,2].forEach(function(i){h+=si3(c1Brick(i),p[i][0],p[i][1]+p[i][2]*.17,p[i][2],p[i][2]*.13,"flat3")+si3(c1Right(),p[i][0]+p[i][2]*.72,p[i][1]-.6,p[i][2]*.36,p[i][2]*.24,"flat3")});
+  ["a","b","c"].forEach(function(k){var a=p[q.at[k]];h+=si3('<div class="sheet1" style="transform:rotate('+C1TILT[q.at[k]]*2+'deg)">'+c1Sheet(q,k)+"</div>",a[0],a[1]-a[2]*.15,a[2],a[2]*.3,"flat3")});
+  return h;
+}
+
+/* ---------------- 地板近照：擺紙、畫路 ---------------- */
 function foot3(){
-  var f=S.flags,first=!f.footSeen;dropSel1();f.footSeen=true;enterCloseup("c3foot");
-  if(first)say(tale3("foot"));
+  var f=S.flags;dropSel1();f.footSeen=true;c1Sel=null;enterCloseup("c3foot");
+  if(f.footOk&&!f.footSaid&&!f.tasselGot){footSay3();return}
+  if(!f.windSeen&&!f.footOk){f.windSeen=true;say(tale3("op",null,"一張紙樣翻過來"))}       /* 舊存檔沒看過風吹紙 */
 }
 function footView3(f){
-  var h=tg1("pud",46,86,50,12,"櫃檯邊的積水",'<div class="puddle3"></div>'),sel=f.footSel||{};
-  FOOT3.forEach(function(p,i){
-    var on=f.footOk||f.footLit>i;
-    h+=tg1("p"+i,p[0],p[1],11,10.6,"腳印",print3(i%2===0,on?Math.max(.55,p[2]):p[2],i%2?4:-4,(on?"lit3 ":"")+(sel.a===i||sel.b===i?"sel3":"")));
+  var q=c1(f),fx=c1Fx||{},lit=fx.lit||[],done=f.footOk,fix=done||c1Ready(q),h="";
+  h+=ci1('<div class="puddle3"></div>',46,88,60,9,"flat3")+ci1('<div class="puddle3"></div>',52,25.5,60,6,"flat3");
+  [0,1,2].forEach(function(i){
+    var s=C1S[i];
+    h+=ci1(c1Brick(i,done||lit.indexOf("l"+i)>=0),s[0],s[1]+2.79,22,5.58,"flat3")+ci1(c1Right(done||lit.indexOf("r"+i)>=0),64,s[1]-8.5,7,6.6,"flat3");
   });
-  if(f.footOk&&!f.tasselGot)h+=tg1("crack",54,18.4,26,6,"門檻縫",'<div class="crack3'+(f.tasselOut?" out3":"")+'">'+artImg("item_tassel")+"</div>");
-  return '<div class="wet3 full3">'+h+"</div>";
+  if(!done)C1S.forEach(function(s,i){h+=i<3?tg1("s"+i,s[0],s[1]-3.4,24,18,["櫃檯邊的半個印子","中間的半個印子","門檻邊的半個印子"][i]):tg1("s"+i,s[0],s[1]-6.2,24,13.4,"空著的磚面")});
+  ["a","b","c"].forEach(function(k){
+    var i=q.at[k],s=C1S[i],html='<div class="sheet1" style="transform:rotate('+(fix?0:C1TILT[i])+'deg)">'+c1Sheet(q,k,fx.at===i?fx:fx.noScrap&&k==="a"?fx:null)+"</div>";
+    if(fix)h+=ci1(html,s[0],s[1]-C1H/2,22,C1H,"flat3");
+    else{
+      h+=pc1(k,html,s[0],s[1]-C1H/2,22,C1H,C1NAME[k],c1Sel===k?"picked":"")+tg1("k"+k,s[0]-10.4,s[1]-C1H+.6,10,5.8,C1NAME[k]+"的紙角，轉半圈",C1CURL);
+      if(c1Sel===k)h+=tg1("z"+k,s[0]+10.6,s[1]-C1H+.6,10.6,6,"湊近看"+C1NAME[k],'<i class="lens1c"></i>');
+    }
+  });
+  if(!done&&q.path.length)h+=ci1('<svg viewBox="0 0 100 177.78" preserveAspectRatio="none" aria-hidden="true">'+c1Line(q.path)+"</svg>",50,50,100,100,"flat3 line1");
+  if(!done&&q.path.length&&q.path.length<3){var b=picPos(79,79);h+=benchBtn("undo","退一步",b.x,b.y)}
+  if(done&&!f.tasselGot)h+=tg1("crack",54,18.4,26,6,"門檻縫",'<div class="crack3'+(f.tasselOut?" out3":"")+'">'+artImg("item_tassel")+"</div>");
+  return '<div class="full3 c1v">'+h+"</div>";
 }
 function footMount3(box,f){
+  var q=c1(f);
   wirePieces(box,function(p,t){
     dropSel1();
+    if(c1Moved){c1Moved=false;return}
     if(t==="crack"){pullTassel3();return}
-    if(t==="pud"){if(!f.footOk)say([n2("櫃檯邊積著一小灘水，還沒乾。")]);return}                         /* [增] */
     if(f.footOk)return;
-    var i=+t.slice(1),sel=f.footSel=f.footSel||{};
-    zoom3(print3(i%2===0,Math.max(.25,FOOT3[i][2]),0),"foot","<button class=\"choice-btn paper-strip\" id=\"ftA\">這是第一步</button><button class=\"choice-btn paper-strip\" id=\"ftB\">這是最後一步</button>");
-    function set(k){return function(){clickSnd();closeModal();if(sel.a===i)delete sel.a;if(sel.b===i)delete sel.b;sel[k]=i;renderCloseupItems();if(sel.a!=null&&sel.b!=null)judgeFoot3()}}
-    $("ftA").addEventListener("click",set("a"));$("ftB").addEventListener("click",set("b"));
-  });
+    var c=t.charAt(0),k=t.charAt(1);
+    if(!p&&c==="k"){c1Turn(k);return}
+    if(!p&&c==="z"){q.z=k;c1Sel=null;enterCloseup("c3bit");return}
+    p=p||c1Sel;
+    var slot=c==="s"?+k:q.at[k];
+    if(p){c1Put(p,slot);return}
+    if(slot<3)c1Tap(slot);
+  },{onTap:function(id){c1Sel=c1Sel===id?null:id;renderCloseupItems();return true}});
+  onAct(box,"undo",function(){q.path.pop();renderCloseupItems()});
+  if(!f.footOk)[0,1,2].forEach(function(i){c1Draw(box.querySelector('[data-target="s'+i+'"]'),i,q)});
 }
-function judgeFoot3(){
-  var f=S.flags,s=f.footSel,a=s.a===0,b=s.b===5;f.footSel={};
-  if(!a||!b){say(miss2("foot",s.a===5&&s.b===0?j3("快乾的那一步，踩不出這一灘水。"):a||b?w3("有一個對了。"):j3("不對。"),j3("鞋底的水，只會越走越少。")),renderCloseupItems);return}
-  S.busy=true;f.footLit=0;
-  (function step(){
+function c1Turn(k){var q=c1(S.flags);q.r[k]=q.r[k]?0:1;paperSnd();renderCloseupItems();c1Nudge()}
+function c1Put(k,slot){
+  var f=S.flags,q=c1(f),from=q.at[k],o=c1On(q,slot);c1Sel=null;
+  if(from===slot){renderCloseupItems();return}
+  if(o)q.at[o]=from;q.at[k]=slot;paperSnd();renderCloseupItems();
+  if(c1Nudge())return;
+  if(slot<3&&!c1Papers(q)&&[0,1,2].every(function(i){return c1On(q,i)}))say(c1Clash(q));
+}
+/* 紙和碎片都合好了：紙不用再搬，接著畫路 */
+function c1Nudge(){var f=S.flags;if(!c1Ready(c1(f))||f.c1Said)return false;f.c1Said=true;c1Sel=null;autosave(true);renderCloseupItems();say(j3("它從哪一步，踩到哪一步？"));return true}    /* [增] */
+/* 只說第一個對不上的地方 */
+function c1Clash(q){
+  var t="只有半個印子，接不起來。",i,k;                                                         /* [增] */
+  for(i=0;i<3;i++){
+    k=c1On(q,i);if(!k)break;
+    if(k==="abc".charAt(i)&&!q.r[k])continue;
+    t=(k==="b")!==(i===1)?"水痕一邊寬，一邊窄。":i===1?"水痕接上了，分岔卻跑到另一邊。":i===0?"兩道水痕接上了，這半滴墨卻懸著。":k==="a"&&!q.r[k]?"水痕接上了，紙上卻多出半滴墨。":"磚縫這裡斷了，紙上卻沒斷。";break;
+  }
+  return miss2("foot",j3(t),j3("先看兩道水痕離多遠，再看旁邊那點墨。"));
+}
+function c1Tap(i){
+  var q=c1(S.flags),n=q.path.indexOf(i);
+  if(n>=0)q.path.length=n===q.path.length-1?n:n+1;else{q.path.push(i);c1Wet()}
+  renderCloseupItems();if(q.path.length===3)c1Judge();
+}
+function c1Wet(){noiseBurst(.08,.14,900)}
+/* 從腳印上拖著走：經過一個就記一個 */
+function c1Draw(el,i,q){
+  var st=null;if(!el)return;
+  function at(e){var r=$("phone").getBoundingClientRect(),b=-1,bd=1e9;[0,1,2].forEach(function(j){var p=picPos(C1S[j][0],C1S[j][1]-2),d=Math.hypot(e.clientX-r.left-p.x/100*r.width,e.clientY-r.top-p.y/100*r.height);if(d<bd){bd=d;b=j}});return bd<r.height*.075?b:-1}
+  function live(e){var l=$("c1live"),r,o,z,a;if(!l)return;r=$("phone").getBoundingClientRect();o=picPos(0,0);z=picPos(100,100);a=C1S[q.path[q.path.length-1]];
+    l.setAttribute("d","M"+(a[0]-8)+" "+a[1]*1.7778+"L"+((e.clientX-r.left)/r.width*100-o.x)/(z.x-o.x)*100+" "+((e.clientY-r.top)/r.height*100-o.y)/(z.y-o.y)*177.78)}
+  function paint(){var s=$("closeupItems").querySelector(".line1 svg");if(!s){var d=document.createElement("div"),p=fr1(50,50,100,100);d.innerHTML=bx('<svg viewBox="0 0 100 177.78" preserveAspectRatio="none"></svg>',p[0],p[1],p[2],p[3],"flat3 line1");el.parentNode.appendChild(d.firstChild);s=$("closeupItems").querySelector(".line1 svg")}s.innerHTML=c1Line(q.path)}
+  el.addEventListener("pointerdown",function(e){if(!S||S.busy||st||c1Sel||!isIdle()||(e.button&&e.button>0))return;st={id:e.pointerId,x:e.clientX,y:e.clientY,m:false};try{el.setPointerCapture(e.pointerId)}catch(x){}});
+  el.addEventListener("pointermove",function(e){
+    if(!st||e.pointerId!==st.id)return;
+    if(!st.m){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<9)return;st.m=true;audio();if(q.path[q.path.length-1]!==i){q.path.length=0;q.path.push(i);c1Wet()}paint()}
+    var j=at(e);if(j>=0&&q.path.indexOf(j)<0){q.path.push(j);c1Wet();paint()}
+    live(e);
+  });
+  function end(e){if(!st||e.pointerId!==st.id)return;var m=st.m;st=null;if(!m)return;c1Moved=true;setTimeout(function(){c1Moved=false},0);renderCloseupItems();if(q.path.length===3)c1Judge()}
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+}
+function c1Play(steps,done){
+  var f=S.flags,i=0;S.busy=true;
+  (function go(){
     if(!S||S.flags!==f)return;
-    f.footLit++;noiseBurst(.08,.16,300);renderCloseupItems();
-    if(f.footLit<6){setTimeout(step,380);return}
-    setTimeout(function(){
-      S.busy=false;f.footOk=true;successSnd();renderHotspots();
-      say(tale3("footOk"));
-    },500);
+    if(i>=steps.length){c1Fx=null;S.busy=false;done();return}
+    var s=steps[i++];c1Fx=s[1];if(s[2])s[2]();renderCloseupItems();setTimeout(go,s[0]);
   })();
 }
+function c1Judge(){
+  var f=S.flags,q=c1(f),p=q.path.slice(),ids=p.map(function(i){return c1On(q,i)}).join(""),st=[],lit=[],torn=false;
+  if(c1Ready(q)&&ids==="abc"){
+    ["l0","r0","l1","r1","l2"].forEach(function(k){lit=lit.concat(k);st.push([k==="l2"?620:330,{lit:lit},function(){noiseBurst(.08,.16,300)}])});
+    c1Play(st,function(){q.path=[];f.footOk=true;c1Fx=null;autosave(true);threadSnd();renderHotspots();footSay3()});return;
+  }
+  function again(ls){q.path=[];renderCloseupItems();say(ls)}
+  if(!c1Papers(q)){again(c1Clash(q));return}
+  var w=miss2("footPath",j3("這片紙，是從哪兒沾上的？"),j3("先踩破紙，鞋底才帶得走碎片。"));
+  /* 照畫的次序重走一遍：還沒踩到破口，碎片已經掉在那裡 */
+  p.forEach(function(i){
+    lit=lit.concat("l"+i);if(!i)torn=true;
+    st.push(torn?[360,{lit:lit},c1Wet]:[900,{lit:lit,at:i,pulse:true,ghost:true},paperSnd]);
+  });
+  c1Play(st,function(){again(w)});
+}
+function footSay3(){var f=S.flags;say(tale3("footOk"),function(){f.footSaid=true;autosave(true)})}
 function pullTassel3(){
   var f=S.flags;if(f.footDone)return;
   if(!f.tasselOut){f.tasselOut=true;threadSnd();renderCloseupItems();return}
@@ -343,6 +497,59 @@ function pullTassel3(){
     });
   });
   renderCloseupItems();
+}
+
+/* ---------------- 湊近看一張紙：竹鑷、碎片、缺口 ---------------- */
+var C1B={x:50,y:19.5,w:62,h:34.9},C1T={big:[27,79],tip:[52,79]};
+var TWZ1='<svg viewBox="0 0 120 50" aria-hidden="true"><path d="M116 12L60 8L4 24L60 15L116 19Z" fill="#b8924e" stroke="#2c1c0b" stroke-width="2"/><path d="M116 38L60 42L4 27L60 35L116 31Z" fill="#9a7638" stroke="#2c1c0b" stroke-width="2"/><path d="M104 9H118V41H104Z" fill="#7c5a2a" stroke="#2c1c0b" stroke-width="2"/></svg>';
+function c1Pt(x,y,r){if(r){x=100-x;y=100-y}return [C1B.x+(x-50)/100*C1B.w,C1B.y+y/100*C1B.h]}
+function c1ScrapImg(k,r){var s=C1F[k];return '<svg viewBox="'+(s.x-s.w/2)+" "+(s.y-s.h/2)+" "+s.w+" "+s.h+'" preserveAspectRatio="none" aria-hidden="true"'+(r?' style="transform:rotate(180deg)"':"")+">"+c1Scrap(k)+"</svg>"}
+function bitView3(f){
+  var q=c1(f),k=q.z||"a",i=q.at[k],r=q.r[k],own=k==="b"?"big":k==="c"?"tip":null,W=C1B.w/100,H=C1B.h/100,h="",p;
+  /* 放歪的碎片改成可拿的物件，底圖就不再畫它 */
+  var show={at:q.at,r:q.r,fr:{big:q.fr.big,tip:q.fr.tip}};if(show.fr.big===1)show.fr.big="t";if(show.fr.tip===0)show.fr.tip="t";
+  if(i<3)h+=ci1(c1Brick(i),C1B.x,C1B.y+C1B.h*1.225,C1B.w,C1B.h*.45,"flat3");
+  h+=ci1('<div class="sheet1">'+c1Sheet(show,k)+"</div>",C1B.x,C1B.y+C1B.h/2,C1B.w,C1B.h,"flat3");
+  if(!c1Ready(q))h+=tg1("turn",C1B.x-C1B.w/2+1,C1B.y+1,14,8,"紙角，轉半圈",C1CURL);
+  if(own&&q.fr[own]==="s"){p=c1Pt(C1F[own].hx,C1F[own].hy,r);h+=tg1("f"+own,p[0],p[1],34,17,"黏在印子上的碎紙")}
+  if(k==="a"&&!c1Joined(q))["big","tip"].forEach(function(s,n){if(q.fr[s]===n)return;p=c1Pt(C1F[s].x,C1F[s].y,r);h+=tg1("g"+n,p[0],p[1],C1F[s].w*W,C1F[s].h*H,n?"缺口的尖角":"缺口的內側")});
+  ["big","tip"].forEach(function(s,n){
+    var a=q.fr[s],o,lab=s==="big"?"帶印花的碎紙":"尖角的碎紙";
+    if(a==="t")h+=pc1(s,c1ScrapImg(s),C1T[s][0],C1T[s][1],C1F[s].w*W,C1F[s].h*H,lab);
+    else if(k==="a"&&typeof a==="number"&&a!==n){o=C1F[a?"tip":"big"];p=c1Pt(o.x,o.y,r);h+=pc1(s,c1ScrapImg(s,r),p[0],p[1],C1F[s].w*W,C1F[s].h*H,lab)}
+  });
+  if(q.fr.big==="t"||q.fr.tip==="t"||k==="a")h+=tg1("tray",39,79,52,15,"空著的磚面");
+  if(q.fr.big==="s"||q.fr.tip==="s")h+=pc1("tw",TWZ1,77,79,22,7.6,"竹鑷","glow");
+  return '<div class="full3 c1v">'+h+"</div>";
+}
+function bitMount3(box,f){
+  var q=c1(f);
+  wirePieces(box,function(p,t){
+    dropSel1();
+    if(t==="turn"){c1Turn(q.z);return}
+    if(t.charAt(0)==="f"){
+      if(p!=="tw"){shakeEl('[data-piece="tw"]');return}
+      q.fr[t.slice(1)]="t";paperSnd();renderCloseupItems();autosave();return;
+    }
+    if(!p||p==="tw"||t==="tw")return;
+    if(t==="tray"){if(q.fr[p]!=="t"){q.fr[p]="t";paperSnd();renderCloseupItems()}return}
+    var o=p==="big"?"tip":"big",n=t===o?q.fr[o]:+t.charAt(1);      /* 點一片再點另一片：對調 */
+    if(typeof n!=="number"){renderCloseupItems();return}
+    if(q.fr[o]===n)q.fr[o]=q.fr[p];
+    q.fr[p]=n;paperSnd();renderCloseupItems();autosave();c1Nudge();
+  },{swap:true});
+}
+/* 三級提示：做完的部分不再提 */
+function footHints3(f){
+  var h=HINTS.c3a,q=c1(f),d="",m=[];
+  if(f.footOk){h[0]="門檻縫裡，夾著一點紅的。";h[1]="挑一下，看看是什麼。";h[2]=f.tasselOut?"再點一次穗頭，拿走。":"點門檻縫，挑出穗頭，再點一次拿走。";return}   /* [增] */
+  ["a","b","c"].forEach(function(k,i){if(q.at[k]!==i)m.push(["櫃檯放燕尾","中間放雲頭","門邊放花瓣"][i])});
+  if(m.length)d+=m.join("，")+"。";
+  if(["a","b","c"].some(function(k){return q.r[k]}))d+="接不上的，點紙角轉半圈。";
+  if(!c1Joined(q))d+="點紙，再點放大鏡，用鑷子挑下碎紙，補齊燕尾。";
+  h[0]=c1Papers(q)?c1Joined(q)?"紙還沒踩破，鞋底帶得走碎片嗎？":"燕尾缺的那一角，去了哪裡？":"磚上有半個印子。另一半能被風吹走嗎？";
+  h[1]=c1Ready(q)?"碎紙是從破口沾上的。":(c1Papers(q)?"":"水痕接好後，")+"看看哪隻腳一路帶著碎紙。";
+  h[2]=d+"從燕尾的缺口，沿左印追到門邊。";
 }
 
 /* ================= 題 2：帳頁的壓痕 ================= */
