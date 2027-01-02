@@ -2,7 +2,7 @@
 /* ================= 存檔 =================
    一個自動存檔。每 0.5 秒檢查一次，只在沒有對話、動畫或視窗時記錄，
    所以每解完一題、每拿一件道具都會存，重新整理後不會卡在半途。 */
-var TEST=location.hash==="#test",SAVE_KEY=TEST?"shengji_test_v1":"shengji_save_v1",saveOk=true;
+var TEST=location.hash==="#test",SAVE_KEY=window.NIGHT_KEY||(TEST?"shengji_test_v1":"shengji_save_v1"),saveOk=true;
 var SAVE=(function(){
   var d={v:1,gold:0,cleared:{},point:null,checks:{}};
   try{

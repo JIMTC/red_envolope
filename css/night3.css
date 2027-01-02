@@ -1,0 +1,60 @@
+/* 第三章「中秋夜行」試玩原型 */
+body.night #inventory,body.night #invTag{display:none!important}
+.bx.flatN,.bx.flatN *{pointer-events:none}
+.bx.topN{z-index:8}.bx.wtopN{z-index:5}
+.bx.flatN img{object-fit:contain}
+.cardN{width:100%;height:100%;display:flex;flex-direction:row-reverse;justify-content:space-evenly;align-items:center;background:repeating-linear-gradient(92deg,rgba(0,0,0,.12) 0 2px,transparent 2px 7px),linear-gradient(160deg,#8d1f1b,#5e100e);border:2px solid #b08a45;box-shadow:inset 0 0 0 6px rgba(0,0,0,.18),inset 0 0 0 7px rgba(200,160,90,.5),0 12px 26px rgba(0,0,0,.7)}
+.cardN p{margin:0;writing-mode:vertical-rl;font-size:25px;font-weight:900;letter-spacing:.16em;color:#150805}
+.minicardN{width:100%;height:100%;transform:rotate(-14deg) skewX(-8deg)}.minicardN .cardN{border-width:1px;box-shadow:0 3px 6px rgba(0,0,0,.7)}.minicardN p{font-size:6px;letter-spacing:0}
+.oilN{width:100%;height:100%;display:grid;place-items:center;color:#3b2a18;background:radial-gradient(ellipse at 40% 40%,rgba(235,208,150,.94),rgba(190,154,92,.92));border:1px solid #6d5636;box-shadow:0 8px 16px rgba(0,0,0,.6)}
+.oilN{position:relative}.oilN i{position:absolute;left:0;right:0;top:6%;height:88%}.oilN svg{width:100%;height:100%;display:block;overflow:visible}
+.oilN.smN{background:rgba(222,192,132,.8)}
+.oilN.farN2{transform:perspective(120px) rotateX(38deg) rotate(6deg);background:#b3935a}
+.wetN{width:100%;height:100%;display:grid;place-items:center;color:#c8dbe2}.wetN svg{height:100%;width:auto!important;aspect-ratio:60/130;filter:drop-shadow(0 0 5px rgba(120,170,190,.35))}
+.wetN.onN{color:#ffe2a4}
+.farprN{position:relative;width:100%;height:100%;color:#c3d3d8;opacity:.8}.farprN i{position:absolute;width:5.4%;height:46%}.farprN svg{width:100%;height:100%;display:block}
+.farwallN{-webkit-mask:radial-gradient(ellipse at 55% 50%,#000 48%,transparent 74%);mask:radial-gradient(ellipse at 55% 50%,#000 48%,transparent 74%);width:100%;height:100%;background:linear-gradient(100deg,#8a5a2a,#d9a45c 55%,#7a4a20);clip-path:polygon(0 4%,100% 16%,100% 88%,0 100%)}.farwallN svg{width:100%;height:100%;display:block}
+/* 白牆 */
+.plasterN{width:100%;height:100%;background:#8b6a42 url(../assets/ch3/cu_wall.webp) 50% 0/178% auto no-repeat}
+.lampN{position:relative;width:100%;height:100%}.lampN img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 12px rgba(255,180,80,.75)) brightness(1.25)}
+.lampN.hoodN img{filter:brightness(.3)}.lampN svg{position:absolute;inset:0;width:100%;height:100%}
+.slideN{transition:left .5s,top .5s}
+.wrN{animation:wrN 1.5s ease-in-out infinite alternate}.wrN.bigN{animation-name:wrbN}
+@keyframes wrN{0%{transform:translate(-.5px,-.5px)}35%{transform:translate(.7px,.3px)}65%{transform:translate(-.3px,.8px)}100%{transform:translate(.6px,-.3px)}}
+@keyframes wrbN{0%{transform:translate(-.7px,-.7px)}35%{transform:translate(1px,.4px)}65%{transform:translate(-.4px,1.1px)}100%{transform:translate(.8px,-.4px)}}
+.restN{stroke-dasharray:1;stroke-dashoffset:1;animation:restN 1.7s .6s ease-in-out forwards}
+@keyframes restN{to{stroke-dashoffset:0}}
+.writeN{animation:writeN 1.7s .6s ease-in-out forwards}
+@keyframes writeN{30%{transform:translate(5px,8px)}60%{transform:translate(15px,7px)}100%{transform:translate(25.5px,1px)}}
+.dimN{width:100%;height:100%;background:radial-gradient(ellipse at 50% 49%,rgba(4,2,1,.35) 12%,rgba(4,2,1,.9) 34%)}
+/* 石橋 */
+.capN{text-align:center;font-size:12.5px;line-height:1.3;letter-spacing:.1em;color:#d7cba8;text-shadow:0 1px 3px #000}
+.closeup.dipN .closeup-bg,.closeup.dipN #closeupItems{animation:dipN .5s ease-out}
+@keyframes dipN{40%{margin-top:12px}100%{margin-top:0}}
+.sheN{position:relative;width:100%;height:100%}.sheN i{position:absolute;left:50%;top:0;height:100%;aspect-ratio:.225;transform:translateX(-50%);background:url(../assets/ch3/scene_couple_back.webp) no-repeat;background-size:auto 112%;background-position:100% 100%}
+.sheN svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dnN{width:100%;height:100%;transform:scaleY(-1)}.reflN{opacity:.6;filter:brightness(.7) saturate(.6) hue-rotate(12deg)}
+.lagfN .upN,.lagfN .dnN{overflow:hidden}.lagfN .sheN{transform:scale(2);transform-origin:42% 6%}
+.lagfN{width:100%;height:100%;overflow:hidden;filter:brightness(1.5);border:1.5px solid #8b7148;background:linear-gradient(#101a24 50%,#1f3a4c 50%)}.lagfN>div{height:50%}.lagfN .dnN{opacity:.75}
+.walkN{animation:walkN .45s ease-out}
+@keyframes walkN{from{transform:translateX(14%);opacity:.2}to{transform:none;opacity:1}}
+/* 渡船 */
+.boatN{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 70%}
+.boatwN{pointer-events:none}.boatwN .hullN{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.boatN .bt{z-index:6}.boatN .bp{z-index:7}
+.waterN{width:100%;height:100%;background:linear-gradient(rgba(70,112,134,.72),rgba(18,38,52,.94) 30%,#070d13);border-top:2px solid rgba(170,206,216,.75)}
+.figB{position:relative;width:100%;height:100%}.figB i{position:absolute;inset:0 18% 0 0;background:url(../assets/ch3/scene_bearer.png) 50% 0/auto 172% no-repeat}
+.figB .hdB{clip-path:inset(0 0 57% 0)}.figBa i:not(.hdB){filter:hue-rotate(150deg) saturate(.7)}.figBb i:not(.hdB){filter:hue-rotate(190deg) saturate(.5)}.figBc i:not(.hdB){filter:saturate(.35) brightness(.95)}
+.figB svg{position:absolute;right:-14%;bottom:-3%;width:66%!important;height:76%!important}
+.figB.selB{filter:drop-shadow(0 0 8px rgba(255,205,110,.95))}
+.bp.dockB{z-index:8}.boatwN~.bt{z-index:7}
+.closeN{width:100%;height:100%;padding:4px;background:rgba(8,6,4,.72);border:1px solid #8b7148}.closeN svg{width:100%;height:100%;display:block}
+.blackN{width:100%;height:100%;background:#000}
+/* 回拉 */
+.wristN{width:100%;height:100%;background:#000 url(../assets/ch5/cu_wrists.webp) 0 0/100% 100%}.wristN.L{clip-path:inset(0 52% 0 0)}.wristN.R{clip-path:inset(0 0 0 54%);transition:transform 1.2s ease-in-out;transform-origin:100% 52%}
+.wristN.R.nearN{transform:scale(1.34)}.wristN.R.curlN{transform:translate(1.2%,-.6%)}
+.bx.scrN{mix-blend-mode:screen}
+.tautN{filter:drop-shadow(0 0 3px rgba(255,140,110,.7))}
+.qN{margin-top:14px;text-align:left;font-size:14px;line-height:1.8}.qN ol{margin:4px 0 12px;padding-left:22px}.qN p{margin:4px 0 0}
+#endScreen{overflow-y:auto}
+@media(prefers-reduced-motion:reduce){.wrN{animation:none}.restN{animation-duration:.01s;animation-delay:0s}.writeN{animation-duration:.01s;animation-delay:0s}.boatN,.slideN,.wristN.R{transition:none}.closeup.dipN .closeup-bg,.closeup.dipN #closeupItems,.walkN{animation:none}}

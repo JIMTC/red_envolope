@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>生記紙舖・中秋夜行（試玩）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/night3.css">
+</head>
+<body class="night">
+<div class="layout">
+  <div class="game-wrap">
+    <div class="phone" id="phone">
+      <div class="scene" id="scene"></div>
+      <div id="sceneItems"></div>
+      <div class="closeup" id="closeup" hidden>
+        <div class="closeup-bg" id="closeupBg"></div>
+        <div id="closeupItems"></div>
+      </div>
+      <div class="use-anim" id="useAnim"></div>
+      <div class="flicker"></div>
+      <div class="vignette"></div>
+      <div class="paper-veil" aria-hidden="true"></div>
+      <div id="hotspots"></div>
+
+      <div class="topbar" id="topbar" hidden>
+        <button class="coin-pill" id="coinPill" aria-label="金幣，點開購買">
+          <span class="coin-ico" aria-hidden="true"></span>
+          <span class="coin-amt" id="coinAmt">0</span>
+          <span class="coin-plus" aria-hidden="true">＋</span>
+        </button>
+      </div>
+      <button class="hint-tab" id="hintBtn" aria-label="場景提示" hidden>
+        <svg viewBox="0 0 32 24" fill="none" aria-hidden="true"><path d="M16 5C13 2.6 8.6 1.8 3 2.6v17.2c5.6-.8 10 0 13 2.4 3-2.4 7.4-3.2 13-2.4V2.6C23.4 1.8 19 2.6 16 5Z" fill="#eaf4ff"/><path d="M16 5v17.2" stroke="#7fb2e0" stroke-width="1.6"/></svg>
+        <span>提示</span>
+      </button>
+      <button class="back-btn" id="backBtn" aria-label="返回上一個場景" hidden>
+        <svg viewBox="0 0 48 32" fill="none" aria-hidden="true"><path d="M4 24C12 10 26 3 44 3c-8 4-14 9-18 15 7-5 14-7 20-6-9 8-24 13-38 13 4-3 8-5 12-6-6 2-11 3-16 5Z" fill="#e6f2ff"/></svg>
+      </button>
+
+      <div class="toast" id="toast"></div>
+
+      <div class="portrait" id="portrait" hidden><img id="portraitImg" src="assets/base/portrait_jingxing.webp" alt=""></div>
+      <div class="dialogue" id="dialogue" hidden>
+        <div class="speaker" id="speaker"></div>
+        <div class="dtext" id="dtext"></div>
+        <div class="dnext" aria-hidden="true">▼</div>
+      </div>
+      <div class="inventory" id="inventory" hidden>
+        <div class="inv-items" id="invItems"></div>
+      </div>
+      <button class="inv-tag" id="invTag" aria-label="查看道具" hidden>
+        <svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="-7" y="-6" width="42" height="42"/><circle cx="12" cy="12" r="7.5" stroke="#e8c98a" stroke-width="2.6"/><path d="M17.6 17.6 25 25" stroke="#e8c98a" stroke-width="3.4" stroke-linecap="round"/></svg>
+        <span id="invTagName"></span>
+      </button>
+
+      <div class="overlay" id="titleScreen">
+        <div class="title-bg"></div><div class="title-shade"></div>
+        <div class="title-inner">
+          <div class="game-sub">第 三 章 ・ 試 玩</div>
+          <h1 class="game-title">中秋夜行</h1>
+          <p class="title-note">轎子退走以後，<br>挽月不在椅子上。</p>
+          <button class="big-btn" id="resumeBtn" hidden>繼續</button>
+          <button class="big-btn ghost-btn" id="nStart">開始試玩</button>
+          <p class="title-note" id="nFoot" style="margin:14px 0 0;font-size:12.5px"></p>
+        </div>
+      </div>
+
+      <div class="overlay black" id="blackScreen" hidden>
+        <div class="story-bg" id="storyBg"></div>
+        <div class="story-shade"></div>
+        <div class="petals" id="petals" aria-hidden="true"></div>
+        <div class="story-dialogue">
+          <div class="speaker" id="storySpeaker"></div>
+          <div class="black-line" id="blackLine"></div>
+        </div>
+        <div class="tap-hint" aria-hidden="true">▼</div>
+      </div>
+
+      <div class="shop" id="shopScreen" hidden role="dialog" aria-label="購買金幣">
+        <div class="shop-top">
+          <button class="shop-close" id="shopClose" aria-label="關閉商店">✕</button>
+          <span class="shop-balance"><span class="coin-ico on-red" aria-hidden="true"></span><span id="shopAmt">0</span></span>
+        </div>
+        <h2 class="shop-title">金幣</h2>
+        <div class="shop-rule"></div>
+        <div class="shop-grid" id="shopGrid"></div>
+        <p class="shop-note">試玩版：點選方案直接入帳，不收費。<br>正式版再接付費；提示可看廣告，或花一枚金幣看。</p>
+      </div>
+
+      <div class="overlay" id="modal" hidden>
+        <div class="modal-card" id="modalCard"></div>
+      </div>
+
+      <div class="ad-screen" id="adScreen" hidden role="dialog" aria-label="廣告">
+        <div class="ad-label">廣告</div>
+        <div class="ad-count" id="adCount">3</div>
+        <div class="ad-text">廣告播放中……<br>看完就能查看提示</div>
+        <div class="ad-note">試玩版先用占位畫面，正式版再接廣告</div>
+      </div>
+
+      <div class="overlay" id="endScreen" hidden>
+        <div class="game-sub" id="endSub">第 一 章 完</div>
+        <h2 class="end-title" id="endTitle">〈喜帖〉</h2>
+        <div class="end-art" id="endArt"></div>
+        <div class="end-stats" id="endStats"></div>
+        <button class="big-btn" id="endNext">繼續第二章〈還命〉</button>
+        <button class="big-btn ghost-btn" id="endReplay">從頭重玩</button>
+        <button class="big-btn ghost-btn" id="endHome">回標題</button>
+      </div>
+
+      <div class="scare" id="scare" hidden><img src="assets/base/bg_inner_room.webp" alt=""></div>
+    </div>
+  </div>
+
+</div>
+<script>window.NIGHT_KEY="shengji_night3_v1";</script>
+<script src="js/sounds.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/art1.js"></script>
+<script src="js/art2.js"></script>
+<script src="js/art3.js"></script>
+<script src="js/art4.js"></script>
+<script src="js/art5.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/bench.js"></script>
+<script src="js/night3.js"></script>
+</body>
+</html>
